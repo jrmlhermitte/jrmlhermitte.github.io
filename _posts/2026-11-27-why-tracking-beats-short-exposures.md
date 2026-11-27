@@ -212,27 +212,33 @@ $$
 
 Noise only ever appears to the **first power**. There are no cross-terms, no noise-times-noise products, and no feedback between the image noise and the alignment. (Yes, mounts have mechanical tracking errors too—we'll come back to why those are fundamentally different in a moment.)
 
-### 2. Without tracking: a linear sum is completely blind to shift
+### 2. Without tracking: why detecting overlap requires going quadratic
 
-Now suppose you don't know the shifts $$d_k$$. To align the frames, you need a mathematical score that tells you when a trial shift $$\delta$$ lines the stars up versus when it smears them out.
+Now suppose you don't know the shifts $$d_k$$. To align two frames, your software needs a score that rewards **overlap**—a number that is higher when the bright stars land on top of each other than when they miss.
 
-Can a **first-order (linear)** sum do that? Try summing all the pixels of the shifted stack:
+A simple 2-pixel thought experiment shows why **no linear (first-order) operation can do this**. Suppose a star has brightness `100` in Frame 1 and `100` in Frame 2:
+
+- **Aligned (overlap):** both stars land on the same pixel, giving **1 pixel** of brightness `100 + 100 = 200`.
+- **Misaligned (miss):** they land on different pixels, giving **2 pixels** of brightness `100` each.
+
+If you score the stack linearly (just adding pixel values), both cases tie (`200 = 100 + 100`). Addition treats photons identically whether they landed on top of each other or miles apart.
+
+To reward overlap—preferring *"1 pixel of 200"* over *"2 pixels of 100"*—you have to weight bright pixels nonlinearly. The simplest way is to **square** the stacked intensities:
+
+- **Aligned:** $$200^2 = \mathbf{40{,}000}$$
+- **Misaligned:** $$100^2 + 100^2 = \mathbf{20{,}000}$$
+
+Where did that extra `20,000` come from? Expand $$(I_1 + I_2)^2$$:
 
 $$
-\sum_x I_{\text{stack}}(x) = \frac{1}{N} \sum_{k=1}^{N} \sum_x I_k(x + d_k) = \text{constant}
+(I_1 + I_2)^2 = I_1^2 + I_2^2 + \mathbf{2\,I_1 I_2}
 $$
 
-Shifting an image never changes its total brightness! Whether the stars are perfectly stacked on top of each other or smeared all over the frame, the linear sum is **completely flat**. A first-order operation literally cannot tell sharp from blurry.
+That extra `20,000` is literally the **cross-term** $$2\,I_1 I_2 = 2 \times 100 \times 100$$—multiplying Frame 1 by Frame 2.
 
-### 3. Any alignment metric must be at least second-order (quadratic)
+### 3. Every alignment method brings out the same cross-correlation term
 
-To measure whether light is *concentrated* into sharp stars rather than spread out, the simplest quantity you can maximize is the **sum of squared intensities** (the sharpness or energy of the stack):
-
-$$
-\text{Sharpness}(\{d_k\}) = \sum_x \left(\sum_{k=1}^{N} I_k(x + d_k)\right)^2
-$$
-
-Expand that square, and something immediately pops out:
+Generalize that same squared sharpness score across all pixels and all $$N$$ frames:
 
 $$
 \sum_x \left(\sum_{k=1}^{N} I_k(x + d_k)\right)^2 = \underbrace{\sum_{k=1}^{N} \sum_x I_k(x)^2}_{\text{constant!}} + \sum_{j \neq k} \underbrace{\sum_x I_j(x + d_j)\, I_k(x + d_k)}_{\text{pairwise cross-correlation!}}
@@ -240,13 +246,13 @@ $$
 
 The first term doesn't depend on the shifts $$d_k$$ at all. **Every shift-dependent piece is a pairwise cross-correlation $$I_j \cdot I_k$$.**
 
-The exact same thing happens if you minimize the squared difference between two frames:
+The exact same thing happens if you instead compare two frames by **subtracting** them and minimizing the squared difference:
 
 $$
-\sum_x \big(I_1(x) - I_2(x + \delta)\big)^2 = \sum_x I_1^2 + \sum_x I_2^2 - 2\sum_x I_1(x)\, I_2(x + \delta)
+\sum_x \big(I_1(x) - I_2(x + \delta)\big)^2 = \sum_x I_1^2 + \sum_x I_2^2 - \mathbf{2\sum_x I_1(x)\, I_2(x + \delta)}
 $$
 
-Whether you convolve regions of interest, minimize least-squares error, fit Gaussians to compare centroids, or even search for a global drift path across the whole stack, **comparing images to images forces you into second order**.
+Whether you convolve regions of interest, minimize least-squares error, fit Gaussians to compare centroids, or search for a global drift path across the whole stack, **detecting overlap between images forces you into second order**.
 
 And the moment you multiply two noisy frames together, you inherit a quadratic noise term:
 
@@ -255,8 +261,8 @@ I_1 \cdot I_2 = (S + N_1)(S + N_2) = S^2 + S(N_1 + N_2) + N_1 N_2
 $$
 
 <figure>
-  <img src="/images/2026-11-27-tracking-linear-vs-quadratic.png" alt="Two-panel plot: left panel shows the first-order linear sum of two shifted frames is completely flat across all trial shifts; right panel shows the second-order squared sharpness curve has a clean peak at the true +12 px shift for high SNR, but breaks down into false peaks driven by N1*N2 noise bumps at low SNR">
-  <figcaption>Left: a linear sum is strictly invariant to shifting—it cannot tell aligned from misaligned. Right: squaring the stack brings out the cross-correlation term. At high SNR (cyan), the peak cleanly locks onto the true +12 px shift; in a noisy short exposure (red), the quadratic N₁N₂ noise bumps create false peaks.</figcaption>
+  <img src="/images/2026-11-27-tracking-linear-vs-quadratic.png" alt="Two-panel plot: left panel compares Linear Sum (200 vs 200 tie) against Squared Sum (40,000 aligned vs 20,000 misaligned, highlighting the extra 2*I1*I2 overlap term); right panel shows the second-order sharpness curve locks onto the true +12 px shift at high SNR, but breaks down into false peaks driven by N1*N2 noise bumps at low SNR">
+  <figcaption>Left: linear addition gives the exact same total (200) whether two stars overlap or miss; squaring breaks the tie specifically through the 2 I₁I₂ cross-term (+20,000). Right: in real frames, that cross-correlation cleanly locks onto the true +12 px shift at high SNR (cyan), but in a noisy short exposure (red), the quadratic N₁N₂ noise bumps create false peaks.</figcaption>
 </figure>
 
 ---
