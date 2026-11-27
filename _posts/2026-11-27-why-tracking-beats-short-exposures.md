@@ -33,6 +33,161 @@ At first glance, the second option sounds like a free lunch. In the ideal world 
 
 In reality, the middle panel at the top of this post shows what happens instead: even though the trail is gone, the stacked star is **noticeably wider** and **dimmer at the peak** than the tracked exposure. You pay a tax either way—either motion blur *during* the exposure, or alignment blur *between* exposures.
 
+### Try It Yourself: Interactive Alignment Simulator
+
+Drag the sliders below to run a live 2D Monte Carlo simulation (Poisson photons + skyglow + read noise + genuine 2D cross-correlation alignment) in your browser. Try turning **Read Noise down to `0.0 e⁻`** and increasing the **Number of Frames ($$N$$)** or lowering **Star Intensity**—watch the RMS alignment error climb and the star puff out even with a zero-read-noise camera.
+
+<style>
+#astro-tracking-sim {
+  background: rgba(10, 16, 31, 0.92);
+  border: 1px solid rgba(103, 232, 249, 0.25);
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem;
+  margin: 1.4rem 0 1.8rem;
+  font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+#astro-tracking-sim .sim-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem 1.1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(103, 232, 249, 0.14);
+}
+#astro-tracking-sim .sim-ctrl label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  color: #dce6f4;
+  margin-bottom: 0.25rem;
+}
+#astro-tracking-sim .sim-ctrl label strong {
+  font-family: "IBM Plex Mono", monospace;
+  color: #67e8f9;
+  font-weight: 600;
+}
+#astro-tracking-sim input[type="range"] {
+  width: 100%;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+#astro-tracking-sim .sim-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.82rem;
+  color: #93a6c2;
+}
+#astro-tracking-sim #sim-reroll {
+  background: rgba(56, 189, 248, 0.14);
+  color: #67e8f9;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 6px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.82rem;
+  font-family: "IBM Plex Mono", monospace;
+  cursor: pointer;
+}
+#astro-tracking-sim #sim-reroll:hover {
+  background: rgba(56, 189, 248, 0.26);
+}
+#astro-tracking-sim .sim-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+@media (max-width: 760px) {
+  #astro-tracking-sim .sim-grid {
+    grid-template-columns: 1fr;
+  }
+}
+#astro-tracking-sim .sim-card {
+  background: #070c18;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 9px;
+  padding: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+#astro-tracking-sim .sim-card h4 {
+  margin: 0;
+  font-size: 0.88rem;
+  text-align: center;
+  font-weight: 700;
+}
+#astro-tracking-sim .sim-card canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+  display: block;
+}
+#astro-tracking-sim .sim-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.78rem;
+  font-family: "IBM Plex Mono", monospace;
+  color: #dce6f4;
+  background: rgba(12, 20, 38, 0.85);
+  border-radius: 6px;
+  padding: 0.4rem 0.55rem;
+}
+#astro-tracking-sim .sim-metrics .sim-note {
+  color: #93a6c2;
+  font-size: 0.74rem;
+}
+</style>
+
+<div id="astro-tracking-sim">
+  <div class="sim-controls">
+    <div class="sim-ctrl">
+      <label for="sim-flux">Total Star Intensity <strong id="sim-flux-val">4,000 e⁻</strong></label>
+      <input id="sim-flux" type="range" min="600" max="20000" step="200" value="4000">
+    </div>
+    <div class="sim-ctrl">
+      <label for="sim-n">Short Exposures (N) <strong id="sim-n-val">40 frames</strong></label>
+      <input id="sim-n" type="range" min="4" max="120" step="2" value="40">
+    </div>
+    <div class="sim-ctrl">
+      <label for="sim-bg">Total Skyglow <strong id="sim-bg-val">450 e⁻/px</strong></label>
+      <input id="sim-bg" type="range" min="40" max="1200" step="20" value="450">
+    </div>
+    <div class="sim-ctrl">
+      <label for="sim-rn">Read Noise / Frame <strong id="sim-rn-val">2.5 e⁻</strong></label>
+      <input id="sim-rn" type="range" min="0" max="6" step="0.5" value="2.5">
+    </div>
+  </div>
+  <div class="sim-toolbar">
+    <span>Same total integration time (60s). Dotted cyan curve = Tracked reference profile.</span>
+    <button id="sim-reroll" type="button">↻ Re-roll Noise</button>
+  </div>
+  <div class="sim-grid">
+    <div class="sim-card">
+      <h4 style="color:#f87171;">1. Untracked Long (1 × 60s)</h4>
+      <canvas id="sim-c2d-trail" width="222" height="222"></canvas>
+      <canvas id="sim-c1d-trail" width="222" height="96"></canvas>
+      <div id="sim-m-trail" class="sim-metrics"></div>
+    </div>
+    <div class="sim-card">
+      <h4 id="sim-short-title" style="color:#fbbf24;">2. Untracked Short (40 × 1.5s)</h4>
+      <canvas id="sim-c2d-short" width="222" height="222"></canvas>
+      <canvas id="sim-c1d-short" width="222" height="96"></canvas>
+      <div id="sim-m-short" class="sim-metrics"></div>
+    </div>
+    <div class="sim-card">
+      <h4 style="color:#38bdf8;">3. Tracked Long (1 × 60s)</h4>
+      <canvas id="sim-c2d-track" width="222" height="222"></canvas>
+      <canvas id="sim-c1d-track" width="222" height="96"></canvas>
+      <div id="sim-m-track" class="sim-metrics"></div>
+    </div>
+  </div>
+</div>
+<script src="/js/tracking-sim.js"></script>
+
 Why can't clever alignment software eliminate this tax? It turns out there is a remarkably simple mathematical reason.
 
 ---
