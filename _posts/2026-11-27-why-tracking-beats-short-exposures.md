@@ -321,6 +321,18 @@ That's the idea behind **Expectation-Maximization (EM)**, the exact algorithm th
 1. **E-step:** Given our current estimate of the hazy ring + star $$\hat{S}(x)$$, compute a *soft probability weight* $$w_k(d)$$ for **every** possible shift $$d$$ in frame $$k$$.
 2. **M-step:** Update $$\hat{S}(x)$$ with a probability-weighted average over all shifts of all frames, then repeat.
 
+Below is an actual FFT-based EM simulation on our **Hazy Ring + Guide Star** scene (`400` frames, pure Poisson skyglow, zero read noise) pushed well below the detection cliff (single-frame $$\text{SNR}_\star = 2.0$$):
+
+<figure>
+  <img src="/images/2026-11-28-tracking-em-simulation.png" alt="Four-panel comparison at single-frame guide-star SNR 2.0 with zero read noise over 400 frames: 1. Single raw frame shows pure shot noise where neither ring nor star is visible; 2. Hard Gaussian fit hits only 47 percent of frames, smearing the ring while stacking noise bias onto the guide star; 3. Regularized FFT-EM pulls the hazy ring and guide star cleanly out of the noise with gold-standard half-map correlation 0.78; 4. Tracked stack recovers the sharpest ring walls and tightest guide star">
+  <figcaption>400 frames at single-frame SNR★ = 2.0 (zero read noise): hard Gaussian fitting misses 53% of frames and smears the ring (panel 2), whereas regularized FFT-EM recovers the ring cleanly with an odd/even half-map correlation of r = 0.78 (panel 3). Notice, however, that EM's soft shift averaging visibly softens the guide star and ring walls compared to the tracked stack (panel 4).</figcaption>
+</figure>
+
+Two practical lessons jump right out of running this simulation:
+
+- **Regularization is essential ("Einstein from noise"):** Naive, unregularized EM immediately overfits high-frequency pixel noise and hallucinates fake bright streaks. Just like real cryo-EM software, we have to low-pass filter the E-step template and validate with **gold-standard half-maps** (running EM independently on odd vs. even frames, which agree at $$r = 0.78$$ here).
+- **EM still pays a sharpness tax vs. tracking:** Because EM spreads each frame's weight softly across plausible shifts, it gently blurs the final reconstruction (notice the fatter guide star and softer ring walls in panel 3 compared to the crisp tracked stack in panel 4).
+
 ### When Are We Better Off With EM?
 
 - **Below the single-frame detection cliff ($$\text{SNR}_\star \lesssim 3$$):** Hard Gaussian fitting collapses because wrong frames lock onto noise peaks. By keeping soft probability weights across all candidate shifts, EM **can** still converge and pull the hazy ring out of the noise, even when $$\text{SNR}_{\text{single}} \ll 1$$.
