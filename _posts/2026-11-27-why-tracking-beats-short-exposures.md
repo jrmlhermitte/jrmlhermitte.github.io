@@ -348,7 +348,7 @@ Even though EM rescues you from the hard-peak cliff, a landmark result in applie
 | **Untracked EM (known/symmetric shape)** | 2nd (correlation) | $$N \propto 1/\text{SNR}_{\text{single}}^4$$ | **16×** |
 | **Untracked EM (arbitrary unknown shape)** | 3rd (bispectrum) | $$N \propto 1/\text{SNR}_{\text{single}}^6$$ | **64×** |
 
-EM makes ultra-low-SNR alignment *possible* in principle, at the brutal cost of needing `16×` to `64×` more integration time every time your target gets half as bright.
+EM makes ultra-low-SNR alignment *possible* in principle, at the brutal cost of needing `16×` to `64×` more integration time every time your target gets half as bright. In practice, amateur astronomers rarely need EM for alignment: unlike cryo-EM, where you cannot put a star tracker on a randomly tumbling molecule, we have the luxury of simply tracking the sky (and only niche cases like millisecond speckle imaging or blind faint-asteroid hunting truly enter this regime).
 
 ---
 
