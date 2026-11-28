@@ -252,7 +252,7 @@ $$
 \sum_x \big(I_1(x) - I_2(x + \delta)\big)^2 = \sum_x I_1^2 + \sum_x I_2^2 - \mathbf{2\sum_x I_1(x)\, I_2(x + \delta)}
 $$
 
-Whether you convolve regions of interest, minimize least-squares error, fit Gaussians to compare centroids, or search for a global drift path across the whole stack, **detecting overlap between images forces you into second order**.
+Whether you convolve regions of interest, minimize least-squares error, or search for a global drift path across the whole stack, **comparing raw frames directly forces you into second order**.
 
 And the moment you multiply two noisy frames together, you inherit a quadratic noise term:
 
@@ -290,11 +290,16 @@ Because $$\sigma_{\text{align}}$$ is determined by the **single-frame** SNR of e
 
 ---
 
-## Breaking Down the Noise: Poisson Signal, Skyglow, and Read Noise
+## Breaking Down the Noise: $$S_\star$$, $$S_{\text{DSO}}$$, Skyglow, and Read Noise
 
-In real astrophotography, the pixel noise $$N$$ isn't just one generic number. Every pixel in a single exposure of duration $$\Delta t$$ contains three distinct sources of noise:
+In real astrophotography, it helps to separate two very different signals in the same frame:
 
-1. **Signal photon noise (Poisson):** Star and nebula photons arrive randomly, so a mean signal of $$S \propto \Delta t$$ photons has variance $$S$$.
+- **$$S_\star$$** — the photons from the **bright stars** your software uses to align the frames.
+- **$$S_{\text{DSO}}$$** — the photons from the **faint deep-sky object** (nebula or galaxy) you actually care about.
+
+Every pixel in a single exposure of duration $$\Delta t$$ sits on top of three distinct noise sources:
+
+1. **Signal photon noise (Poisson):** Target and star photons arrive randomly, so a mean signal of $$S \propto \Delta t$$ photons has variance $$S$$.
 2. **Skyglow background noise (Poisson):** Light pollution and airglow add $$B \propto \Delta t$$ background photons per pixel, with variance $$B$$.
 3. **Camera read noise:** Electronic readout adds a fixed variance $$\sigma_r^2$$ to every frame, regardless of how short $$\Delta t$$ is.
 
@@ -306,11 +311,11 @@ $$
 
 Here is the subtle trap with skyglow: before running a cross-correlation, you always subtract the *average* background $$\bar{B}$$ (otherwise $$\bar{B}^2$$ would completely swamp the correlation). **But subtracting the mean does not remove the Poisson fluctuations of the background.** Those random background wiggles stay inside $$N_1$$ and $$N_2$$.
 
-When you expand the cross-correlation $$(S + N_1)(S + N_2)$$, the alignment signal scales as $$S^2 \propto \Delta t^2$$, while the noise variance contains both signal-times-noise and noise-times-noise terms built from $$S + B + \sigma_r^2$$. As you make your single-frame exposure time $$\Delta t$$ shorter and shorter, your alignment accuracy passes through three distinct regimes:
+When you expand the cross-correlation $$(S_\star + N_1)(S_\star + N_2)$$, the alignment signal scales as $$S_\star^2 \propto \Delta t^2$$, while the noise variance contains both signal-times-noise and noise-times-noise terms built from $$S_\star + B + \sigma_r^2$$. As you make your single-frame exposure time $$\Delta t$$ shorter and shorter, your alignment accuracy passes through three distinct regimes:
 
-1. **Dark sky, bright star ($$S \gg B, \sigma_r^2$$):** Signal Poisson noise dominates. Alignment error grows gently as $$\sigma_{\text{align}} \propto 1/\sqrt{\Delta t}$$.
-2. **Suburban skyglow ($$B \gg S, \sigma_r^2$$):** Even with a hypothetical zero-read-noise camera, Poisson background fluctuations penalize your alignment by an extra factor of $$\sqrt{B/S}$$.
-3. **Ultra-short exposures ($$\sigma_r^2 \gg S, B$$):** Read noise is fixed per frame while $$S$$ shrinks with $$\Delta t$$, so alignment error hits a steep cliff ($$\sigma_{\text{align}} \propto 1/\Delta t$$) until the $$N_1 N_2$$ noise floor overwhelms the $$S^2$$ peak and registration fails completely.
+1. **Dark sky, bright alignment star ($$S_\star \gg B, \sigma_r^2$$):** Signal Poisson noise dominates. Alignment error grows gently as $$\sigma_{\text{align}} \propto 1/\sqrt{\Delta t}$$.
+2. **Suburban skyglow ($$B \gg S_\star, \sigma_r^2$$):** Even with a hypothetical zero-read-noise camera, Poisson background fluctuations penalize your alignment by an extra factor of $$\sqrt{B}/S_\star$$.
+3. **Ultra-short exposures ($$\sigma_r^2 \gg S_\star, B$$):** Read noise is fixed per frame while $$S_\star$$ shrinks with $$\Delta t$$, so alignment error hits a steep cliff ($$\sigma_{\text{align}} \propto 1/\Delta t$$) until the $$N_1 N_2$$ noise floor overwhelms the $$S_\star^2$$ peak and registration fails completely.
 
 <figure>
   <img src="/images/2026-11-27-tracking-poisson-regimes.png" alt="Log-log plot of pairwise alignment error in pixels versus single-frame exposure time from 0.06s to 100s comparing dark sky ideal sensor, suburban Poisson skyglow, skyglow plus 3.5e- read noise, and a flat horizontal green band for mechanical star tracker error">
@@ -319,44 +324,60 @@ When you expand the cross-correlation $$(S + N_1)(S + N_2)$$, the alignment sign
 
 ---
 
-## Wait—What About Clever Workarounds?
+## Wait—What About Smarter Methods? (The Prior-Knowledge Ladder)
 
-If you've ever written a stacker or spent time on astrophotography forums, three clever objections will probably jump to mind right away. Let's check each one honestly.
+If you've ever written a stacker or spent time on astrophotography forums, several genuinely smart objections will jump to mind right away. In fact, they form a clean **ladder of how much prior knowledge you inject** into the alignment problem.
 
-### 1. "What if I average all frames and fit a single smooth drift path?"
+### 1. "What if I fit a Gaussian to each star instead of cross-correlating two noisy frames?"
 
-Instead of estimating $$N$$ independent shifts $$d_1, \dots, d_N$$, you could assume the sky drifts at a constant velocity $$d_k = v \cdot t_k$$ and search for the single best velocity $$v$$ across the whole stack.
+This is a **genuinely better** method—and it's worth being completely honest about why!
 
-Does this help? **Yes**—fitting one global parameter instead of $$N$$ separate shifts uses all $$N(N-1)$$ frame pairs together, which reduces the estimation error compared to naive pairwise alignment.
+When you fit a clean mathematical Gaussian $$G(x - \mu)$$ to a single noisy frame $$I(x) = S_\star(x) + N(x)$$ by least squares:
 
-**Does it escape the quadratic term?** **No.** To score whether a candidate drift path $$v$$ is right, you still have to maximize the sharpness $$\sum_x (\sum_k I_k(x + v t_k))^2$$—which expands into the exact same sum of pairwise cross-correlations $$\sum_{j \neq k} I_j I_k$$! If the stars are faint and Poisson-dominated, tracing the path still fights that second-order noise floor.
+$$
+\min_{\mu} \sum_x \big(I(x) - G(x - \mu)\big)^2 = \sum_x I^2 + \sum_x G^2 - 2\underbrace{\sum_x I(x)\, G(x - \mu)}_{\text{cross-correlation with a CLEAN template}}
+$$
 
-Even more amusingly: think about what you're actually doing when you fit a smooth drift path across the sky. You are trying to **rediscover Earth's rotation from noisy pixels**—while still suffering from field rotation, lens distortion, and star trailing *inside* each frame. A star tracker just hands you Earth's rotation directly.
+Because $$G$$ is noiseless, you get $$(S_\star + N)\,G = S_\star G + N G$$—**there is no $$N_1 N_2$$ term!** By injecting a **shape prior** (*"I know stars are smooth Gaussians"*), you turn alignment into a matched filter, which beats raw frame-to-frame cross-correlation.
 
-### 2. "What if I align every short frame to a high-SNR stacked template?"
+**So why doesn't Gaussian fitting eliminate the need for tracking?** Even with zero read noise, the best-case center uncertainty of a Gaussian fit to a faint star sitting on Poisson skyglow $$B$$ is strictly bounded below by:
 
-Iterative alignment—building a stack first, then re-aligning each individual frame against the cleaner master stack—is a great technique. Once you have a clean template, the template's noise drops near zero, which kills the $$N_{\text{template}} N_k$$ term.
+$$
+\sigma_{\hat{\mu}} \ge \sqrt{8\pi}\,\frac{\sigma_{\text{PSF}}^2\,\sqrt{B}}{S_\star} = \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}
+$$
 
-However, two limits remain:
-- You still need noisy pairwise alignment (with $$N_j N_k$$) to bootstrap the very first template.
-- Every incoming short frame $$I_k$$ is **still** a noisy short exposure, so $$\sigma_{\text{align}}$$ is still bounded below by the single-frame SNR of $$I_k$$.
+Two things happen as $$S_\star$$ gets faint relative to $$B$$:
+- First, the error grows as $$1/S_\star$$ (and permanently widens the stacked PSF by $$\sigma_{\hat{\mu}}^2$$).
+- Second, once the star's single-frame $$\text{SNR}_\star$$ drops below **~3 to 5**, random clumps of Poisson skyglow elsewhere in your search box regularly look *more* like a Gaussian star than your faint star does. A Gaussian fit cannot conjure signal out of shot noise—it simply jumps off the star and locks onto a noise peak.
 
-### 3. "What if I have plenty of bright stars in the field?"
+### 2. "What if I have plenty of bright stars in the field?"
 
-This is a real, important nuance—and it explains why untracked wide-field Milky Way stacking works surprisingly well! If your field of view contains $$M$$ bright stars, you don't align on the faint nebula; you align on the bright stars, which cuts your alignment error by roughly $$1/\sqrt{M}$$.
+This is the biggest real-world nuance—and it explains why untracked wide-field Milky Way stacking works surprisingly well!
 
-Where tracking becomes non-negotiable is when that safety net disappears:
-- **Long focal lengths** (narrow fields of view with only a handful of stars).
-- **Narrowband filters** (Hα, OIII, SII), which dim stars dramatically to isolate nebulae.
-- **Heavy light pollution**, where Poisson skyglow buries fainter alignment stars.
+You don't need to align on the faint nebula $$S_{\text{DSO}}$$; you borrow position information from the bright stars $$S_\star$$ in the same frame. If a 1-second wide-field exposure has 20 bright stars with high $$\text{SNR}_\star$$, Gaussian fitting can nail the alignment to **~0.01 pixels**—actually tighter than many mounts!
+
+In effect, **untracked short-exposure stacking forces your main imaging camera to double as its own autoguider.**
+
+- **In wide-field broadband** (lots of bright stars): alignment jitter is *not* the main bottleneck—tracking wins primarily on **read noise** (every short frame still adds read noise to your faint $$S_{\text{DSO}}$$, even if the bright stars align perfectly), **field rotation / cropping**, and **shutter/storage overhead**.
+- **At long focal lengths, in narrowband, or under heavy light pollution**: that safety net vanishes. At `1000mm+`, your field of view is tiny (few stars) *and* Earth's rotation forces untracked exposures down to fractions of a second. Add a narrowband filter (to fight light pollution $$B$$ for $$S_{\text{DSO}}$$) and it *also* slashes $$S_\star$$ by 30–100×. Suddenly your main camera no longer has bright stars above the background in every sub-second frame—and the alignment wall hits hard.
+
+### 3. "What if I fit a single smooth drift path across all frames?"
+
+Assuming a smooth drift path $$d_k = v \cdot t_k$$ injects a **motion prior**—reducing $$N$$ unknown shifts to a single velocity $$v$$. That helps a lot compared to pairwise alignment, though scoring a candidate path $$v$$ still relies on the exact same quadratic cross-correlation sum $$\sum_{j \neq k} I_j I_k$$ (and still suffers from field rotation, lens distortion, and star trailing *inside* each frame). More to the point: fitting a smooth drift path is trying to **rediscover Earth's rotation from noisy pixels**—which a star tracker hands you directly.
+
+### 4. "What about polar alignment under heavy light pollution?"
+
+Even with a tracker, you still look at stars to polar-align (Polaris or drift alignment). Why doesn't heavy skyglow $$B$$ ruin polar alignment the same way? **Integration time.** You only polar-align *once* at the start of the night, using blazingly bright stars (Polaris is magnitude 2) and multi-second exposures—completely decoupled from the short exposure ceiling of your imaging frames.
 
 ---
 
 ## The Real Reason Tracking Wins
 
-It's easy to think of a star tracker or equatorial mount as just a piece of mechanical hardware that keeps stars from trailing. At a deeper level, **tracking is external information**.
+Look at the whole progression as a ladder of **external information**:
 
-- **Untracked stacking** throws away our knowledge of Earth's rotation and forces your software to re-measure the sky's position from scratch out of noisy pixels—which mathematically requires a second-order correlation whose noise permanently bloats your PSF.
-- **Tracking** brings Earth's rotation in from outside the image. Yes, mounts still have mechanical error (periodic error, polar alignment drift, wind), **but that error is decoupled from the photon noise of your target.** You can engineer it down independently—with better polar alignment, better gears, or an autoguider locked onto a dedicated guide star—even when your main camera is staring at an ultra-faint nebula in narrowband.
+1. **Raw cross-correlation ($$I_1 \cdot I_2$$):** No priors → pays the full $$S(N_1 + N_2) + N_1 N_2$$ tax.
+2. **Gaussian fit / centroiding ($$I \cdot G$$):** Adds a *shape prior* → kills $$N_1 N_2$$, works great when you have plenty of bright stars $$S_\star \gg B$$, but still hits the single-frame $$\text{SNR}_\star$$ wall when stars get faint.
+3. **Drift-path fitting ($$d_k = v t_k$$):** Adds a *motion prior* → tries to infer Earth's rotation from noisy pixels.
+4. **Star tracker (+ autoguider):** Brings in **Earth's rotation externally** (and, with an autoguider, uses a dedicated *unfiltered* guide camera to borrow position from bright stars), freeing your main camera to take long, deep exposures of faint $$S_{\text{DSO}}$$ targets—even in narrowband under bright skies.
 
-Once the sky stays put, stacking goes back to being what we always wished it was: **simple, linear addition**, where every extra photon works cleanly in your favor.
+Yes, mounts still have mechanical error (periodic error, polar alignment drift, wind), **but that error is decoupled from the photon noise of your target.** You can engineer it down independently—and once the sky stays put, stacking goes back to being what we always wished it was: **simple, linear addition**, where every extra photon works cleanly in your favor.
