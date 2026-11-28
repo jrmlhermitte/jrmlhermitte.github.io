@@ -1,12 +1,12 @@
-// Interactive Astrophotography Simulator: Tracking vs. Short-Exposure Stacking
-// Pure client-side Monte Carlo (Poisson photon noise + skyglow + read noise + 2D cross-correlation)
+// Interactive Astrophotography Simulator: Hazy Ring + 1 Bright Guide Star
+// Pure client-side Monte Carlo (Poisson photons + skyglow + read noise)
+// Supports both 2D Gaussian matched-filter fitting on the guide star and raw 2D cross-correlation.
 (function () {
   "use strict";
 
   const root = document.getElementById("astro-tracking-sim");
   if (!root) return;
 
-  // Deterministic PRNG (Mulberry32) so slider drags are smooth and reproducible
   function mulberry32(seed) {
     let a = seed >>> 0;
     return function () {
@@ -52,7 +52,6 @@
     return val < 0 ? 0 : val;
   }
 
-  // Inferno colormap keyframes [t, r, g, b]
   const INFERNO_STOPS = [
     [0.00, 0, 0, 4],
     [0.13, 31, 12, 72],
@@ -78,40 +77,83 @@
     INFERNO_LUT[i * 3 + 2] = Math.round(b0 + f * (b1 - b0));
   }
 
-  const SIZE = 37;
-  const C = (SIZE - 1) / 2; // 18
-  const SIGMA_PSF = 1.6;
-  const DRIFT_PX = 14.0; // Fixed drift for the untracked long exposure
+  // Unified scene geometry: 49x49 grid, hazy ring centered at (C, C) + 1 bright guide star
+  const SIZE = 49;
+  const C = (SIZE - 1) / 2; // 24
+  const SIGMA_PSF = 1.5;
+  const RING_R = 7.5;
+  const RING_W = 1.8;
+  const RING_FLUX = 22000.0; // Fixed faint hazy ring total flux over 60s
+  const STAR_OX = 14.0;      // Guide star offset from center
+  const STAR_OY = 12.0;
+  const DRIFT_PX = 12.0;     // Fixed horizontal drift for untracked long exposure
 
-  function gaussian2D(x, y, x0, y0, sigma, flux) {
-    const dx = x - x0;
-    const dy = y - y0;
-    const inv2s2 = 1.0 / (2.0 * sigma * sigma);
-    return (flux / (2.0 * Math.PI * sigma * sigma)) * Math.exp(-(dx * dx + dy * dy) * inv2s2);
+  // Precompute normalized ring shape sum for consistent flux scaling
+  let ringNormSum = 0;
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      const r = Math.hypot(x - C, y - C);
+      ringNormSum +=
+        Math.exp(-0.5 * ((r - RING_R) / RING_W) ** 2) +
+        0.16 * Math.exp(-0.5 * (r / (RING_R * 0.85)) ** 2);
+    }
   }
 
-  function makeFrame(x0, y0, sigma, flux, bg, readNoise) {
+  // Precompute clean 2D Gaussian matched-filter kernel (9x9)
+  const GK = 4;
+  const GSPAN = 2 * GK + 1;
+  const GKERN = new Float32Array(GSPAN * GSPAN);
+  {
+    let norm2 = 0;
+    for (let j = -GK; j <= GK; j++) {
+      for (let i = -GK; i <= GK; i++) {
+        const v = Math.exp(-0.5 * (i * i + j * j) / (SIGMA_PSF * SIGMA_PSF));
+        GKERN[(j + GK) * GSPAN + (i + GK)] = v;
+        norm2 += v * v;
+      }
+    }
+    const inv = 1.0 / Math.sqrt(norm2);
+    for (let idx = 0; idx < GKERN.length; idx++) GKERN[idx] *= inv;
+  }
+
+  function sceneSignal(x, y, dx, dy, ringFlux, starFlux, sigmaStar) {
+    const rx = x - (C + dx);
+    const ry = y - (C + dy);
+    const r = Math.hypot(rx, ry);
+    const ringVal =
+      (ringFlux / ringNormSum) *
+      (Math.exp(-0.5 * ((r - RING_R) / RING_W) ** 2) +
+        0.16 * Math.exp(-0.5 * (r / (RING_R * 0.85)) ** 2));
+
+    const sx = x - (C + dx + STAR_OX);
+    const sy = y - (C + dy + STAR_OY);
+    const s2 = sigmaStar * sigmaStar;
+    const starVal = (starFlux / (2.0 * Math.PI * s2)) * Math.exp(-0.5 * (sx * sx + sy * sy) / s2);
+    return ringVal + starVal;
+  }
+
+  function makeFrame(dx, dy, ringFlux, starFlux, bg, readNoise, sigmaStar) {
     const out = new Float32Array(SIZE * SIZE);
     for (let y = 0; y < SIZE; y++) {
       for (let x = 0; x < SIZE; x++) {
-        const sig = gaussian2D(x, y, x0, y0, sigma, flux);
-        const val = poisson(sig + bg) + readNoise * randn() - bg;
-        out[y * SIZE + x] = val;
+        const sig = sceneSignal(x, y, dx, dy, ringFlux, starFlux, sigmaStar);
+        out[y * SIZE + x] = poisson(sig + bg) + readNoise * randn() - bg;
       }
     }
     return out;
   }
 
-  function makeTrailedFrame(driftLen, sigma, flux, bg, readNoise) {
+  function makeTrailedFrame(ringFlux, starFlux, bg, readNoise) {
     const out = new Float32Array(SIZE * SIZE);
-    const steps = 40;
-    const stepFlux = flux / steps;
+    const steps = 32;
+    const rf = ringFlux / steps;
+    const sf = starFlux / steps;
     for (let y = 0; y < SIZE; y++) {
       for (let x = 0; x < SIZE; x++) {
         let sig = 0;
         for (let s = 0; s < steps; s++) {
-          const xt = C - driftLen / 2 + (driftLen * s) / (steps - 1);
-          sig += gaussian2D(x, y, xt, C, sigma, stepFlux);
+          const dx = -DRIFT_PX / 2 + (DRIFT_PX * s) / (steps - 1);
+          sig += sceneSignal(x, y, dx, 0, rf, sf, SIGMA_PSF);
         }
         out[y * SIZE + x] = poisson(sig + bg) + readNoise * randn() - bg;
       }
@@ -119,67 +161,105 @@
     return out;
   }
 
-  // Genuine 2D spatial cross-correlation over lag window [-maxLag, +maxLag]
-  // with parabolic subpixel peak refinement
-  function estimateShift2D(ref, img, maxLag) {
-    const roiHalf = 7; // 15x15 ROI centered on C
-    const r0 = C - roiHalf;
-    const r1 = C + roiHalf;
-    const lagSpan = 2 * maxLag + 1;
-    const cc = new Float32Array(lagSpan * lagSpan);
+  function parabolicSubpixel(grid, span, ix, iy) {
+    let subX = 0, subY = 0;
+    if (ix > 0 && ix < span - 1) {
+      const y0 = grid[iy * span + (ix - 1)];
+      const y1 = grid[iy * span + ix];
+      const y2 = grid[iy * span + (ix + 1)];
+      const d = y0 - 2 * y1 + y2;
+      if (Math.abs(d) > 1e-9) subX = Math.max(-0.5, Math.min(0.5, (0.5 * (y0 - y2)) / d));
+    }
+    if (iy > 0 && iy < span - 1) {
+      const y0 = grid[(iy - 1) * span + ix];
+      const y1 = grid[iy * span + ix];
+      const y2 = grid[(iy + 1) * span + ix];
+      const d = y0 - 2 * y1 + y2;
+      if (Math.abs(d) > 1e-9) subY = Math.max(-0.5, Math.min(0.5, (0.5 * (y0 - y2)) / d));
+    }
+    return [subX, subY];
+  }
 
-    let bestVal = -Infinity;
-    let bestLx = 0;
-    let bestLy = 0;
+  // Method A: 2D Gaussian matched filter centered on the guide-star search box
+  function estimateShiftGaussian(img, maxLag) {
+    const cx = Math.round(C + STAR_OX);
+    const cy = Math.round(C + STAR_OY);
+    const span = 2 * maxLag + 1;
+    const score = new Float32Array(span * span);
+    let bestVal = -Infinity, bestIx = maxLag, bestIy = maxLag;
+
+    for (let ly = -maxLag; ly <= maxLag; ly++) {
+      for (let lx = -maxLag; lx <= maxLag; lx++) {
+        const px = cx + lx;
+        const py = cy + ly;
+        let sum = -Infinity;
+        if (px - GK >= 0 && px + GK < SIZE && py - GK >= 0 && py + GK < SIZE) {
+          sum = 0;
+          for (let j = -GK; j <= GK; j++) {
+            const rowImg = (py + j) * SIZE;
+            const rowK = (j + GK) * GSPAN;
+            for (let i = -GK; i <= GK; i++) {
+              sum += img[rowImg + (px + i)] * GKERN[rowK + (i + GK)];
+            }
+          }
+        }
+        const ix = lx + maxLag;
+        const iy = ly + maxLag;
+        score[iy * span + ix] = sum;
+        if (sum > bestVal) {
+          bestVal = sum;
+          bestIx = ix;
+          bestIy = iy;
+        }
+      }
+    }
+    const [subX, subY] = parabolicSubpixel(score, span, bestIx, bestIy);
+    return [bestIx - maxLag + subX, bestIy - maxLag + subY];
+  }
+
+  // Method B: Raw 2D pairwise cross-correlation against noisy reference frame
+  function estimateShiftXCorr(ref, img, maxLag) {
+    const cx = Math.round(C + STAR_OX);
+    const cy = Math.round(C + STAR_OY);
+    const roiHalf = 5; // 11x11 ROI around guide star
+    const span = 2 * maxLag + 1;
+    const score = new Float32Array(span * span);
+    let bestVal = -Infinity, bestIx = maxLag, bestIy = maxLag;
 
     for (let ly = -maxLag; ly <= maxLag; ly++) {
       for (let lx = -maxLag; lx <= maxLag; lx++) {
         let sum = 0;
-        for (let y = r0; y <= r1; y++) {
-          const yy = y + ly;
-          const rowRef = y * SIZE;
-          const rowImg = yy * SIZE;
-          for (let x = r0; x <= r1; x++) {
-            sum += ref[rowRef + x] * img[rowImg + x + lx];
+        let valid = true;
+        if (
+          cx - roiHalf + lx < 0 || cx + roiHalf + lx >= SIZE ||
+          cy - roiHalf + ly < 0 || cy + roiHalf + ly >= SIZE
+        ) {
+          valid = false;
+          sum = -Infinity;
+        }
+        if (valid) {
+          for (let j = -roiHalf; j <= roiHalf; j++) {
+            const rowR = (cy + j) * SIZE;
+            const rowI = (cy + j + ly) * SIZE;
+            for (let i = -roiHalf; i <= roiHalf; i++) {
+              sum += ref[rowR + (cx + i)] * img[rowI + (cx + i + lx)];
+            }
           }
         }
-        const idx = (ly + maxLag) * lagSpan + (lx + maxLag);
-        cc[idx] = sum;
+        const ix = lx + maxLag;
+        const iy = ly + maxLag;
+        score[iy * span + ix] = sum;
         if (sum > bestVal) {
           bestVal = sum;
-          bestLx = lx;
-          bestLy = ly;
+          bestIx = ix;
+          bestIy = iy;
         }
       }
     }
-
-    // Parabolic subpixel refinement
-    let subX = 0;
-    let subY = 0;
-    const ix = bestLx + maxLag;
-    const iy = bestLy + maxLag;
-    if (ix > 0 && ix < lagSpan - 1) {
-      const y0 = cc[iy * lagSpan + (ix - 1)];
-      const y1 = cc[iy * lagSpan + ix];
-      const y2 = cc[iy * lagSpan + (ix + 1)];
-      const denom = y0 - 2 * y1 + y2;
-      if (Math.abs(denom) > 1e-9) {
-        subX = Math.max(-0.5, Math.min(0.5, (0.5 * (y0 - y2)) / denom));
-      }
-    }
-    if (iy > 0 && iy < lagSpan - 1) {
-      const y0 = cc[(iy - 1) * lagSpan + ix];
-      const y1 = cc[iy * lagSpan + ix];
-      const y2 = cc[(iy + 1) * lagSpan + ix];
-      const denom = y0 - 2 * y1 + y2;
-      if (Math.abs(denom) > 1e-9) {
-        subY = Math.max(-0.5, Math.min(0.5, (0.5 * (y0 - y2)) / denom));
-      }
-    }
-    return [bestLx + subX, bestLy + subY];
+    const [subX, subY] = parabolicSubpixel(score, span, bestIx, bestIy);
+    return [bestIx - maxLag + subX, bestIy - maxLag + subY];
   }
 
-  // Bilinear shift of img by (-dx, -dy) added into dest
   function accumulateShifted(dest, img, dx, dy) {
     for (let y = 0; y < SIZE; y++) {
       const sy = y + dy;
@@ -193,72 +273,47 @@
         const x1 = x0 + 1;
         let val = 0;
         if (x0 >= 0 && x1 < SIZE && y0 >= 0 && y1 < SIZE) {
-          const v00 = img[y0 * SIZE + x0];
-          const v10 = img[y0 * SIZE + x1];
-          const v01 = img[y1 * SIZE + x0];
-          const v11 = img[y1 * SIZE + x1];
           val =
-            v00 * (1 - fx) * (1 - fy) +
-            v10 * fx * (1 - fy) +
-            v01 * (1 - fx) * fy +
-            v11 * fx * fy;
+            img[y0 * SIZE + x0] * (1 - fx) * (1 - fy) +
+            img[y0 * SIZE + x1] * fx * (1 - fy) +
+            img[y1 * SIZE + x0] * (1 - fx) * fy +
+            img[y1 * SIZE + x1] * fx * fy;
         }
         dest[y * SIZE + x] += val;
       }
     }
   }
 
-  function bgStd(img) {
-    let sum = 0;
-    let sum2 = 0;
-    let count = 0;
+  function measureRingSNR(img) {
+    let bgSum = 0, bgSum2 = 0, bgCount = 0;
+    const ringVals = [];
     for (let y = 0; y < SIZE; y++) {
       for (let x = 0; x < SIZE; x++) {
-        if (Math.abs(x - C) > 10 || Math.abs(y - C) > 10) {
-          const v = img[y * SIZE + x];
-          sum += v;
-          sum2 += v * v;
-          count++;
+        const r = Math.hypot(x - C, y - C);
+        const rs = Math.hypot(x - (C + STAR_OX), y - (C + STAR_OY));
+        const v = img[y * SIZE + x];
+        if (r > 13 && rs > 7) {
+          bgSum += v;
+          bgSum2 += v * v;
+          bgCount++;
+        } else if (r >= 5.5 && r <= 9.5) {
+          ringVals.push(v);
         }
       }
     }
-    const mean = sum / count;
-    return Math.sqrt(Math.max(1e-6, sum2 / count - mean * mean));
+    const mean = bgSum / bgCount;
+    const std = Math.sqrt(Math.max(1e-6, bgSum2 / bgCount - mean * mean));
+    ringVals.sort((a, b) => a - b);
+    const p90 = ringVals[Math.floor(ringVals.length * 0.9)] || 0;
+    return { snr: p90 / std, bgStd: std, ringPeak: p90 };
   }
 
-  function horizontalProfile(img) {
+  function ringCut(img) {
     const prof = new Float32Array(SIZE);
     for (let x = 0; x < SIZE; x++) {
       prof[x] = (img[(C - 1) * SIZE + x] + img[C * SIZE + x] + img[(C + 1) * SIZE + x]) / 3.0;
     }
     return prof;
-  }
-
-  function measureFWHM(prof) {
-    let peak = -Infinity;
-    for (let i = 0; i < prof.length; i++) {
-      if (prof[i] > peak) peak = prof[i];
-    }
-    if (peak <= 0) return NaN;
-    const half = 0.5 * peak;
-    let left = -1;
-    let right = -1;
-    for (let i = 0; i < prof.length; i++) {
-      if (prof[i] >= half) {
-        if (left === -1) left = i;
-        right = i;
-      }
-    }
-    if (left === -1 || left === right) return 1.0;
-    let xL = left;
-    if (left > 0) {
-      xL = left - 1 + (half - prof[left - 1]) / (prof[left] - prof[left - 1] || 1);
-    }
-    let xR = right;
-    if (right < prof.length - 1) {
-      xR = right + (half - prof[right]) / (prof[right + 1] - prof[right] || 1);
-    }
-    return xR - xL;
   }
 
   function draw2D(canvas, img, vmin, vmax) {
@@ -272,7 +327,6 @@
 
     for (let y = 0; y < SIZE; y++) {
       for (let x = 0; x < SIZE; x++) {
-        // Flip y so origin is lower-left
         const v = img[(SIZE - 1 - y) * SIZE + x];
         let norm = (v - vmin) * invRange;
         if (norm < 0) norm = 0;
@@ -295,19 +349,21 @@
     const ctx = canvas.getContext("2d");
     const W = canvas.width;
     const H = canvas.height;
-    const padL = 8, padR = 8, padT = 10, padB = 14;
+    const padL = 8, padR = 8, padT = 10, padB = 12;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
-    const yMin = -0.15 * yMax;
+    const yMin = -0.22 * yMax;
     const yRange = yMax - yMin || 1;
+    const xStart = 5;
+    const xEnd = SIZE - 6;
+    const span = xEnd - xStart;
 
-    const toX = (i) => padL + (i / (SIZE - 1)) * plotW;
+    const toX = (i) => padL + ((i - xStart) / span) * plotW;
     const toY = (v) => padT + plotH - ((v - yMin) / yRange) * plotH;
 
     ctx.fillStyle = "#080e1c";
     ctx.fillRect(0, 0, W, H);
 
-    // Zero line
     const y0 = toY(0);
     ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
     ctx.setLineDash([4, 4]);
@@ -317,51 +373,45 @@
     ctx.lineTo(W - padR, y0);
     ctx.stroke();
 
-    // Dotted tracked reference overlay
     if (refProf) {
       ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
       ctx.setLineDash([3, 3]);
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      for (let i = 0; i < SIZE; i++) {
-        const x = toX(i);
-        const y = toY(refProf[i]);
-        if (i === 0) ctx.moveTo(x, y);
+      for (let i = xStart; i <= xEnd; i++) {
+        const x = toX(i), y = toY(refProf[i]);
+        if (i === xStart) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
     }
 
-    // Filled curve
     ctx.setLineDash([]);
     ctx.beginPath();
-    ctx.moveTo(toX(0), y0);
-    for (let i = 0; i < SIZE; i++) {
-      ctx.lineTo(toX(i), toY(prof[i]));
-    }
-    ctx.lineTo(toX(SIZE - 1), y0);
+    ctx.moveTo(toX(xStart), y0);
+    for (let i = xStart; i <= xEnd; i++) ctx.lineTo(toX(i), toY(prof[i]));
+    ctx.lineTo(toX(xEnd), y0);
     ctx.closePath();
     ctx.fillStyle = color + "33";
     ctx.fill();
 
-    // Stroke curve
     ctx.strokeStyle = color;
-    ctx.lineWidth = 2.0;
+    ctx.lineWidth = 1.9;
     ctx.beginPath();
-    for (let i = 0; i < SIZE; i++) {
-      const x = toX(i);
-      const y = toY(prof[i]);
-      if (i === 0) ctx.moveTo(x, y);
+    for (let i = xStart; i <= xEnd; i++) {
+      const x = toX(i), y = toY(prof[i]);
+      if (i === xStart) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
     ctx.stroke();
   }
 
-  // Wire up UI controls
+  // UI elements
   const fluxEl = document.getElementById("sim-flux");
   const nEl = document.getElementById("sim-n");
   const bgEl = document.getElementById("sim-bg");
   const rnEl = document.getElementById("sim-rn");
+  const methodEl = document.getElementById("sim-method");
   const rerollBtn = document.getElementById("sim-reroll");
 
   const fluxVal = document.getElementById("sim-flux-val");
@@ -386,98 +436,112 @@
     rand = mulberry32(baseSeed);
     spareNorm = null;
 
-    const totalFlux = parseFloat(fluxEl.value);
+    const starFlux = parseFloat(fluxEl.value);
     const N = parseInt(nEl.value, 10);
     const totalBg = parseFloat(bgEl.value);
     const readNoise = parseFloat(rnEl.value);
+    const method = methodEl ? methodEl.value : "gaussian";
 
-    fluxVal.textContent = `${Math.round(totalFlux).toLocaleString()} e⁻`;
+    fluxVal.textContent = `${Math.round(starFlux).toLocaleString()} e⁻`;
     nVal.textContent = `${N} frames`;
     bgVal.textContent = `${Math.round(totalBg)} e⁻/px`;
     rnVal.textContent = `${readNoise.toFixed(1)} e⁻`;
-    shortTitle.textContent = `2. Untracked Short (${N} × ${(60 / N).toFixed(1)}s)`;
+    shortTitle.textContent =
+      `2. Untracked (${N}×${(60 / N).toFixed(1)}s, ${method === "gaussian" ? "Gaussian Fit" : "Cross-Corr"})`;
 
-    // 1. Untracked Long (fixed 14 px horizontal drift)
-    const imgTrail = makeTrailedFrame(DRIFT_PX, SIGMA_PSF, totalFlux, totalBg, readNoise);
+    // 1. Untracked Long (fixed 12 px drift)
+    const imgTrail = makeTrailedFrame(RING_FLUX, starFlux, totalBg, readNoise);
 
-    // 2. Untracked Short (N frames, genuine 2D cross-correlation alignment)
-    const fluxS = totalFlux / N;
-    const bgS = totalBg / N;
-    const refFrame = makeFrame(C, C, SIGMA_PSF, fluxS, bgS, readNoise);
-    const stackShort = new Float32Array(refFrame);
+    // 2. Untracked Short (N frames)
+    const rf = RING_FLUX / N;
+    const sf = starFlux / N;
+    const bs = totalBg / N;
+    const maxLag = 6;
+    const stackShort = new Float32Array(SIZE * SIZE);
 
     let errSum2 = 0;
-    const maxLag = 6;
-    for (let k = 1; k < N; k++) {
-      const trueDx = (rand() * 2 - 1) * 3.5;
-      const trueDy = (rand() * 2 - 1) * 3.5;
-      const frameK = makeFrame(C + trueDx, C + trueDy, SIGMA_PSF, fluxS, bgS, readNoise);
-      const [estDx, estDy] = estimateShift2D(refFrame, frameK, maxLag);
-      const ex = estDx - trueDx;
-      const ey = estDy - trueDy;
+    let hits = 0;
+    let refFrame = null;
+
+    for (let k = 0; k < N; k++) {
+      const tdx = k === 0 && method === "xcorr" ? 0 : (rand() * 2 - 1) * 3.5;
+      const tdy = k === 0 && method === "xcorr" ? 0 : (rand() * 2 - 1) * 3.5;
+      const frameK = makeFrame(tdx, tdy, rf, sf, bs, readNoise, SIGMA_PSF);
+
+      if (k === 0 && method === "xcorr") {
+        refFrame = frameK;
+        for (let i = 0; i < stackShort.length; i++) stackShort[i] += frameK[i];
+        hits++;
+        continue;
+      }
+
+      const [edx, edy] =
+        method === "gaussian"
+          ? estimateShiftGaussian(frameK, maxLag)
+          : estimateShiftXCorr(refFrame, frameK, maxLag);
+
+      const ex = edx - tdx;
+      const ey = edy - tdy;
       errSum2 += 0.5 * (ex * ex + ey * ey);
-      accumulateShifted(stackShort, frameK, estDx, estDy);
-    }
-    const rmsAlign = N > 1 ? Math.sqrt(errSum2 / (N - 1)) : 0;
-
-    // 3. Tracked Long (small independent mount jitter 0.25 px)
-    const sigmaTrack = Math.hypot(SIGMA_PSF, 0.25);
-    const imgTrack = makeFrame(C, C, sigmaTrack, totalFlux, totalBg, readNoise);
-
-    // Compute metrics
-    let maxTrack = -Infinity, maxTrail = -Infinity, maxShort = -Infinity;
-    for (let i = 0; i < SIZE * SIZE; i++) {
-      if (imgTrack[i] > maxTrack) maxTrack = imgTrack[i];
-      if (imgTrail[i] > maxTrail) maxTrail = imgTrail[i];
-      if (stackShort[i] > maxShort) maxShort = stackShort[i];
+      if (Math.hypot(ex, ey) <= 1.5 * SIGMA_PSF) hits++;
+      accumulateShifted(stackShort, frameK, edx, edy);
     }
 
-    const stdTrack = bgStd(imgTrack);
-    const stdTrail = bgStd(imgTrail);
-    const stdShort = bgStd(stackShort);
+    const denomN = method === "xcorr" ? Math.max(1, N - 1) : N;
+    const rmsAlign = Math.sqrt(errSum2 / denomN);
+    const hitPct = Math.round((hits / N) * 100);
 
-    const snrTrack = maxTrack / stdTrack;
-    const snrTrail = maxTrail / stdTrail;
-    const snrShort = maxShort / stdShort;
+    // Single-frame guide star SNR_* (approx)
+    const snrStar1 = sf / Math.sqrt(sf + 4.0 * Math.PI * SIGMA_PSF * SIGMA_PSF * (bs + readNoise * readNoise));
 
-    const profTrack = horizontalProfile(imgTrack);
-    const profTrail = horizontalProfile(imgTrail);
-    const profShort = horizontalProfile(stackShort);
+    // 3. Tracked Long (0.25 px independent mount jitter)
+    const imgTrack = makeFrame(0, 0, RING_FLUX, starFlux, totalBg, readNoise, Math.hypot(SIGMA_PSF, 0.25));
 
-    const fwhmTrack = measureFWHM(profTrack);
-    const fwhmTrail = measureFWHM(profTrail);
-    const fwhmShort = measureFWHM(profShort);
+    const stTrack = measureRingSNR(imgTrack);
+    const stTrail = measureRingSNR(imgTrail);
+    const stShort = measureRingSNR(stackShort);
 
-    // Shared color scale anchored to tracked peak so dimming is visually obvious
-    const vmin = -2.5 * stdTrack;
-    const vmax = Math.max(maxTrack * 0.95, 10);
+    const profTrack = ringCut(imgTrack);
+    const profTrail = ringCut(imgTrail);
+    const profShort = ringCut(stackShort);
+
+    // Display stretch anchored to the hazy ring so the ring walls are clearly visible
+    const vmin = -2.2 * stTrack.bgStd;
+    const vmax = Math.max(stTrack.ringPeak * 1.45, 25);
 
     draw2D(c2dTrail, imgTrail, vmin, vmax);
     draw2D(c2dShort, stackShort, vmin, vmax);
     draw2D(c2dTrack, imgTrack, vmin, vmax);
 
-    const yMax = Math.max(maxTrack, maxShort, maxTrail, 10) * 1.15;
+    let yMax = 20;
+    for (let i = 5; i < SIZE - 5; i++) {
+      if (profTrack[i] > yMax) yMax = profTrack[i];
+      if (profShort[i] > yMax) yMax = profShort[i];
+    }
+    yMax *= 1.2;
+
     drawProfile(c1dTrail, profTrail, profTrack, "#f87171", yMax);
     drawProfile(c1dShort, profShort, profTrack, "#fbbf24", yMax);
     drawProfile(c1dTrack, profTrack, null, "#38bdf8", yMax);
 
     mTrail.innerHTML =
-      `<span>Horiz. FWHM: <strong>${isFinite(fwhmTrail) ? fwhmTrail.toFixed(1) : "—"} px</strong></span>` +
-      `<span>Peak SNR: <strong>${snrTrail.toFixed(1)}</strong></span>` +
-      `<span class="sim-note">Fixed ${DRIFT_PX} px drift</span>`;
+      `<span>Ring SNR: <strong>${stTrail.snr.toFixed(1)}</strong></span>` +
+      `<span class="sim-note">Fixed ${DRIFT_PX} px drift</span>` +
+      `<span class="sim-note">Ring & star trailed</span>`;
 
     mShort.innerHTML =
-      `<span>FWHM: <strong>${isFinite(fwhmShort) ? fwhmShort.toFixed(1) : "—"} px</strong></span>` +
-      `<span>Peak SNR: <strong>${snrShort.toFixed(1)}</strong></span>` +
-      `<span class="sim-note">RMS align err: <strong>${rmsAlign.toFixed(2)} px</strong></span>`;
+      `<span>Ring SNR: <strong>${stShort.snr.toFixed(1)}</strong></span>` +
+      `<span>Align err: <strong>${rmsAlign.toFixed(2)} px</strong> (${hitPct}% hit)</span>` +
+      `<span class="sim-note">1-frame star SNR★: <strong>${snrStar1.toFixed(1)}</strong></span>`;
 
     mTrack.innerHTML =
-      `<span>FWHM: <strong>${isFinite(fwhmTrack) ? fwhmTrack.toFixed(1) : "—"} px</strong></span>` +
-      `<span>Peak SNR: <strong>${snrTrack.toFixed(1)}</strong></span>` +
-      `<span class="sim-note">Linear sum (0.25 px mount)</span>`;
+      `<span>Ring SNR: <strong>${stTrack.snr.toFixed(1)}</strong></span>` +
+      `<span>Mount jitter: <strong>0.25 px</strong></span>` +
+      `<span class="sim-note">Linear sum (crisp walls)</span>`;
   }
 
   [fluxEl, nEl, bgEl, rnEl].forEach((el) => el.addEventListener("input", runSimulation));
+  if (methodEl) methodEl.addEventListener("change", runSimulation);
   rerollBtn.addEventListener("click", () => {
     baseSeed = (baseSeed + 1013) >>> 0;
     runSimulation();
