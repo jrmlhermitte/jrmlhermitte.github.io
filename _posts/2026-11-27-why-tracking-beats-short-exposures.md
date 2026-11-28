@@ -16,7 +16,7 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · TRACKING VS. SHORT-EXPOSURE STACKING"
   <figcaption>Same 60 seconds of light on a hazy ring nebula plus one bright guide star: an untracked long exposure trails both ring and star (left), stacking 60 short untracked frames aligned on the guide star removes the trail but blurs the ring walls when the guide star is dim per frame (middle), while tracking keeps the ring razor-sharp (right).</figcaption>
 </figure>
 
-**TL;DR:** Astrophotographers usually explain the advantage of long tracked exposures in terms of **read noise**. That's real, but even with a hypothetical **zero-read-noise** camera, untracked short exposures still hit a wall. **Averaging works like magic when the sky doesn't drift; aligning drifting frames is much harder.** Cross-correlation works well for bright, amorphous surfaces but suffers a quadratic $$N_1 N_2$$ noise floor on faint targets. Fitting a Gaussian to a bright guide star beats cross-correlation when the star is bright, but suffers an **exponential breakdown** once the single-frame guide-star SNR drops below ~`3-5`. Even advanced **Expectation-Maximization (EM)** algorithms can't escape a steep $$1/\text{SNR}^4$$ to $$1/\text{SNR}^6$$ sample-complexity wall, whereas tracking uses external physical knowledge (Earth's rotation) to stay in the clean $$1/\text{SNR}^2$$ linear regime.
+**TL;DR:** Astrophotographers usually explain the advantage of long tracked exposures in terms of **read noise**. That's real, but even with a hypothetical **zero-read-noise** camera, untracked short exposures still hit a wall. **Averaging works like magic when the sky doesn't drift; aligning drifting frames is much harder.** Cross-correlation works well for bright, amorphous surfaces but suffers a quadratic $$N_1 N_2$$ noise floor on faint targets. Fitting a Gaussian to a bright guide star beats cross-correlation when the star is bright, but suffers an **exponential breakdown** once the single-frame guide-star SNR drops below ~`3-5`. Even advanced **Expectation-Maximization (EM)** algorithms can't escape a steep $$1/\text{SNR}_{\text{single}}^4$$ to $$1/\text{SNR}_{\text{single}}^6$$ sample-complexity wall, whereas tracking uses external physical knowledge (Earth's rotation) to stay in the clean $$1/\text{SNR}_{\text{single}}^2$$ linear regime.
 
 > *Note: Draft prepared in collaboration with Gemini 4 Neon (Medium) for review.*
 
@@ -46,13 +46,13 @@ $$
 (S + N_1) + (S + N_2) = 2S + (N_1 + N_2)
 $$
 
-Signal grows by $$N$$, random noise grows by $$\sqrt{N}$$, and your SNR improves cleanly by $$\sqrt{N}$$. Equivalently, reaching a target SNR scales as:
+Signal grows by $$N$$, random noise grows by $$\sqrt{N}$$, and your final SNR improves cleanly as $$\text{SNR}_{\text{final}} = \sqrt{N}\,\text{SNR}_{\text{single}}$$. For a fixed target image quality ($$\text{SNR}_{\text{target}}$$), the number of frames needed scales with the **single-frame** SNR as:
 
 $$
-N_{\text{tracked}} \propto \frac{1}{\text{SNR}^2}
+N_{\text{tracked}} = \left(\frac{\text{SNR}_{\text{target}}}{\text{SNR}_{\text{single}}}\right)^2 \propto \frac{1}{\text{SNR}_{\text{single}}^2}
 $$
 
-Noise only enters linearly, and any mechanical mount error is completely decoupled from the photon noise of your target.
+In other words, halving your single-frame brightness takes `4×` as many tracked frames. Noise only enters linearly, and any mechanical mount error is completely decoupled from the photon noise of your target.
 
 ---
 
@@ -323,18 +323,18 @@ That's the idea behind **Expectation-Maximization (EM)**, the exact algorithm th
 
 ### When Are We Better Off With EM?
 
-- **Below the single-frame detection cliff ($$\text{SNR}_\star \lesssim 3$$):** Hard Gaussian fitting collapses because wrong frames lock onto noise peaks. By keeping soft probability weights across all candidate shifts, EM **can** still converge and pull the hazy ring out of the noise, even when $$\text{SNR} \ll 1$$.
+- **Below the single-frame detection cliff ($$\text{SNR}_\star \lesssim 3$$):** Hard Gaussian fitting collapses because wrong frames lock onto noise peaks. By keeping soft probability weights across all candidate shifts, EM **can** still converge and pull the hazy ring out of the noise, even when $$\text{SNR}_{\text{single}} \ll 1$$.
 - **Above the cliff ($$\text{SNR}_\star \gtrsim 5$$):** Hard Gaussian fitting on a bright guide star is already near the Cramér-Rao bound and orders of magnitude faster than EM.
 
 ### The Fundamental Limits of EM
 
-Even though EM rescues you from the hard-peak cliff, a landmark result in applied math (*Multi-Reference Alignment*) proves that **no algorithm (not even optimal EM) can escape the sample-complexity wall of unknown shifts**:
+Even though EM rescues you from the hard-peak cliff, a landmark result in applied math (*Multi-Reference Alignment*) proves that **no algorithm (not even optimal EM) can escape the sample-complexity wall of unknown shifts**. Holding desired final quality fixed and varying single-frame SNR ($$\text{SNR}_{\text{single}}$$):
 
 | Scenario | Moment Needed | Frames Needed | Cost per Halving of Intensity |
 | :--- | :---: | :---: | :---: |
-| **Tracked (known shifts)** | 1st (linear mean) | $$N \propto 1/\text{SNR}^2$$ | **4×** |
-| **Untracked EM (known/symmetric shape)** | 2nd (correlation) | $$N \propto 1/\text{SNR}^4$$ | **16×** |
-| **Untracked EM (arbitrary unknown shape)** | 3rd (bispectrum) | $$N \propto 1/\text{SNR}^6$$ | **64×** |
+| **Tracked (known shifts)** | 1st (linear mean) | $$N \propto 1/\text{SNR}_{\text{single}}^2$$ | **4×** |
+| **Untracked EM (known/symmetric shape)** | 2nd (correlation) | $$N \propto 1/\text{SNR}_{\text{single}}^4$$ | **16×** |
+| **Untracked EM (arbitrary unknown shape)** | 3rd (bispectrum) | $$N \propto 1/\text{SNR}_{\text{single}}^6$$ | **64×** |
 
 EM makes ultra-low-SNR alignment *possible* in principle, at the brutal cost of needing `16×` to `64×` more integration time every time your target gets half as bright.
 
@@ -346,8 +346,8 @@ Look at the full progression as a ladder of **external information**:
 
 1. **Cross-correlation ($$I_1 \cdot I_2$$):** Great for bright, amorphous extended targets (planets, Moon); pays the $$N_1 N_2$$ noise floor on faint starfields.
 2. **Gaussian fit on a guide star ($$I \cdot G$$):** Kills $$N_1 N_2$$ and feels like sub-pixel magic when single-frame $$\text{SNR}_\star \gtrsim 5$$, then hits an exponential cliff below ~`3-5`.
-3. **Expectation-Maximization (EM):** Bridges the cliff down to $$\text{SNR} \ll 1$$, but still pays $$1/\text{SNR}^4$$ to $$1/\text{SNR}^6$$ in required frames.
-4. **Star tracker (+ autoguider):** Brings in **Earth's rotation externally**. Even polar alignment under heavy light pollution stays easy because you only do it *once* at the start of the night on bright stars with multi-second exposures. Pair a mount with a dedicated *unfiltered* guide camera, and your main camera is completely freed to take long, deep exposures of faint narrowband targets, back in the clean $$1/\text{SNR}^2$$ linear world.
+3. **Expectation-Maximization (EM):** Bridges the cliff down to $$\text{SNR}_{\text{single}} \ll 1$$, but still pays $$1/\text{SNR}_{\text{single}}^4$$ to $$1/\text{SNR}_{\text{single}}^6$$ in required frames.
+4. **Star tracker (+ autoguider):** Brings in **Earth's rotation externally**. Even polar alignment under heavy light pollution stays easy because you only do it *once* at the start of the night on bright stars with multi-second exposures. Pair a mount with a dedicated *unfiltered* guide camera, and your main camera is completely freed to take long, deep exposures of faint narrowband targets, back in the clean $$1/\text{SNR}_{\text{single}}^2$$ linear world.
 
 ---
 
