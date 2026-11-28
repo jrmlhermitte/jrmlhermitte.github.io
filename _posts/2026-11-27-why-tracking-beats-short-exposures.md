@@ -24,14 +24,14 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · TRACKING VS. SHORT-EXPOSURE STACKING"
 
 ## The Catch-22 of Untracked Astrophotography
 
-Suppose you want to collect 60 seconds of light from a faint target without a star tracker. You immediately hit a no-win trade-off:
+**Averaging works like magic when the star doesn't drift.** If you take $$N$$ identical, stationary frames and add them together, the signal grows by $$N$$ while the random noise only grows by $$\sqrt{N}$$, so your signal-to-noise ratio (SNR) improves cleanly by $$\sqrt{N}$$.
 
-- **Expose longer without tracking:** Earth rotates, so the sky drifts across your sensor during the exposure. Your stars smear into streaks, spreading their photons over many pixels and crushing peak brightness.
-- **Expose shorter and stack:** Each individual frame is short enough to freeze the drift. You then align all 60 frames in software and add them together.
+The trouble starts the moment the sky drifts across your sensor. Without a star tracker, collecting 60 seconds of light immediately puts you in a no-win trade-off:
 
-At first glance, the second option sounds like a free lunch. In the ideal world where frames are perfectly aligned, adding $$N$$ identical frames multiplies the signal by $$N$$ while the random noise only grows by $$\sqrt{N}$$, so your signal-to-noise ratio (SNR) improves cleanly by $$\sqrt{N}$$.
+- **Expose longer without tracking:** Earth rotates during the exposure, so your stars smear into streaks, spreading their photons over many pixels and crushing peak brightness.
+- **Expose shorter and align in software:** Each individual frame is short enough to freeze the drift. Before you can average them, you have to measure how much the sky moved in each frame—either by comparing frames directly (cross-correlation) or by fitting the stars' positions (like a Gaussian fit).
 
-In reality, the middle panel at the top of this post shows what happens instead: even though the trail is gone, the stacked star is **noticeably wider** and **dimmer at the peak** than the tracked exposure. You pay a tax either way—either motion blur *during* the exposure, or alignment blur *between* exposures.
+At first glance, the second option sounds like a free lunch. In reality, the middle panel at the top of this post shows what happens instead: even though the trail is gone, the stacked star is **noticeably wider** and **dimmer at the peak** than the tracked exposure. You pay a tax either way—either motion blur *during* the exposure, or alignment blur *between* exposures.
 
 ### Try It Yourself: Interactive Alignment Simulator
 
@@ -364,6 +364,8 @@ $$
 
 That's the real limit of Gaussian star fitting: it works like magic as long as your single-frame stars sit comfortably above the skyglow, and falls off a cliff the moment they don't.
 
+*(Bonus crossover: for deep-sky starfields, fitting Gaussians to multiple stars beats raw cross-correlation because it avoids the $$N_1 N_2$$ noise floor. Where cross-correlation genuinely wins is **planetary, lunar, and solar imaging**—there are no Gaussian point stars, and the entire frame is bright extended texture, so $$N_1 N_2$$ is tiny and cross-correlation locks onto the whole surface at once.)*
+
 ### 2. "What if I have plenty of bright stars in the field?"
 
 This is the biggest real-world nuance—and it explains why untracked wide-field Milky Way stacking works surprisingly well!
@@ -379,7 +381,21 @@ In effect, **untracked short-exposure stacking forces your main imaging camera t
 
 Assuming a smooth drift path $$d_k = v \cdot t_k$$ injects a **motion prior**—reducing $$N$$ unknown shifts to a single velocity $$v$$. That helps a lot compared to pairwise alignment, though scoring a candidate path $$v$$ still relies on the exact same quadratic cross-correlation sum $$\sum_{j \neq k} I_j I_k$$ (and still suffers from field rotation, lens distortion, and star trailing *inside* each frame). More to the point: fitting a smooth drift path is trying to **rediscover Earth's rotation from noisy pixels**—which a star tracker hands you directly.
 
-### 4. "What about polar alignment under heavy light pollution?"
+### 4. "What about Expectation–Maximization (like Cryo-EM)?"
+
+Instead of making a hard, brittle guess for each frame's shift, what if you use **Expectation–Maximization (EM)**—assigning a *soft probability weight* to every possible shift in every frame, averaging them into a better sky estimate, and iterating?
+
+That actually **does** work even when $$\text{SNR} \ll 1$$—in fact, it's the exact mathematical idea behind **cryo-electron microscopy (cryo-EM)**, which reconstructs proteins from tens of thousands of frames where no single frame shows the molecule!
+
+**The catch:** even the optimal EM algorithm cannot escape the information-theoretic wall of unknown shifts (known in applied math as *Multi-Reference Alignment*):
+
+- **Tracked (known shifts, 1st moment):** $$N \propto 1/\text{SNR}^2$$ (`4×` more frames per halving)
+- **Untracked, known/symmetric shape (2nd moment):** $$N \propto 1/\text{SNR}^4$$ (`16×` more frames per halving)
+- **Untracked, arbitrary unknown shape (3rd moment):** $$N \propto 1/\text{SNR}^6$$ (`64×` more frames per halving!)
+
+EM rescues you from hard-peak failures below the detection cliff, but you still pay an enormous sample-complexity tax compared to simply knowing where the sky is.
+
+### 5. "What about polar alignment under heavy light pollution?"
 
 Even with a tracker, you still look at stars to polar-align (Polaris or drift alignment). Why doesn't heavy skyglow $$B$$ ruin polar alignment the same way? **Integration time.** You only polar-align *once* at the start of the night, using blazingly bright stars (Polaris is magnitude 2) and multi-second exposures—completely decoupled from the short exposure ceiling of your imaging frames.
 
@@ -389,9 +405,9 @@ Even with a tracker, you still look at stars to polar-align (Polaris or drift al
 
 Look at the whole progression as a ladder of **external information**:
 
-1. **Raw cross-correlation ($$I_1 \cdot I_2$$):** No priors → pays the full $$S(N_1 + N_2) + N_1 N_2$$ tax.
-2. **Gaussian fit / centroiding ($$I \cdot G$$):** Adds a *shape prior* → kills $$N_1 N_2$$, works great when you have plenty of bright stars $$S_\star \gg B$$, but still hits the single-frame $$\text{SNR}_\star$$ wall when stars get faint.
-3. **Drift-path fitting ($$d_k = v t_k$$):** Adds a *motion prior* → tries to infer Earth's rotation from noisy pixels.
+1. **Raw cross-correlation ($$I_1 \cdot I_2$$):** No priors → pays the full $$S(N_1 + N_2) + N_1 N_2$$ tax (great for bright extended surfaces like planets/Moon, noisy on faint starfields).
+2. **Gaussian fit / centroiding ($$I \cdot G$$):** Adds a *shape prior* → kills $$N_1 N_2$$, works like magic when you have bright stars $$S_\star \gg B$$, and falls off a cliff when single-frame $$\text{SNR}_\star$$ drops below ~3–5.
+3. **Drift-path fitting & EM (Cryo-EM):** Adds a *motion prior* or soft-weights every possible shift → can work even at $$\text{SNR} \ll 1$$, but still pays $$1/\text{SNR}^4$$ to $$1/\text{SNR}^6$$ in required frames.
 4. **Star tracker (+ autoguider):** Brings in **Earth's rotation externally** (and, with an autoguider, uses a dedicated *unfiltered* guide camera to borrow position from bright stars), freeing your main camera to take long, deep exposures of faint $$S_{\text{DSO}}$$ targets—even in narrowband under bright skies.
 
 Yes, mounts still have mechanical error (periodic error, polar alignment drift, wind), **but that error is decoupled from the photon noise of your target.** You can engineer it down independently—and once the sky stays put, stacking goes back to being what we always wished it was: **simple, linear addition**, where every extra photon works cleanly in your favor.
