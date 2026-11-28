@@ -340,15 +340,29 @@ $$
 
 Because $$G$$ is noiseless, you get $$(S_\star + N)\,G = S_\star G + N G$$—**there is no $$N_1 N_2$$ term!** By injecting a **shape prior** (*"I know stars are smooth Gaussians"*), you turn alignment into a matched filter, which beats raw frame-to-frame cross-correlation.
 
-**So why doesn't Gaussian fitting eliminate the need for tracking?** Even with zero read noise, the best-case center uncertainty of a Gaussian fit to a faint star sitting on Poisson skyglow $$B$$ is strictly bounded below by:
+**Why fitting to bright stars feels magical—and why it eventually hits a wall:**
+
+Even with zero read noise, the best-case center uncertainty of a Gaussian fit to a star sitting on Poisson skyglow $$B$$ simplifies to a remarkably clean rule of thumb:
 
 $$
-\sigma_{\hat{\mu}} \ge \sqrt{8\pi}\,\frac{\sigma_{\text{PSF}}^2\,\sqrt{B}}{S_\star} = \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}
+\sigma_{\hat{\mu}} \ge \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}
 $$
 
-Two things happen as $$S_\star$$ gets faint relative to $$B$$:
-- First, the error grows as $$1/S_\star$$ (and permanently widens the stacked PSF by $$\sigma_{\hat{\mu}}^2$$).
-- Second, once the star's single-frame $$\text{SNR}_\star$$ drops below **~3 to 5**, random clumps of Poisson skyglow elsewhere in your search box regularly look *more* like a Gaussian star than your faint star does. A Gaussian fit cannot conjure signal out of shot noise—it simply jumps off the star and locks onto a noise peak.
+- **Above the threshold (bright star, say $$\text{SNR}_\star = 50$$):** Your alignment error is less than `3%` of a star width—sub-pixel magic! That's why star-based registration works so well when bright stars are available.
+- **Below the threshold ($$\text{SNR}_\star \lesssim 3\text{–}5$$):** Random clumps of Poisson skyglow elsewhere in your search box start outshining your faint star. A Gaussian fit cannot conjure signal out of shot noise—it jumps off the star and locks onto a random noise peak.
+
+*"Wait,"* you might wonder, *"even if the fitter misses the star most of the time and only gets lucky a fraction $$p$$ of the time, couldn't I just stack a huge number of frames and still pull the image out on top of a smeared background?"*
+
+In theory, yes—**in practice, the penalty explodes:**
+
+1. Only the $$p N$$ "lucky" frames land the target in the right spot, while *all* $$N$$ frames still add skyglow noise ($$\propto \sqrt{N B}$$). Your stacked SNR drops by a factor of $$p$$, which means matching a tracked stack takes **$$1/p^2$$ times as many frames**. Locking onto the star only `10%` of the time doesn't cost `10×` more frames—it costs **`100×` more frames**.
+2. Right as $$\text{SNR}_\star$$ crosses the detection threshold ($$\sim 4 \to 1$$), the hit rate $$p$$ plunges **exponentially** as random skyglow peaks take over. And deep below the threshold (where $$p \propto S_\star$$), halving overall brightness doesn't just cost the usual `4×` more integration time ($$1/S^2$$)—you pay *another* `4×` penalty from missing the alignment peak, turning it into a **fourth-power law**:
+
+$$
+N_{\text{needed}} \propto \frac{1}{S^4} \quad \text{(16× more frames for every halving of intensity!)}
+$$
+
+That's the real limit of Gaussian star fitting: it works like magic as long as your single-frame stars sit comfortably above the skyglow, and falls off a cliff the moment they don't.
 
 ### 2. "What if I have plenty of bright stars in the field?"
 
