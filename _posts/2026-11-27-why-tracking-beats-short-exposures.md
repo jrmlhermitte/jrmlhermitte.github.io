@@ -335,6 +335,8 @@ Similarly, minimizing least-squares difference $$\sum_x (I_1(x) - I_2(x+\delta))
 
 ### A2. First-Principles Derivation of $$\sigma_{\hat{\mu}} = \sqrt{2}\,\sigma_{\text{PSF}} / \text{SNR}_\star$$
 
+As a reminder, $$\hat{\mu}$$ is the **estimated star center** obtained by fitting a Gaussian to a single noisy frame, $$\sigma_{\hat{\mu}}$$ is the **standard deviation (typical random error, in pixels)** of that estimated center, and $$\sigma_{\text{PSF}}$$ is the Gaussian width of the star's Point Spread Function (PSF).
+
 You don't need advanced statistics to see where this formula comes from: just ask **how tiny a shift $$\epsilon$$ you can barely tell apart from background skyglow noise.**
 
 1. **Nudge the star by a tiny shift $$\epsilon$$:** Suppose the true star sits at $$x = 0$$ with brightness profile $$S_\star G(x, y)$$, where $$G(x, y) = \frac{1}{2\pi\sigma_{\text{PSF}}^2} e^{-(x^2+y^2)/(2\sigma_{\text{PSF}}^2)}$$ is a normalized 2D Gaussian. If we nudge the star's center by a small amount $$\epsilon$$ along $$x$$, each pixel's brightness changes by roughly the slope times $$\epsilon$$:
