@@ -266,15 +266,35 @@ First, two quick definitions:
 - **Point Spread Function (PSF):** Even a pinprick star gets blurred by your optics and Earth's atmosphere into a small fuzzy dot called the PSF. We denote its Gaussian width (standard deviation) by $$\sigma_{\text{PSF}}$$.
 - **Estimated star center ($$\hat{\mu}$$):** When you fit a Gaussian to a noisy frame, the fitted center $$\hat{\mu}$$ (the hat denotes an *estimate* from noisy data) won't land on the exact true center $$\mu$$; its typical random error is the standard deviation $$\sigma_{\hat{\mu}}$$.
 
-In the skyglow-dominated regime (even with zero read noise), the best-case center uncertainty $$\sigma_{\hat{\mu}}$$ of a Gaussian fit simplifies to a remarkably clean rule (derived from first principles in [Appendix A2](#appendix-derivations)):
+In the skyglow-dominated regime (even with zero read noise), the best-case center uncertainty $$\sigma_{\hat{\mu}}$$ of a Gaussian fit simplifies to a remarkably clean rule (derived mechanically in [Appendix A2](#appendix-derivations)):
 
 $$
 \sigma_{\hat{\mu}} \ge \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}
 $$
 
-Compare this against raw cross-correlation over an ROI of $$P$$ pixels ([Appendix A3](#appendix-derivations)): cross-correlation carries an extra $$P B^2$$ variance from the $$N_1 N_2$$ term, so for a point-like guide star, **Gaussian fitting always wins** (while cross-correlation wins on bright, extended amorphous targets like planets or the Moon where no Gaussian peak exists).
+**Why lower SNR and wider stars hurt position accuracy:** Picture your star's brightness curve wrapped in a vertical $$\pm 1\sigma_{\text{noise}}$$ uncertainty band. At the very peak, the curve is flat (zero slope), so all the information about the star's left-right position comes from its **sloping flanks**. When the star is sharp (small $$\sigma_{\text{PSF}}$$) and the noise band is thin (high $$\text{SNR}_\star$$), even a tiny sideways nudge pokes straight out of the noise band. When the star is wider (shallower flanks) or noisier (a thicker noise band), you can slide the curve much farther left and right while still hiding inside the noise. That horizontal "wiggle room" is literally $$\sigma_{\hat{\mu}} \propto \sigma_{\text{PSF}} / \text{SNR}_\star$$.
+
+<figure>
+  <img src="/images/2026-11-29-tracking-a2-intuition.png" alt="Two-panel geometric intuition for sigma_mu proportional to sigma_PSF over SNR: left panel shows a crisp star (sigma 1.6 px) with a thin noise band where even a +0.35 px nudge pokes out of the noise; right panel shows a wider star (sigma 3.0 px) with a thick noise band where a +1.35 px nudge still hides completely inside the noise band">
+  <figcaption>Geometric intuition for why center uncertainty scales as σ_PSF / SNR★: a crisp, high-SNR star has steep flanks and a thin noise band (left, tiny horizontal wiggle room), whereas a wider or noisier star lets the fitted curve slide much farther sideways inside the noise band (right).</figcaption>
+</figure>
 
 When your guide star is bright (say $$\text{SNR}_\star = 50$$ in a single frame), $$\sigma_{\hat{\mu}} \approx 0.03\,\sigma_{\text{PSF}}$$, which is sub-pixel magic! That's why wide-field broadband stacking with bright stars works so well: you're effectively **borrowing position from a bright star so your main camera doubles as its own autoguider.**
+
+### Gaussian Fit vs. Cross-Correlation: How the Two Scale
+
+We can compare pairwise **Gaussian fitting** on a guide star (flux $$S_\star$$) directly against **raw cross-correlation** over a region of interest (ROI) containing $$P$$ pixels and total structured signal energy $$E_{\text{tot}} = \sum_{x=1}^P S_x^2$$ ([Appendix A3](#appendix-derivations)):
+
+$$
+\text{SNR}_{\text{Gauss}} \propto \frac{S_\star}{\sqrt{2B}} \qquad \text{vs.} \qquad \text{SNR}_{\text{xcorr}} \propto \frac{E_{\text{tot}}}{\sqrt{2 B E_{\text{tot}} + P B^2}}
+$$
+
+Watch how each variable shifts the balance between the two methods:
+
+- **More empty sky pixels (larger $$P$$):** Cross-correlation's extra $$P B^2$$ term (from $$N_1 N_2$$) grows with the ROI area $$P$$, steadily dragging down $$\text{SNR}_{\text{xcorr}}$$. Gaussian fitting ignores empty sky outside the star's PSF.
+- **Higher skyglow $$B$$ (or shorter exposure $$\Delta t$$):** Because $$B$$ appears squared in $$P B^2$$, raw cross-correlation falls off much faster than Gaussian fitting once background noise dominates ($$P B > 2 E_{\text{tot}}$$).
+- **One isolated point-like star ($$E_{\text{tot}} = S_\star^2$$):** Cross-correlation simplifies to $$S_\star^2 / \sqrt{2 B S_\star^2 + P B^2}$$, which is strictly worse than $$S_\star / \sqrt{2B}$$ because of the extra $$P B^2$$ term. For a guide star, **Gaussian fitting always wins.**
+- **Bright, amorphous extended texture ($$E_{\text{tot}} \gg P B$$, like the Moon or planets):** There is no Gaussian point peak to fit, the $$P B^2$$ term becomes negligible compared to $$2 B E_{\text{tot}}$$, and **cross-correlation wins** by locking onto the entire textured surface at once.
 
 ### The Permanent Blur Tax
 
@@ -339,14 +359,7 @@ Similarly, minimizing least-squares difference $$\sum_x (I_1(x) - I_2(x+\delta))
 
 As a reminder, $$\hat{\mu}$$ is the **estimated star center** obtained by fitting a Gaussian to a single noisy frame, $$\sigma_{\hat{\mu}}$$ is the **standard deviation (typical random error, in pixels)** of that estimated center, and $$\sigma_{\text{PSF}}$$ is the Gaussian width of the star's Point Spread Function (PSF).
 
-**The geometric intuition:** Picture your star's brightness curve wrapped in a vertical $$\pm 1\sigma_{\text{noise}}$$ uncertainty band. At the very peak, the curve is flat (zero slope), so all the information about the star's left-right position comes from its **sloping flanks**. If the star is sharp (small $$\sigma_{\text{PSF}}$$) and the noise band is thin (high $$\text{SNR}_\star$$), even a tiny sideways nudge pokes straight out of the noise band. If the star is wider (shallower flanks) or noisier (a thicker noise band), you can slide the curve much farther left and right while still hiding inside the noise. That horizontal "wiggle room" is literally $$\sigma_{\hat{\mu}} \propto \sigma_{\text{PSF}} / \text{SNR}_\star$$.
-
-<figure>
-  <img src="/images/2026-11-29-tracking-a2-intuition.png" alt="Two-panel geometric intuition for sigma_mu proportional to sigma_PSF over SNR: left panel shows a crisp star (sigma 1.6 px) with a thin noise band where even a +0.35 px nudge pokes out of the noise; right panel shows a wider star (sigma 3.0 px) with a thick noise band where a +1.35 px nudge still hides completely inside the noise band">
-  <figcaption>Geometric intuition for why center uncertainty scales as σ_PSF / SNR★: a crisp, high-SNR star has steep flanks and a thin noise band (left, tiny horizontal wiggle room), whereas a wider or noisier star lets the fitted curve slide much farther sideways inside the noise band (right).</figcaption>
-</figure>
-
-To turn that picture into an exact equation, just ask **how tiny a shift $$\epsilon$$ you can barely tell apart from background skyglow noise:**
+To derive the exact bound mechanically, ask **how tiny a shift $$\epsilon$$ you can barely tell apart from background skyglow noise:**
 
 1. **Nudge the star by a tiny shift $$\epsilon$$:** Suppose the true star sits at $$x = 0$$ with brightness profile $$S_\star G(x, y)$$, where $$G(x, y) = \frac{1}{2\pi\sigma_{\text{PSF}}^2} e^{-(x^2+y^2)/(2\sigma_{\text{PSF}}^2)}$$ is a normalized 2D Gaussian. If we nudge the star's center by a tiny amount $$\epsilon$$ along $$x$$, any smooth curve looks like a straight line over a very small step (a first-order [Taylor expansion](https://en.wikipedia.org/wiki/Taylor_series)), so the brightness change $$S_\star\big(G(x - \epsilon, y) - G(x, y)\big)$$ at each pixel is just the local slope times $$-\epsilon$$:
 
@@ -380,15 +393,28 @@ $$
 \sigma_{\hat{\mu}} \ge \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}
 $$
 
-### A3. Crossover Between Cross-Correlation and Gaussian Fitting
+### A3. Variance of Raw Cross-Correlation Over a $$P$$-Pixel ROI
 
-For a single Gaussian star of flux $$S_1$$, pairwise Gaussian-fit alignment has $$\text{SNR}_{\text{Gauss}} \propto S_1 / \sqrt{2B}$$ (no $$N_1 N_2$$ term). Raw cross-correlation over a $$P$$-pixel ROI containing total structured signal energy $$E_{\text{tot}}$$ has signal $$\propto E_{\text{tot}}$$ and variance $$\propto 2 B E_{\text{tot}} + P B^2$$, giving:
+Consider two background-subtracted frames $$I_1(x) = S_x + N_{1,x}$$ and $$I_2(x) = S_x + N_{2,x}$$ over a $$P$$-pixel ROI where each pixel has independent skyglow noise variance $$\text{Var}(N_{1,x}) = \text{Var}(N_{2,x}) = B$$. Expanding the zero-lag cross-correlation $$C = \sum_{x=1}^P I_1(x) I_2(x)$$:
 
 $$
-\text{SNR}_{\text{xcorr}} \propto \frac{E_{\text{tot}}}{\sqrt{2 B E_{\text{tot}} + P B^2}}
+C = \sum_{x=1}^P \big(S_x^2 + S_x N_{2,x} + S_x N_{1,x} + N_{1,x} N_{2,x}\big)
 $$
 
-For one isolated round star ($$E_{\text{tot}} = S_1^2$$), the extra $$P B^2$$ term guarantees Gaussian fitting always wins. Cross-correlation wins when there are no point-like Gaussian peaks and the entire ROI is high-SNR extended texture ($$E_{\text{tot}} \gg P B$$, such as planetary/lunar surfaces).
+- **Expected signal peak:** $$\mathbb{E}[C] = \sum_{x=1}^P S_x^2 \equiv E_{\text{tot}}$$.
+- **Noise variance:** Because $$N_{1,x}$$ and $$N_{2,x}$$ are independent and zero-mean, all cross-terms are uncorrelated and their variances add:
+
+$$
+\text{Var}(C) = \sum_{x=1}^P \big(2 B S_x^2 + B^2\big) = 2 B E_{\text{tot}} + P B^2
+$$
+
+Taking $$\mathbb{E}[C] / \sqrt{\text{Var}(C)}$$ gives the cross-correlation alignment SNR:
+
+$$
+\text{SNR}_{\text{xcorr}} = \frac{E_{\text{tot}}}{\sqrt{2 B E_{\text{tot}} + P B^2}}
+$$
+
+By contrast, fitting a noiseless Gaussian template $$G$$ eliminates the $$N_{1,x} N_{2,x}$$ term (removing $$P B^2$$), leaving pairwise shift alignment with $$\text{SNR}_{\text{Gauss}} \propto S_\star / \sqrt{2B}$$.
 
 ### A4. The $$1/p^2$$ and $$1/S^4$$ Penalty Below the Detection Cliff
 
