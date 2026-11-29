@@ -44,7 +44,7 @@ $$
 (S + N_1) + (S + N_2) = 2S + (N_1 + N_2)
 $$
 
-Signal grows by $$N$$, while independent random noise only grows by [$$\sqrt{N}$$](https://en.wikipedia.org/wiki/Signal_averaging) (because random fluctuations partially cancel out: variances add linearly as $$N$$, so standard deviation grows as $$\sqrt{N}$$, the same scaling as [Poisson shot noise](https://en.wikipedia.org/wiki/Shot_noise)). As a result, your final SNR improves cleanly as $$\text{SNR}_{\text{final}} = \sqrt{N}\,\text{SNR}_{\text{single}}$$. For a fixed target image quality ($$\text{SNR}_{\text{target}}$$), the number of frames needed scales with the **single-frame** SNR as:
+Signal grows by $$N$$, while independent random noise only grows by [$$\sqrt{N}$$](https://en.wikipedia.org/wiki/Signal_averaging) (because random fluctuations partially cancel out: variances add linearly as $$N$$, so standard deviation grows as $$\sqrt{N}$$, the same scaling as [Poisson shot noise](https://en.wikipedia.org/wiki/Shot_noise)). As a result, your **Signal-to-Noise Ratio (SNR)**, defined as the ratio of true target light to the random noise level, improves cleanly as $$\text{SNR}_{\text{final}} = \sqrt{N}\,\text{SNR}_{\text{single}}$$. For a fixed target image quality ($$\text{SNR}_{\text{target}}$$), the number of frames needed scales with the **single-frame** SNR as:
 
 $$
 N_{\text{tracked}} = \left(\frac{\text{SNR}_{\text{target}}}{\text{SNR}_{\text{single}}}\right)^2 \propto \frac{1}{\text{SNR}_{\text{single}}^2}
@@ -155,32 +155,33 @@ Drag the sliders below to test our unified **Hazy Ring + Guide Star** scene live
 #astro-tracking-sim #sim-reroll:hover {
   background: rgba(56, 189, 248, 0.26);
 }
-#astro-tracking-sim .sim-grid {
+#astro-tracking-sim .sim-single {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.9rem;
+  grid-template-columns: minmax(220px, 290px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
 }
-@media (max-width: 760px) {
-  #astro-tracking-sim .sim-grid {
+@media (max-width: 700px) {
+  #astro-tracking-sim .sim-single {
     grid-template-columns: 1fr;
   }
 }
-#astro-tracking-sim .sim-card {
+#astro-tracking-sim .sim-panel {
   background: #070c18;
   border: 1px solid rgba(148, 163, 184, 0.18);
   border-radius: 9px;
-  padding: 0.65rem;
+  padding: 0.7rem;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.55rem;
 }
-#astro-tracking-sim .sim-card h4 {
+#astro-tracking-sim .sim-panel h4 {
   margin: 0;
-  font-size: 0.85rem;
-  text-align: center;
+  font-size: 0.9rem;
   font-weight: 700;
+  color: #fbbf24;
 }
-#astro-tracking-sim .sim-card canvas {
+#astro-tracking-sim .sim-panel canvas {
   width: 100%;
   height: auto;
   border-radius: 5px;
@@ -189,17 +190,21 @@ Drag the sliders below to test our unified **Hazy Ring + Guide Star** scene live
 #astro-tracking-sim .sim-metrics {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  font-size: 0.77rem;
+  gap: 0.25rem;
+  font-size: 0.82rem;
   font-family: "IBM Plex Mono", monospace;
   color: #dce6f4;
-  background: rgba(12, 20, 38, 0.85);
+  background: rgba(12, 20, 38, 0.88);
   border-radius: 6px;
-  padding: 0.4rem 0.55rem;
+  padding: 0.55rem 0.7rem;
 }
-#astro-tracking-sim .sim-metrics .sim-note {
+#astro-tracking-sim .sim-metrics > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+#astro-tracking-sim .sim-metrics span {
   color: #93a6c2;
-  font-size: 0.73rem;
 }
 </style>
 
@@ -223,7 +228,7 @@ Drag the sliders below to test our unified **Hazy Ring + Guide Star** scene live
     </div>
   </div>
   <div class="sim-toolbar">
-    <span>Same 60s total integration. Bottom plots show a 1D slice through the hazy ring (dotted cyan = Tracked).</span>
+    <span>Same 60s total integration. Dotted cyan curve = Tracked reference ring cut.</span>
     <div class="sim-actions">
       <select id="sim-method" aria-label="Alignment method">
         <option value="gaussian" selected>Method: Gaussian Fit (Guide Star)</option>
@@ -232,24 +237,15 @@ Drag the sliders below to test our unified **Hazy Ring + Guide Star** scene live
       <button id="sim-reroll" type="button">↻ Re-roll Noise</button>
     </div>
   </div>
-  <div class="sim-grid">
-    <div class="sim-card">
-      <h4 style="color:#f87171;">1. Untracked Long (1 × 60s)</h4>
-      <canvas id="sim-c2d-trail" width="245" height="245"></canvas>
-      <canvas id="sim-c1d-trail" width="245" height="96"></canvas>
-      <div id="sim-m-trail" class="sim-metrics"></div>
+  <div class="sim-single">
+    <div class="sim-panel">
+      <h4 id="sim-short-title">Untracked Aligned Stack (40 × 1.5s, Gaussian Fit)</h4>
+      <canvas id="sim-c2d-short" width="294" height="294"></canvas>
     </div>
-    <div class="sim-card">
-      <h4 id="sim-short-title" style="color:#fbbf24;">2. Untracked (40×1.5s, Gaussian Fit)</h4>
-      <canvas id="sim-c2d-short" width="245" height="245"></canvas>
-      <canvas id="sim-c1d-short" width="245" height="96"></canvas>
+    <div class="sim-panel">
+      <h4 style="color:#bae6fd;">1D Slice Through Hazy Ring &amp; Metrics</h4>
+      <canvas id="sim-c1d-short" width="320" height="145"></canvas>
       <div id="sim-m-short" class="sim-metrics"></div>
-    </div>
-    <div class="sim-card">
-      <h4 style="color:#38bdf8;">3. Tracked Long (1 × 60s)</h4>
-      <canvas id="sim-c2d-track" width="245" height="245"></canvas>
-      <canvas id="sim-c1d-track" width="245" height="96"></canvas>
-      <div id="sim-m-track" class="sim-metrics"></div>
     </div>
   </div>
 </div>
@@ -263,7 +259,12 @@ When you have a sharp guide star in the frame, fitting a clean mathematical Gaus
 
 ### High Guide-Star Intensity: Sub-Pixel Magic
 
-In the skyglow-dominated regime (even with zero read noise), the best-case center uncertainty of a Gaussian fit simplifies to a remarkably clean rule (derived in [Appendix A2](#appendix-derivations)):
+First, two quick definitions:
+
+- **Point Spread Function (PSF):** Even a pinprick star gets blurred by your optics and Earth's atmosphere into a small fuzzy dot called the PSF. We denote its Gaussian width (standard deviation) by $$\sigma_{\text{PSF}}$$.
+- **Estimated star center ($$\hat{\mu}$$):** When you fit a Gaussian to a noisy frame, the fitted center $$\hat{\mu}$$ (the hat denotes an *estimate* from noisy data) won't land on the exact true center $$\mu$$; its typical random error is the standard deviation $$\sigma_{\hat{\mu}}$$.
+
+In the skyglow-dominated regime (even with zero read noise), the best-case center uncertainty $$\sigma_{\hat{\mu}}$$ of a Gaussian fit simplifies to a remarkably clean rule (derived from first principles in [Appendix A2](#appendix-derivations)):
 
 $$
 \sigma_{\hat{\mu}} \ge \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}
@@ -332,21 +333,37 @@ $$
 
 Similarly, minimizing least-squares difference $$\sum_x (I_1(x) - I_2(x+\delta))^2 = \sum I_1^2 + \sum I_2^2 - 2\sum_x I_1(x) I_2(x+\delta)$$ maximizes the exact same cross-correlation term.
 
-### A2. Gaussian-Fit Uncertainty $$\sigma_{\hat{\mu}} = \sqrt{2}\,\sigma_{\text{PSF}} / \text{SNR}_\star$$
+### A2. First-Principles Derivation of $$\sigma_{\hat{\mu}} = \sqrt{2}\,\sigma_{\text{PSF}} / \text{SNR}_\star$$
 
-For a normalized 2D Gaussian star $$G(x, y) = \frac{1}{2\pi\sigma_{\text{PSF}}^2} e^{-(x^2+y^2)/(2\sigma_{\text{PSF}}^2)}$$ of flux $$S_\star$$ on uniform Poisson skyglow $$B$$ (zero read noise), the Fisher information for the center $$\mu$$ in the skyglow-dominated limit ($$S_\star G_{\text{peak}} \ll B$$) is:
+You don't need advanced statistics to see where this formula comes from: just ask **how tiny a shift $$\epsilon$$ you can barely tell apart from background skyglow noise.**
 
-$$
-\mathcal{I}(\mu) = \iint \frac{S_\star^2 \left(\frac{\partial G}{\partial \mu}\right)^2}{B}\,dx\,dy = \frac{S_\star^2}{8\pi\,\sigma_{\text{PSF}}^4\,B} \implies \sigma_{\hat{\mu}} \ge \sqrt{8\pi}\,\frac{\sigma_{\text{PSF}}^2\,\sqrt{B}}{S_\star}
-$$
-
-Meanwhile, the optimal matched-filter detection SNR of the star against skyglow $$B$$ is:
+1. **Nudge the star by a tiny shift $$\epsilon$$:** Suppose the true star sits at $$x = 0$$ with brightness profile $$S_\star G(x, y)$$, where $$G(x, y) = \frac{1}{2\pi\sigma_{\text{PSF}}^2} e^{-(x^2+y^2)/(2\sigma_{\text{PSF}}^2)}$$ is a normalized 2D Gaussian. If we nudge the star's center by a small amount $$\epsilon$$ along $$x$$, each pixel's brightness changes by roughly the slope times $$\epsilon$$:
 
 $$
-\text{SNR}_\star = \frac{S_\star}{\sqrt{B}}\sqrt{\iint G(x, y)^2\,dx\,dy} = \frac{S_\star}{2\sqrt{\pi}\,\sigma_{\text{PSF}}\,\sqrt{B}}
+\Delta I(x, y) \approx -\epsilon\,S_\star \frac{\partial G}{\partial x}(x, y)
 $$
 
-Substituting $$\text{SNR}_\star$$ into $$\sigma_{\hat{\mu}}$$ directly yields:
+2. **Measure the SNR of detecting that nudge:** In a skyglow-dominated frame (where each pixel has independent noise variance $$B$$ and zero read noise), the squared signal-to-noise ratio of detecting that difference $$\Delta I$$ across the whole image is the sum of $$(\text{signal change})^2 / (\text{noise variance})$$ over all pixels:
+
+$$
+\text{SNR}_{\text{shift}}^2(\epsilon) = \iint \frac{\big(\Delta I(x, y)\big)^2}{B}\,dx\,dy = \epsilon^2 \underbrace{\iint \frac{S_\star^2 \left(\frac{\partial G}{\partial x}\right)^2}{B}\,dx\,dy}_{\mathcal{I}(\mu)\text{ (Fisher information)}}
+$$
+
+That bracketed integral $$\mathcal{I}(\mu)$$ is what statisticians call **Fisher information**. Intuitively, Fisher information simply measures **how sharply your image changes when you nudge the unknown parameter (the star's center), compared to the noise level**. A sharp, bright star has huge slopes $$\partial G/\partial x$$, so Fisher information is high; a blurry, dim star barely changes when nudged, so Fisher information is low.
+
+3. **Set $$\text{SNR}_{\text{shift}} = 1$$ (the noise floor):** You can only tell a shift apart from random skyglow noise once $$\text{SNR}_{\text{shift}}(\epsilon) \gtrsim 1$$. Setting $$\epsilon = \sigma_{\hat{\mu}}$$ at $$\text{SNR}_{\text{shift}} = 1$$ and evaluating the Gaussian slope integral ($$\iint (\partial G/\partial x)^2\,dx\,dy = \frac{1}{8\pi\sigma_{\text{PSF}}^4}$$) gives:
+
+$$
+\sigma_{\hat{\mu}}^2 = \frac{1}{\mathcal{I}(\mu)} = \frac{8\pi\,\sigma_{\text{PSF}}^4\,B}{S_\star^2} \implies \sigma_{\hat{\mu}} \ge \sqrt{8\pi}\,\frac{\sigma_{\text{PSF}}^2\,\sqrt{B}}{S_\star}
+$$
+
+4. **Rewrite in terms of the star's detection SNR:** By the exact same pixel-sum argument (a matched filter with no shift), the star's total detection SNR against skyglow $$B$$ is:
+
+$$
+\text{SNR}_\star = \sqrt{\iint \frac{\big(S_\star G(x, y)\big)^2}{B}\,dx\,dy} = \frac{S_\star}{2\sqrt{\pi}\,\sigma_{\text{PSF}}\,\sqrt{B}}
+$$
+
+Substituting $$\text{SNR}_\star$$ into $$\sigma_{\hat{\mu}}$$ immediately simplifies to:
 
 $$
 \sigma_{\hat{\mu}} \ge \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}

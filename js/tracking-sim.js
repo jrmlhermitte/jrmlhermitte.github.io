@@ -1,4 +1,4 @@
-// Interactive Astrophotography Simulator: Hazy Ring + 1 Bright Guide Star
+// Interactive Astrophotography Simulator: Single Focused View (Hazy Ring + 1 Bright Guide Star)
 // Pure client-side Monte Carlo (Poisson photons + skyglow + read noise)
 // Supports both 2D Gaussian matched-filter fitting on the guide star and raw 2D cross-correlation.
 (function () {
@@ -83,12 +83,10 @@
   const SIGMA_PSF = 1.5;
   const RING_R = 7.5;
   const RING_W = 1.8;
-  const RING_FLUX = 22000.0; // Fixed faint hazy ring total flux over 60s
-  const STAR_OX = 14.0;      // Guide star offset from center
+  const RING_FLUX = 22000.0;
+  const STAR_OX = 14.0;
   const STAR_OY = 12.0;
-  const DRIFT_PX = 12.0;     // Fixed horizontal drift for untracked long exposure
 
-  // Precompute normalized ring shape sum for consistent flux scaling
   let ringNormSum = 0;
   for (let y = 0; y < SIZE; y++) {
     for (let x = 0; x < SIZE; x++) {
@@ -99,7 +97,7 @@
     }
   }
 
-  // Precompute clean 2D Gaussian matched-filter kernel (9x9)
+  // Clean 2D Gaussian matched-filter kernel (9x9)
   const GK = 4;
   const GSPAN = 2 * GK + 1;
   const GKERN = new Float32Array(GSPAN * GSPAN);
@@ -143,24 +141,6 @@
     return out;
   }
 
-  function makeTrailedFrame(ringFlux, starFlux, bg, readNoise) {
-    const out = new Float32Array(SIZE * SIZE);
-    const steps = 32;
-    const rf = ringFlux / steps;
-    const sf = starFlux / steps;
-    for (let y = 0; y < SIZE; y++) {
-      for (let x = 0; x < SIZE; x++) {
-        let sig = 0;
-        for (let s = 0; s < steps; s++) {
-          const dx = -DRIFT_PX / 2 + (DRIFT_PX * s) / (steps - 1);
-          sig += sceneSignal(x, y, dx, 0, rf, sf, SIGMA_PSF);
-        }
-        out[y * SIZE + x] = poisson(sig + bg) + readNoise * randn() - bg;
-      }
-    }
-    return out;
-  }
-
   function parabolicSubpixel(grid, span, ix, iy) {
     let subX = 0, subY = 0;
     if (ix > 0 && ix < span - 1) {
@@ -180,7 +160,6 @@
     return [subX, subY];
   }
 
-  // Method A: 2D Gaussian matched filter centered on the guide-star search box
   function estimateShiftGaussian(img, maxLag) {
     const cx = Math.round(C + STAR_OX);
     const cy = Math.round(C + STAR_OY);
@@ -217,11 +196,10 @@
     return [bestIx - maxLag + subX, bestIy - maxLag + subY];
   }
 
-  // Method B: Raw 2D pairwise cross-correlation against noisy reference frame
   function estimateShiftXCorr(ref, img, maxLag) {
     const cx = Math.round(C + STAR_OX);
     const cy = Math.round(C + STAR_OY);
-    const roiHalf = 5; // 11x11 ROI around guide star
+    const roiHalf = 5;
     const span = 2 * maxLag + 1;
     const score = new Float32Array(span * span);
     let bestVal = -Infinity, bestIx = maxLag, bestIy = maxLag;
@@ -349,7 +327,7 @@
     const ctx = canvas.getContext("2d");
     const W = canvas.width;
     const H = canvas.height;
-    const padL = 8, padR = 8, padT = 10, padB = 12;
+    const padL = 10, padR = 10, padT = 14, padB = 14;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
     const yMin = -0.22 * yMax;
@@ -374,9 +352,9 @@
     ctx.stroke();
 
     if (refProf) {
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
-      ctx.setLineDash([3, 3]);
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       for (let i = xStart; i <= xEnd; i++) {
         const x = toX(i), y = toY(refProf[i]);
@@ -396,7 +374,7 @@
     ctx.fill();
 
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1.9;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     for (let i = xStart; i <= xEnd; i++) {
       const x = toX(i), y = toY(prof[i]);
@@ -419,17 +397,9 @@
   const bgVal = document.getElementById("sim-bg-val");
   const rnVal = document.getElementById("sim-rn-val");
 
-  const c2dTrail = document.getElementById("sim-c2d-trail");
   const c2dShort = document.getElementById("sim-c2d-short");
-  const c2dTrack = document.getElementById("sim-c2d-track");
-
-  const c1dTrail = document.getElementById("sim-c1d-trail");
   const c1dShort = document.getElementById("sim-c1d-short");
-  const c1dTrack = document.getElementById("sim-c1d-track");
-
-  const mTrail = document.getElementById("sim-m-trail");
   const mShort = document.getElementById("sim-m-short");
-  const mTrack = document.getElementById("sim-m-track");
   const shortTitle = document.getElementById("sim-short-title");
 
   function runSimulation() {
@@ -447,12 +417,8 @@
     bgVal.textContent = `${Math.round(totalBg)} e⁻/px`;
     rnVal.textContent = `${readNoise.toFixed(1)} e⁻`;
     shortTitle.textContent =
-      `2. Untracked (${N}×${(60 / N).toFixed(1)}s, ${method === "gaussian" ? "Gaussian Fit" : "Cross-Corr"})`;
+      `Untracked Aligned Stack (${N} × ${(60 / N).toFixed(1)}s, ${method === "gaussian" ? "Gaussian Fit" : "Cross-Correlation"})`;
 
-    // 1. Untracked Long (fixed 12 px drift)
-    const imgTrail = makeTrailedFrame(RING_FLUX, starFlux, totalBg, readNoise);
-
-    // 2. Untracked Short (N frames)
     const rf = RING_FLUX / N;
     const sf = starFlux / N;
     const bs = totalBg / N;
@@ -490,28 +456,18 @@
     const denomN = method === "xcorr" ? Math.max(1, N - 1) : N;
     const rmsAlign = Math.sqrt(errSum2 / denomN);
     const hitPct = Math.round((hits / N) * 100);
-
-    // Single-frame guide star SNR_* (approx)
     const snrStar1 = sf / Math.sqrt(sf + 4.0 * Math.PI * SIGMA_PSF * SIGMA_PSF * (bs + readNoise * readNoise));
 
-    // 3. Tracked Long (0.25 px independent mount jitter)
+    // Tracked reference (for dotted 1D comparison curve & shared stretch scale)
     const imgTrack = makeFrame(0, 0, RING_FLUX, starFlux, totalBg, readNoise, Math.hypot(SIGMA_PSF, 0.25));
-
     const stTrack = measureRingSNR(imgTrack);
-    const stTrail = measureRingSNR(imgTrail);
     const stShort = measureRingSNR(stackShort);
-
     const profTrack = ringCut(imgTrack);
-    const profTrail = ringCut(imgTrail);
     const profShort = ringCut(stackShort);
 
-    // Display stretch anchored to the hazy ring so the ring walls are clearly visible
     const vmin = -2.2 * stTrack.bgStd;
     const vmax = Math.max(stTrack.ringPeak * 1.45, 25);
-
-    draw2D(c2dTrail, imgTrail, vmin, vmax);
     draw2D(c2dShort, stackShort, vmin, vmax);
-    draw2D(c2dTrack, imgTrack, vmin, vmax);
 
     let yMax = 20;
     for (let i = 5; i < SIZE - 5; i++) {
@@ -519,25 +475,14 @@
       if (profShort[i] > yMax) yMax = profShort[i];
     }
     yMax *= 1.2;
-
-    drawProfile(c1dTrail, profTrail, profTrack, "#f87171", yMax);
     drawProfile(c1dShort, profShort, profTrack, "#fbbf24", yMax);
-    drawProfile(c1dTrack, profTrack, null, "#38bdf8", yMax);
-
-    mTrail.innerHTML =
-      `<span>Ring SNR: <strong>${stTrail.snr.toFixed(1)}</strong></span>` +
-      `<span class="sim-note">Fixed ${DRIFT_PX} px drift</span>` +
-      `<span class="sim-note">Ring & star trailed</span>`;
 
     mShort.innerHTML =
-      `<span>Ring SNR: <strong>${stShort.snr.toFixed(1)}</strong></span>` +
-      `<span>Align err: <strong>${rmsAlign.toFixed(2)} px</strong> (${hitPct}% hit)</span>` +
-      `<span class="sim-note">1-frame star SNR★: <strong>${snrStar1.toFixed(1)}</strong></span>`;
-
-    mTrack.innerHTML =
-      `<span>Ring SNR: <strong>${stTrack.snr.toFixed(1)}</strong></span>` +
-      `<span>Mount jitter: <strong>0.25 px</strong></span>` +
-      `<span class="sim-note">Linear sum (crisp walls)</span>`;
+      `<div><span>Untracked Ring SNR:</span> <strong style="color:#fbbf24;">${stShort.snr.toFixed(1)}</strong></div>` +
+      `<div><span>Tracked Reference SNR:</span> <strong style="color:#38bdf8;">${stTrack.snr.toFixed(1)}</strong></div>` +
+      `<div><span>RMS Alignment Error:</span> <strong>${rmsAlign.toFixed(2)} px</strong></div>` +
+      `<div><span>Guide-Star Hit Rate:</span> <strong>${hitPct}%</strong></div>` +
+      `<div><span>Single-Frame Star SNR★:</span> <strong>${snrStar1.toFixed(1)}</strong></div>`;
   }
 
   [fluxEl, nEl, bgEl, rnEl].forEach((el) => el.addEventListener("input", runSimulation));
