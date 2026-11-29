@@ -337,7 +337,14 @@ Similarly, minimizing least-squares difference $$\sum_x (I_1(x) - I_2(x+\delta))
 
 As a reminder, $$\hat{\mu}$$ is the **estimated star center** obtained by fitting a Gaussian to a single noisy frame, $$\sigma_{\hat{\mu}}$$ is the **standard deviation (typical random error, in pixels)** of that estimated center, and $$\sigma_{\text{PSF}}$$ is the Gaussian width of the star's Point Spread Function (PSF).
 
-You don't need advanced statistics to see where this formula comes from: just ask **how tiny a shift $$\epsilon$$ you can barely tell apart from background skyglow noise.**
+**The geometric intuition:** Picture your star's brightness curve wrapped in a vertical $$\pm 1\sigma_{\text{noise}}$$ uncertainty band. At the very peak, the curve is flat (zero slope), so all the information about the star's left-right position comes from its **sloping flanks**. If the star is sharp (small $$\sigma_{\text{PSF}}$$) and the noise band is thin (high $$\text{SNR}_\star$$), even a tiny sideways nudge pokes straight out of the noise band. If the star is wider (shallower flanks) or noisier (a thicker noise band), you can slide the curve much farther left and right while still hiding inside the noise. That horizontal "wiggle room" is literally $$\sigma_{\hat{\mu}} \propto \sigma_{\text{PSF}} / \text{SNR}_\star$$.
+
+<figure>
+  <img src="/images/2026-11-29-tracking-a2-intuition.png" alt="Two-panel geometric intuition for sigma_mu proportional to sigma_PSF over SNR: left panel shows a crisp star (sigma 1.6 px) with a thin noise band where even a +0.35 px nudge pokes out of the noise; right panel shows a wider star (sigma 3.0 px) with a thick noise band where a +1.35 px nudge still hides completely inside the noise band">
+  <figcaption>Geometric intuition for why center uncertainty scales as σ_PSF / SNR★: a crisp, high-SNR star has steep flanks and a thin noise band (left, tiny horizontal wiggle room), whereas a wider or noisier star lets the fitted curve slide much farther sideways inside the noise band (right).</figcaption>
+</figure>
+
+To turn that picture into an exact equation, just ask **how tiny a shift $$\epsilon$$ you can barely tell apart from background skyglow noise:**
 
 1. **Nudge the star by a tiny shift $$\epsilon$$:** Suppose the true star sits at $$x = 0$$ with brightness profile $$S_\star G(x, y)$$, where $$G(x, y) = \frac{1}{2\pi\sigma_{\text{PSF}}^2} e^{-(x^2+y^2)/(2\sigma_{\text{PSF}}^2)}$$ is a normalized 2D Gaussian. If we nudge the star's center by a tiny amount $$\epsilon$$ along $$x$$, any smooth curve looks like a straight line over a very small step (a first-order [Taylor expansion](https://en.wikipedia.org/wiki/Taylor_series)), so the brightness change $$S_\star\big(G(x - \epsilon, y) - G(x, y)\big)$$ at each pixel is just the local slope times $$-\epsilon$$:
 
