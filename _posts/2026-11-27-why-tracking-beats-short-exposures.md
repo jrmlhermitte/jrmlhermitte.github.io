@@ -18,7 +18,7 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · TRACKING VS. SHORT-EXPOSURE STACKING"
 
 **TL;DR:** Even with a zero-read-noise camera, untracked short exposures still hit a wall: averaging stationary frames is easy, but aligning drifting frames from noisy pixels is not. Cross-correlation pays a quadratic noise floor and Gaussian star fitting breaks down exponentially once guide stars get dim, whereas a star tracker uses Earth's known rotation to keep stacking clean and linear.
 
-> *Note: This post was co-authored with Gemini 4 Neon (Medium), mostly for checking and validating equations and making the plots and interactive simulator. I couldn't have posted this so quickly without Gemini as an assistant.*
+> *Note: The core ideas and framing of this post are my own, developed with Gemini 4 Neon (Medium) as an assistant for deriving and validating the equations, generating the plots, and building the interactive simulator. I couldn't have put this together nearly as quickly without it.*
 
 ---
 
