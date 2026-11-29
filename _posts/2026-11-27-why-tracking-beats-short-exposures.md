@@ -26,6 +26,17 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · TRACKING VS. SHORT-EXPOSURE STACKING"
 
 Throughout this post (in every plot and in the interactive simulator below), we'll use the exact same test scene: a **faint, hazy ring nebula** ($$S_{\text{DSO}}$$, like the Ring Nebula M57) with **one bright guide star** ($$S_\star$$) nearby, sitting on top of Poisson skyglow background ($$B$$).
 
+### At a Glance: How the Regimes Compare
+
+The first three rows below assume your guide star is still **fairly bright** in each single frame ($$\text{SNR}_\star \gtrsim 5$$, which is usually true in wide-field broadband shots). The final row shows what happens once the guide star gets too dim to lock onto reliably.
+
+| Method / Regime | Frames per Halving of $$\text{SNR}_{\text{single}}$$ | Position Error $$\sigma_{\text{align}}$$ per Halving of $$\text{SNR}_\star$$ | Effect on Star & Ring Sharpness |
+| :--- | :---: | :---: | :--- |
+| **Tracked** (known shifts) | **4×** ($$1/\text{SNR}_{\text{single}}^2$$) | **Unchanged** (mount-limited) | Stays crisp; decoupled from target brightness |
+| **Gaussian Fit** (bright guide star) | **4×** (for sky noise) | **2× worse** ($$\propto 1/\text{SNR}_\star$$) | Permanent blur $$\sqrt{\sigma_{\text{PSF}}^2 + \sigma_{\text{align}}^2}$$ (never shrinks with $$N$$) |
+| **Raw Cross-Correlation** ($$N_1 N_2$$-dominated ROI) | **4×** above cliff (**16×+** once misses start) | **4× worse** ($$\propto 1/\text{SNR}_\star^2$$) | Blurs much faster and hits false-peak cliff earlier |
+| **Below Detection Cliff** ($$\text{SNR}_\star \lesssim 3\text{–}5$$) | **Exponential** cliff, then **16×** ($$1/S^4$$) | **Breaks down** (locks onto skyglow) | Faint target smears into the background |
+
 ---
 
 ## 1. Averaging With Tracking Is Easy
