@@ -26,8 +26,6 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · TRACKING VS. SHORT-EXPOSURE STACKING"
 
 Throughout this post (in every plot and in the interactive simulator below), we'll use the exact same test scene: a **faint, hazy ring nebula** ($$S_{\text{DSO}}$$, like the Ring Nebula M57) with **one bright guide star** ($$S_\star$$) nearby, sitting on top of Poisson skyglow background ($$B$$).
 
-> **A quick note on simplifications:** Real astrophotography frames often contain *multiple* stars, which helps in two ways: averaging $$M$$ bright stars shrinks alignment error by $$1/\sqrt{M}$$, and multiple stars are required to solve for **field rotation** over a long session. We ignore multi-star geometry and field rotation here because a single guide star already captures the exact scaling laws and failure modes, and under long focal lengths, narrowband filters, or heavy light pollution, you often only have one or two usable stars per short frame anyway.
-
 ---
 
 ## 1. Averaging With Tracking Is Easy
