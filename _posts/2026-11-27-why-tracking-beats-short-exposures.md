@@ -339,7 +339,7 @@ As a reminder, $$\hat{\mu}$$ is the **estimated star center** obtained by fittin
 
 You don't need advanced statistics to see where this formula comes from: just ask **how tiny a shift $$\epsilon$$ you can barely tell apart from background skyglow noise.**
 
-1. **Nudge the star by a tiny shift $$\epsilon$$:** Suppose the true star sits at $$x = 0$$ with brightness profile $$S_\star G(x, y)$$, where $$G(x, y) = \frac{1}{2\pi\sigma_{\text{PSF}}^2} e^{-(x^2+y^2)/(2\sigma_{\text{PSF}}^2)}$$ is a normalized 2D Gaussian. If we nudge the star's center by a small amount $$\epsilon$$ along $$x$$, each pixel's brightness changes by roughly the slope times $$\epsilon$$:
+1. **Nudge the star by a tiny shift $$\epsilon$$:** Suppose the true star sits at $$x = 0$$ with brightness profile $$S_\star G(x, y)$$, where $$G(x, y) = \frac{1}{2\pi\sigma_{\text{PSF}}^2} e^{-(x^2+y^2)/(2\sigma_{\text{PSF}}^2)}$$ is a normalized 2D Gaussian. If we nudge the star's center by a tiny amount $$\epsilon$$ along $$x$$, any smooth curve looks like a straight line over a very small step (a first-order [Taylor expansion](https://en.wikipedia.org/wiki/Taylor_series)), so the brightness change $$S_\star\big(G(x - \epsilon, y) - G(x, y)\big)$$ at each pixel is just the local slope times $$-\epsilon$$:
 
 $$
 \Delta I(x, y) \approx -\epsilon\,S_\star \frac{\partial G}{\partial x}(x, y)
