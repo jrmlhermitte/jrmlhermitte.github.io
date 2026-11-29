@@ -44,7 +44,7 @@ $$
 (S + N_1) + (S + N_2) = 2S + (N_1 + N_2)
 $$
 
-Signal grows by $$N$$, random noise grows by $$\sqrt{N}$$, and your final SNR improves cleanly as $$\text{SNR}_{\text{final}} = \sqrt{N}\,\text{SNR}_{\text{single}}$$. For a fixed target image quality ($$\text{SNR}_{\text{target}}$$), the number of frames needed scales with the **single-frame** SNR as:
+Signal grows by $$N$$, while independent random noise only grows by [$$\sqrt{N}$$](https://en.wikipedia.org/wiki/Signal_averaging) (because random fluctuations partially cancel out: variances add linearly as $$N$$, so standard deviation grows as $$\sqrt{N}$$, the same scaling as [Poisson shot noise](https://en.wikipedia.org/wiki/Shot_noise)). As a result, your final SNR improves cleanly as $$\text{SNR}_{\text{final}} = \sqrt{N}\,\text{SNR}_{\text{single}}$$. For a fixed target image quality ($$\text{SNR}_{\text{target}}$$), the number of frames needed scales with the **single-frame** SNR as:
 
 $$
 N_{\text{tracked}} = \left(\frac{\text{SNR}_{\text{target}}}{\text{SNR}_{\text{single}}}\right)^2 \propto \frac{1}{\text{SNR}_{\text{single}}^2}
