@@ -35,7 +35,7 @@ The first three rows below assume your guide star is still **fairly bright** in 
 | **Tracked** (known shifts) | **4×** ($$1/\text{SNR}_{\text{single}}^2$$) | **Unchanged** (mount-limited) | Stays crisp; decoupled from target brightness |
 | **Gaussian Fit** (bright guide star) | **4×** (for sky noise) | **2× worse** ($$\propto 1/\text{SNR}_\star$$) | Permanent blur $$\sqrt{\sigma_{\text{PSF}}^2 + \sigma_{\text{align}}^2}$$ (never shrinks with $$N$$) |
 | **Raw Cross-Correlation** ($$N_1 N_2$$-dominated ROI) | **4×** above cliff (**16×+** once misses start) | **4× worse** ($$\propto 1/\text{SNR}_\star^2$$) | Blurs much faster and hits false-peak cliff earlier |
-| **Below Detection Cliff** ($$\text{SNR}_\star \lesssim 3\text{–}5$$) | **Exponential** cliff, then **16×** ($$1/S^4$$) | **Breaks down** (locks onto skyglow) | Faint target smears into the background |
+| **Below Detection Cliff** ($$\text{SNR}_\star \lesssim 3\text{–}5$$) | **16×+** (steep jump at cliff, then **16×** per halving) | **Breaks down** (locks onto skyglow) | Faint target smears into the background |
 
 ---
 
@@ -339,7 +339,14 @@ $$
 
 <figure>
   <img src="/images/2026-11-28-tracking-gaussian-breakdown.png" alt="Two-panel Monte Carlo simulation of 2D Gaussian fitting in pure Poisson skyglow with zero read noise: left panel shows RMS alignment error hugging the ideal sqrt(2)*sigma/SNR curve above SNR 5 then jumping catastrophically below SNR 4; right panel shows required frame multiplier 1/p^2 sitting flat at 1x above SNR 5 then shooting up exponentially below SNR 4">
-  <figcaption>Monte Carlo simulation of 2D Gaussian fitting on a guide star in pure Poisson skyglow (zero read noise). Left: above SNR★ ≈ 5, the fitter hugs the ideal √2 σ_PSF / SNR★ curve; below ~4, it jumps catastrophically onto random skyglow clumps. Right: the extra-frame penalty 1/p² explodes exponentially below the detection cliff.</figcaption>
+  <figcaption>Monte Carlo simulation of 2D Gaussian fitting on a guide star in pure Poisson skyglow (zero read noise). Left: above SNR★ ≈ 5, the fitter hugs the ideal √2 σ_PSF / SNR★ curve; below ~4, it jumps catastrophically onto random skyglow clumps. Right: the extra-frame penalty 1/p² explodes below the detection cliff.</figcaption>
+</figure>
+
+Zooming out over a wider SNR range shows the full transition clearly: above $$\text{SNR}_\star \approx 5$$, untracked fitting tracks the $$1/S^2$$ line; across the cliff ($$\sim 4 \to 1.2$$), the required frame count jumps steeply by `~100×` to `1,000×`; and deep below the cliff, because even a zero-photon star still wins by blind luck $$1/M$$ of the time, the tiny linear excess probability above random guessing ($$p_{\text{excess}} \propto S_\star$$) locks the total frame count onto the exact $$1/S^4$$ (`16×` per halving) power law.
+
+<figure>
+  <img src="/images/2026-11-29-tracking-scurve-cliff.png" alt="Two-panel exact transition across the detection cliff for a search box of M=100 patches: left panel shows excess hit probability transitioning from a 100 percent plateau across a steep cliff onto a linear SNR tail; right panel shows total frames needed for target SNR 10 peeling sharply off the cyan 1/S^2 tracked line across the cliff and settling onto the amber 1/S^4 asymptote">
+  <figcaption>Exact transition across the detection cliff for a search box of M = 100 patches. Left: excess hit probability transitions from a 100% plateau across a steep cliff onto a linear low-SNR tail. Right: total frames needed peels sharply off the 1/S² tracked line across the cliff and locks onto the 1/S⁴ (16× per halving) asymptote.</figcaption>
 </figure>
 
 ---
