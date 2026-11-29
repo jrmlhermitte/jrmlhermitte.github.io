@@ -251,6 +251,8 @@ Drag the sliders below to test our unified **Hazy Ring + Guide Star** scene live
 </div>
 <script src="/js/tracking-sim.js"></script>
 
+> **Subtle detail to watch for:** If you drag **Guide Star Intensity** all the way down and **Short Exposures (N)** up to `120`, the hazy ring completely vanishes, yet you still see a bright dot at the guide-star spot! That dot is mostly a **fake star from peak-selection bias**: when the real star is buried in skyglow, the fitter picks the tallest random positive noise spike in the search box on every frame, and shifting them onto the same pixel piles `N` positive noise spikes on top of each other. Watch the **hazy ring** (which is outside the search box) to see whether alignment actually succeeded.
+
 ---
 
 ## 3. Why Gaussian Fitting Beats Cross-Correlation (Until It Blows Up)
