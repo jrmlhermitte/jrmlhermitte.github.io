@@ -26,17 +26,6 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · TRACKING VS. SHORT-EXPOSURE STACKING"
 
 Throughout this post (in every plot and in the interactive simulator below), we'll use the exact same test scene: a **faint, hazy ring nebula** ($$S_{\text{DSO}}$$, like the Ring Nebula M57) with **one bright guide star** ($$S_\star$$) nearby, sitting on top of Poisson skyglow background ($$B$$).
 
-### At a Glance: How the Regimes Compare
-
-The first three rows below assume your guide star is still **fairly bright** in each single frame ($$\text{SNR}_\star \gtrsim 5$$, which is usually true in wide-field broadband shots). The final row shows what happens once the guide star gets too dim to lock onto reliably.
-
-| Method / Regime | Frames per Halving of $$\text{SNR}_{\text{single}}$$ | Position Error $$\sigma_{\text{align}}$$ per Halving of $$\text{SNR}_\star$$ | Effect on Star & Ring Sharpness |
-| :--- | :---: | :---: | :--- |
-| **Tracked** (known shifts) | **4×** ($$1/\text{SNR}_{\text{single}}^2$$) | **Unchanged** (mount-limited) | Stays crisp; decoupled from target brightness |
-| **Gaussian Fit** (bright guide star) | **4×** (for sky noise) | **2× worse** ($$\propto 1/\text{SNR}_\star$$) | Permanent blur $$\sqrt{\sigma_{\text{PSF}}^2 + \sigma_{\text{align}}^2}$$ (never shrinks with $$N$$) |
-| **Raw Cross-Correlation** ($$N_1 N_2$$-dominated ROI) | **4×** above cliff (**16×+** once misses start) | **4× worse** ($$\propto 1/\text{SNR}_\star^2$$) | Blurs much faster and hits false-peak cliff earlier |
-| **Below Detection Cliff** ($$\text{SNR}_\star \lesssim 3\text{–}5$$) | **16×+** (steep jump at cliff, then **16×** per halving) | **Breaks down** (locks onto skyglow) | Faint target smears into the background |
-
 ---
 
 ## 1. Averaging With Tracking Is Easy
@@ -94,7 +83,94 @@ $$
   <figcaption>Left: linear addition ties (200 vs. 200) whether two stars overlap or miss; squaring breaks the tie through the 2 I₁I₂ cross-term. Right: at high SNR (cyan), cross-correlation cleanly finds the +12 px shift; in a noisy short frame (red), the quadratic N₁N₂ floor creates false peaks.</figcaption>
 </figure>
 
-### Try It Yourself: Hazy Ring + Guide Star Simulator
+---
+
+## 3. Why Gaussian Fitting Beats Cross-Correlation (Until It Blows Up)
+
+When you have a sharp guide star in the frame, fitting a clean mathematical Gaussian $$G(x - \mu)$$ to each frame is strictly better than raw frame-to-frame cross-correlation. Why? Because $$G$$ is **noiseless**[^2]: correlating your frame against $$G$$ gives $$(S_\star + N)\,G = S_\star G + N G$$, completely eliminating the $$N_1 N_2$$ noise-times-noise term.
+
+### High Guide-Star Intensity: Sub-Pixel Magic
+
+First, two quick definitions:
+
+- **Point Spread Function (PSF):** Even a pinprick star gets blurred by your optics and Earth's atmosphere into a small fuzzy dot called the PSF. We denote its Gaussian width (standard deviation) by $$\sigma_{\text{PSF}}$$.
+- **Estimated star center ($$\hat{\mu}$$):** When you fit a Gaussian to a noisy frame, the fitted center $$\hat{\mu}$$ (the hat denotes an *estimate* from noisy data) won't land on the exact true center $$\mu$$; its typical random error is the standard deviation $$\sigma_{\hat{\mu}}$$.
+
+In the skyglow-dominated regime (even with zero read noise), the best-case center uncertainty $$\sigma_{\hat{\mu}}$$ of a Gaussian fit simplifies to a remarkably clean rule (derived mechanically in [Appendix A2](#appendix-derivations)):
+
+$$
+\sigma_{\hat{\mu}} \ge \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}
+$$
+
+**Why lower SNR and wider stars hurt position accuracy:** Picture your star's brightness curve wrapped in a vertical $$\pm 1\sigma_{\text{noise}}$$ uncertainty band. At the very peak, the curve is flat (zero slope), so all the information about the star's left-right position comes from its **sloping flanks**. When the star is sharp (small $$\sigma_{\text{PSF}}$$) and the noise band is thin (high $$\text{SNR}_\star$$), even a tiny sideways nudge pokes straight out of the noise band. When the star is wider (shallower flanks) or noisier (a thicker noise band), you can slide the curve much farther left and right while still hiding inside the noise. That horizontal "wiggle room" is literally $$\sigma_{\hat{\mu}} \propto \sigma_{\text{PSF}} / \text{SNR}_\star$$.
+
+<figure>
+  <img src="/images/2026-11-29-tracking-a2-intuition.png" alt="Two-panel geometric intuition for sigma_mu proportional to sigma_PSF over SNR: left panel shows a crisp star (sigma 1.6 px) with a thin noise band where even a +0.35 px nudge pokes out of the noise; right panel shows a wider star (sigma 3.0 px) with a thick noise band where a +1.35 px nudge still hides completely inside the noise band">
+  <figcaption>Geometric intuition for why center uncertainty scales as σ_PSF / SNR★: a crisp, high-SNR star has steep flanks and a thin noise band (left, tiny horizontal wiggle room), whereas a wider or noisier star lets the fitted curve slide much farther sideways inside the noise band (right).</figcaption>
+</figure>
+
+When your guide star is bright (say $$\text{SNR}_\star = 50$$ in a single frame), $$\sigma_{\hat{\mu}} \approx 0.03\,\sigma_{\text{PSF}}$$, which is sub-pixel magic! That's why wide-field broadband stacking with bright stars works so well: you're effectively **borrowing position from a bright star so your main camera doubles as its own autoguider.**
+
+### Gaussian Fit vs. Cross-Correlation: How the Two Scale
+
+We can compare pairwise **Gaussian fitting** on a guide star (flux $$S_\star$$) directly against **raw cross-correlation** over a region of interest (ROI) containing $$P$$ pixels and total structured signal energy $$E_{\text{tot}} = \sum_{x=1}^P S_x^2$$ ([Appendix A3](#appendix-derivations)):
+
+$$
+\text{SNR}_{\text{Gauss}} \propto \frac{S_\star}{\sqrt{2B}} \qquad \text{vs.} \qquad \text{SNR}_{\text{xcorr}} \propto \frac{E_{\text{tot}}}{\sqrt{2 B E_{\text{tot}} + P B^2}}
+$$
+
+Watch how each variable shifts the balance between the two methods:
+
+- **More empty sky pixels (larger $$P$$):** Cross-correlation's extra $$P B^2$$ term (from $$N_1 N_2$$) grows with the ROI area $$P$$, steadily dragging down $$\text{SNR}_{\text{xcorr}}$$. Gaussian fitting ignores empty sky outside the star's PSF.
+- **Higher skyglow $$B$$ (or shorter exposure $$\Delta t$$):** Because $$B$$ appears squared in $$P B^2$$, raw cross-correlation falls off much faster than Gaussian fitting once background noise dominates ($$P B > 2 E_{\text{tot}}$$).
+- **One isolated point-like star ($$E_{\text{tot}} = S_\star^2$$):** Cross-correlation simplifies to $$S_\star^2 / \sqrt{2 B S_\star^2 + P B^2}$$, which is strictly worse than $$S_\star / \sqrt{2B}$$ because of the extra $$P B^2$$ term. For a guide star, **Gaussian fitting always wins.**
+- **Bright, amorphous extended texture ($$E_{\text{tot}} \gg P B$$, like the Moon or planets):** There is no Gaussian point peak to fit, the $$P B^2$$ term becomes negligible compared to $$2 B E_{\text{tot}}$$, and **cross-correlation wins** by locking onto the entire textured surface at once.
+
+### The Permanent Blur Tax
+
+Even when alignment jitter $$\sigma_{\text{align}}$$ is moderate, there is a crucial catch: **unlike sky noise, alignment blur does not average away as you stack more frames.**
+
+$$
+\sigma_{\text{PSF, stacked}}^2 = \sigma_{\text{PSF, true}}^2 + \sigma_{\text{align}}^2
+$$
+
+There is no $$1/N$$ in front of $$\sigma_{\text{align}}^2$$. Taking 256 (or 10,000) short frames cuts sky noise as $$1/\sqrt{N}$$, but the alignment jitter from each individual short frame stays permanently baked into the width of your stars and hazy ring walls.
+
+<figure>
+  <img src="/images/2026-11-27-tracking-alignment-jitter-vs-n.png" alt="Two-panel plot versus number of stacked frames N from 1 to 256: left panel shows background sky noise dropping cleanly as 1/sqrt(N) for both tracked and untracked stacks; right panel shows star FWHM staying tight at 4.24 px for the tracked stack while the untracked aligned stack stays permanently bloated around 5.3 px even at N = 256">
+  <figcaption>Left: stacking more short frames reduces sky background noise as 1/√N. Right: single-frame alignment jitter never averages back out of the PSF. Even at N = 256 frames, the stacked width stays pinned to √(FWHM_PSF² + FWHM_align²).</figcaption>
+</figure>
+
+### Low Guide-Star Intensity: The Exponential Cliff
+
+Now dial down the guide star's single-frame brightness (for example, by shooting at a long focal length, adding a narrowband filter to cut light pollution $$B$$, or shortening $$\Delta t$$ to freeze trailing).
+
+Once $$\text{SNR}_\star$$ drops below **~3 to 5**, random clumps of Poisson skyglow elsewhere in your search window regularly look *more* like a Gaussian star than your faint guide star does. The Gaussian fitter doesn't just get gradually noisier: **it jumps completely off the star and locks onto shot noise.**
+
+Suppose the fitter only hits the true guide star a fraction $$p$$ of the time and smears the other $$(1 - p)$$ frames into the background. Because *all* $$N$$ frames still add skyglow noise while only $$p N$$ frames contribute aligned ring signal, matching a tracked stack requires ([Appendix A4](#appendix-derivations)):
+
+$$
+N_{\text{needed}} = \frac{1}{p^2}\,N_{\text{tracked}}
+$$
+
+- Across the detection cliff ($$\text{SNR}_\star \sim 4 \to 1$$), the hit rate $$p$$ drops **exponentially**, causing $$1/p^2$$ to explode.
+- Deep below the cliff (where $$p \propto S_\star$$), halving overall brightness costs `4×` from signal loss *plus* another `4×` from missing the alignment peak, giving a **fourth-power law** ($$N_{\text{needed}} \propto 1/S^4$$, or **`16×` more frames per halving**).
+
+<figure>
+  <img src="/images/2026-11-28-tracking-gaussian-breakdown.png" alt="Two-panel Monte Carlo simulation of 2D Gaussian fitting in pure Poisson skyglow with zero read noise: left panel shows RMS alignment error hugging the ideal sqrt(2)*sigma/SNR curve above SNR 5 then jumping catastrophically below SNR 4; right panel shows required frame multiplier 1/p^2 sitting flat at 1x above SNR 5 then shooting up exponentially below SNR 4">
+  <figcaption>Monte Carlo simulation of 2D Gaussian fitting on a guide star in pure Poisson skyglow (zero read noise). Left: above SNR★ ≈ 5, the fitter hugs the ideal √2 σ_PSF / SNR★ curve; below ~4, it jumps catastrophically onto random skyglow clumps. Right: the extra-frame penalty 1/p² explodes below the detection cliff.</figcaption>
+</figure>
+
+Zooming out over a wider SNR range shows the full transition clearly: above $$\text{SNR}_\star \approx 5$$, untracked fitting tracks the $$1/S^2$$ line; across the cliff ($$\sim 4 \to 1.2$$), the required frame count jumps steeply by `~100×` to `1,000×`; and deep below the cliff, because even a zero-photon star still wins by blind luck $$1/M$$ of the time, the tiny linear excess probability above random guessing ($$p_{\text{excess}} \propto S_\star$$) locks the total frame count onto the exact $$1/S^4$$ (`16×` per halving) power law.
+
+<figure>
+  <img src="/images/2026-11-29-tracking-scurve-cliff.png" alt="Two-panel exact transition across the detection cliff for a search box of M=100 patches: left panel shows excess hit probability transitioning from a 100 percent plateau across a steep cliff onto a linear SNR tail; right panel shows total frames needed for target SNR 10 peeling sharply off the cyan 1/S^2 tracked line across the cliff and settling onto the amber 1/S^4 asymptote">
+  <figcaption>Exact transition across the detection cliff for a search box of M = 100 patches. Left: excess hit probability transitions from a 100% plateau across a steep cliff onto a linear low-SNR tail. Right: total frames needed peels sharply off the 1/S² tracked line across the cliff and locks onto the 1/S⁴ (16× per halving) asymptote.</figcaption>
+</figure>
+
+---
+
+## 4. Try It Yourself: Hazy Ring + Guide Star Simulator
 
 Drag the sliders below to test our unified **Hazy Ring + Guide Star** scene live in your browser (pure Poisson photons + skyglow + read noise, with zero shortcuts). Switch between **Gaussian Fit** and **Cross-Correlation**, try setting **Read Noise to `0.0 e⁻`**, and slowly dial down **Guide Star Intensity** (or increase $$N$$) to watch the hazy ring's walls wash out!
 
@@ -266,98 +342,24 @@ Drag the sliders below to test our unified **Hazy Ring + Guide Star** scene live
 
 ---
 
-## 3. Why Gaussian Fitting Beats Cross-Correlation (Until It Blows Up)
-
-When you have a sharp guide star in the frame, fitting a clean mathematical Gaussian $$G(x - \mu)$$ to each frame is strictly better than raw frame-to-frame cross-correlation. Why? Because $$G$$ is **noiseless**[^2]: correlating your frame against $$G$$ gives $$(S_\star + N)\,G = S_\star G + N G$$, completely eliminating the $$N_1 N_2$$ noise-times-noise term.
-
-### High Guide-Star Intensity: Sub-Pixel Magic
-
-First, two quick definitions:
-
-- **Point Spread Function (PSF):** Even a pinprick star gets blurred by your optics and Earth's atmosphere into a small fuzzy dot called the PSF. We denote its Gaussian width (standard deviation) by $$\sigma_{\text{PSF}}$$.
-- **Estimated star center ($$\hat{\mu}$$):** When you fit a Gaussian to a noisy frame, the fitted center $$\hat{\mu}$$ (the hat denotes an *estimate* from noisy data) won't land on the exact true center $$\mu$$; its typical random error is the standard deviation $$\sigma_{\hat{\mu}}$$.
-
-In the skyglow-dominated regime (even with zero read noise), the best-case center uncertainty $$\sigma_{\hat{\mu}}$$ of a Gaussian fit simplifies to a remarkably clean rule (derived mechanically in [Appendix A2](#appendix-derivations)):
-
-$$
-\sigma_{\hat{\mu}} \ge \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}
-$$
-
-**Why lower SNR and wider stars hurt position accuracy:** Picture your star's brightness curve wrapped in a vertical $$\pm 1\sigma_{\text{noise}}$$ uncertainty band. At the very peak, the curve is flat (zero slope), so all the information about the star's left-right position comes from its **sloping flanks**. When the star is sharp (small $$\sigma_{\text{PSF}}$$) and the noise band is thin (high $$\text{SNR}_\star$$), even a tiny sideways nudge pokes straight out of the noise band. When the star is wider (shallower flanks) or noisier (a thicker noise band), you can slide the curve much farther left and right while still hiding inside the noise. That horizontal "wiggle room" is literally $$\sigma_{\hat{\mu}} \propto \sigma_{\text{PSF}} / \text{SNR}_\star$$.
-
-<figure>
-  <img src="/images/2026-11-29-tracking-a2-intuition.png" alt="Two-panel geometric intuition for sigma_mu proportional to sigma_PSF over SNR: left panel shows a crisp star (sigma 1.6 px) with a thin noise band where even a +0.35 px nudge pokes out of the noise; right panel shows a wider star (sigma 3.0 px) with a thick noise band where a +1.35 px nudge still hides completely inside the noise band">
-  <figcaption>Geometric intuition for why center uncertainty scales as σ_PSF / SNR★: a crisp, high-SNR star has steep flanks and a thin noise band (left, tiny horizontal wiggle room), whereas a wider or noisier star lets the fitted curve slide much farther sideways inside the noise band (right).</figcaption>
-</figure>
-
-When your guide star is bright (say $$\text{SNR}_\star = 50$$ in a single frame), $$\sigma_{\hat{\mu}} \approx 0.03\,\sigma_{\text{PSF}}$$, which is sub-pixel magic! That's why wide-field broadband stacking with bright stars works so well: you're effectively **borrowing position from a bright star so your main camera doubles as its own autoguider.**
-
-### Gaussian Fit vs. Cross-Correlation: How the Two Scale
-
-We can compare pairwise **Gaussian fitting** on a guide star (flux $$S_\star$$) directly against **raw cross-correlation** over a region of interest (ROI) containing $$P$$ pixels and total structured signal energy $$E_{\text{tot}} = \sum_{x=1}^P S_x^2$$ ([Appendix A3](#appendix-derivations)):
-
-$$
-\text{SNR}_{\text{Gauss}} \propto \frac{S_\star}{\sqrt{2B}} \qquad \text{vs.} \qquad \text{SNR}_{\text{xcorr}} \propto \frac{E_{\text{tot}}}{\sqrt{2 B E_{\text{tot}} + P B^2}}
-$$
-
-Watch how each variable shifts the balance between the two methods:
-
-- **More empty sky pixels (larger $$P$$):** Cross-correlation's extra $$P B^2$$ term (from $$N_1 N_2$$) grows with the ROI area $$P$$, steadily dragging down $$\text{SNR}_{\text{xcorr}}$$. Gaussian fitting ignores empty sky outside the star's PSF.
-- **Higher skyglow $$B$$ (or shorter exposure $$\Delta t$$):** Because $$B$$ appears squared in $$P B^2$$, raw cross-correlation falls off much faster than Gaussian fitting once background noise dominates ($$P B > 2 E_{\text{tot}}$$).
-- **One isolated point-like star ($$E_{\text{tot}} = S_\star^2$$):** Cross-correlation simplifies to $$S_\star^2 / \sqrt{2 B S_\star^2 + P B^2}$$, which is strictly worse than $$S_\star / \sqrt{2B}$$ because of the extra $$P B^2$$ term. For a guide star, **Gaussian fitting always wins.**
-- **Bright, amorphous extended texture ($$E_{\text{tot}} \gg P B$$, like the Moon or planets):** There is no Gaussian point peak to fit, the $$P B^2$$ term becomes negligible compared to $$2 B E_{\text{tot}}$$, and **cross-correlation wins** by locking onto the entire textured surface at once.
-
-### The Permanent Blur Tax
-
-Even when alignment jitter $$\sigma_{\text{align}}$$ is moderate, there is a crucial catch: **unlike sky noise, alignment blur does not average away as you stack more frames.**
-
-$$
-\sigma_{\text{PSF, stacked}}^2 = \sigma_{\text{PSF, true}}^2 + \sigma_{\text{align}}^2
-$$
-
-There is no $$1/N$$ in front of $$\sigma_{\text{align}}^2$$. Taking 256 (or 10,000) short frames cuts sky noise as $$1/\sqrt{N}$$, but the alignment jitter from each individual short frame stays permanently baked into the width of your stars and hazy ring walls.
-
-<figure>
-  <img src="/images/2026-11-27-tracking-alignment-jitter-vs-n.png" alt="Two-panel plot versus number of stacked frames N from 1 to 256: left panel shows background sky noise dropping cleanly as 1/sqrt(N) for both tracked and untracked stacks; right panel shows star FWHM staying tight at 4.24 px for the tracked stack while the untracked aligned stack stays permanently bloated around 5.3 px even at N = 256">
-  <figcaption>Left: stacking more short frames reduces sky background noise as 1/√N. Right: single-frame alignment jitter never averages back out of the PSF. Even at N = 256 frames, the stacked width stays pinned to √(FWHM_PSF² + FWHM_align²).</figcaption>
-</figure>
-
-### Low Guide-Star Intensity: The Exponential Cliff
-
-Now dial down the guide star's single-frame brightness (for example, by shooting at a long focal length, adding a narrowband filter to cut light pollution $$B$$, or shortening $$\Delta t$$ to freeze trailing).
-
-Once $$\text{SNR}_\star$$ drops below **~3 to 5**, random clumps of Poisson skyglow elsewhere in your search window regularly look *more* like a Gaussian star than your faint guide star does. The Gaussian fitter doesn't just get gradually noisier: **it jumps completely off the star and locks onto shot noise.**
-
-Suppose the fitter only hits the true guide star a fraction $$p$$ of the time and smears the other $$(1 - p)$$ frames into the background. Because *all* $$N$$ frames still add skyglow noise while only $$p N$$ frames contribute aligned ring signal, matching a tracked stack requires ([Appendix A4](#appendix-derivations)):
-
-$$
-N_{\text{needed}} = \frac{1}{p^2}\,N_{\text{tracked}}
-$$
-
-- Across the detection cliff ($$\text{SNR}_\star \sim 4 \to 1$$), the hit rate $$p$$ drops **exponentially**, causing $$1/p^2$$ to explode.
-- Deep below the cliff (where $$p \propto S_\star$$), halving overall brightness costs `4×` from signal loss *plus* another `4×` from missing the alignment peak, giving a **fourth-power law** ($$N_{\text{needed}} \propto 1/S^4$$, or **`16×` more frames per halving**).
-
-<figure>
-  <img src="/images/2026-11-28-tracking-gaussian-breakdown.png" alt="Two-panel Monte Carlo simulation of 2D Gaussian fitting in pure Poisson skyglow with zero read noise: left panel shows RMS alignment error hugging the ideal sqrt(2)*sigma/SNR curve above SNR 5 then jumping catastrophically below SNR 4; right panel shows required frame multiplier 1/p^2 sitting flat at 1x above SNR 5 then shooting up exponentially below SNR 4">
-  <figcaption>Monte Carlo simulation of 2D Gaussian fitting on a guide star in pure Poisson skyglow (zero read noise). Left: above SNR★ ≈ 5, the fitter hugs the ideal √2 σ_PSF / SNR★ curve; below ~4, it jumps catastrophically onto random skyglow clumps. Right: the extra-frame penalty 1/p² explodes below the detection cliff.</figcaption>
-</figure>
-
-Zooming out over a wider SNR range shows the full transition clearly: above $$\text{SNR}_\star \approx 5$$, untracked fitting tracks the $$1/S^2$$ line; across the cliff ($$\sim 4 \to 1.2$$), the required frame count jumps steeply by `~100×` to `1,000×`; and deep below the cliff, because even a zero-photon star still wins by blind luck $$1/M$$ of the time, the tiny linear excess probability above random guessing ($$p_{\text{excess}} \propto S_\star$$) locks the total frame count onto the exact $$1/S^4$$ (`16×` per halving) power law.
-
-<figure>
-  <img src="/images/2026-11-29-tracking-scurve-cliff.png" alt="Two-panel exact transition across the detection cliff for a search box of M=100 patches: left panel shows excess hit probability transitioning from a 100 percent plateau across a steep cliff onto a linear SNR tail; right panel shows total frames needed for target SNR 10 peeling sharply off the cyan 1/S^2 tracked line across the cliff and settling onto the amber 1/S^4 asymptote">
-  <figcaption>Exact transition across the detection cliff for a search box of M = 100 patches. Left: excess hit probability transitions from a 100% plateau across a steep cliff onto a linear low-SNR tail. Right: total frames needed peels sharply off the 1/S² tracked line across the cliff and locks onto the 1/S⁴ (16× per halving) asymptote.</figcaption>
-</figure>
-
----
-
-## 4. Why Tracking Still Wins
+## 5. Why Tracking Still Wins
 
 Look at the full progression as a ladder of **external information**:
 
 1. **Cross-correlation ($$I_1 \cdot I_2$$):** Great for bright, amorphous extended targets (planets, Moon); pays the $$N_1 N_2$$ noise floor on faint starfields.
 2. **Gaussian fit on a guide star ($$I \cdot G$$):** Kills $$N_1 N_2$$ and feels like sub-pixel magic when single-frame $$\text{SNR}_\star \gtrsim 5$$, then hits an exponential cliff (and $$1/S^4$$ scaling, or `16×` more frames per halving) below ~`3-5`.
 3. **Star tracker (+ autoguider):** Brings in **Earth's rotation externally**. Even polar alignment under heavy light pollution stays easy because you only do it *once* at the start of the night on bright stars with multi-second exposures. Pair a mount with a dedicated *unfiltered* guide camera, and your main camera is completely freed to take long, deep exposures of faint narrowband targets, staying in the clean $$1/\text{SNR}_{\text{single}}^2$$ (`4×` per halving) linear world.
+
+### Recap Summary: How the Regimes Compare
+
+The first three rows below assume your guide star is still **fairly bright** in each single frame ($$\text{SNR}_\star \gtrsim 5$$, which is usually true in wide-field broadband shots). The final row shows what happens once the guide star gets too dim to lock onto reliably.
+
+| Method / Regime | Frames per Halving of $$\text{SNR}_{\text{single}}$$ | Position Error $$\sigma_{\text{align}}$$ per Halving of $$\text{SNR}_\star$$ | Effect on Star & Ring Sharpness |
+| :--- | :---: | :---: | :--- |
+| **Tracked** (known shifts) | **4×** ($$1/\text{SNR}_{\text{single}}^2$$) | **Unchanged** (mount-limited) | Stays crisp; decoupled from target brightness |
+| **Gaussian Fit** (bright guide star) | **4×** (for sky noise) | **2× worse** ($$\propto 1/\text{SNR}_\star$$) | Permanent blur $$\sqrt{\sigma_{\text{PSF}}^2 + \sigma_{\text{align}}^2}$$ (never shrinks with $$N$$) |
+| **Raw Cross-Correlation** ($$N_1 N_2$$-dominated ROI) | **4×** above cliff (**16×+** once misses start) | **4× worse** ($$\propto 1/\text{SNR}_\star^2$$) | Blurs much faster and hits false-peak cliff earlier |
+| **Below Detection Cliff** ($$\text{SNR}_\star \lesssim 3\text{–}5$$) | **16×+** (steep jump at cliff, then **16×** per halving) | **Breaks down** (locks onto skyglow) | Faint target smears into the background |
 
 ---
 
