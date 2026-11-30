@@ -449,7 +449,15 @@ By contrast, fitting a noiseless Gaussian template $$G$$ eliminates the $$N_{1,x
 
 ### A4. Scaling With Multiple Stars or Extended Structure ($$\alpha$$)
 
-When an ROI contains more structured signal than one guide star, write its total signal energy as $$E_{\text{tot}} = \alpha\,E_\star$$, where $$\alpha$$ is a dimensionless structure factor (for $$M$$ identical bright stars, $$\alpha = M$$; for bright extended texture like the Moon or planets, $$\alpha \gg 1$$). Comparing both methods apples-to-apples:
+Recall from Appendix A3 that $$E_{\text{tot}} = \sum_{x=1}^P S_x^2$$ is the total squared-signal energy inside the $$P$$-pixel ROI, and for a single guide star that energy is $$E_\star = S_\star^2 / A_{\text{PSF}} = B\,\text{SNR}_\star^2$$.
+
+When the ROI contains more structured signal than one guide star, write $$E_{\text{tot}} = \alpha\,E_\star = \alpha\,B\,\text{SNR}_\star^2$$, where $$\alpha$$ is a dimensionless structure factor (for $$M$$ identical bright stars, $$\alpha = M$$; for bright extended texture like the Moon or planets, $$\alpha \gg 1$$). Plugging $$E_{\text{tot}} = \alpha\,B\,\text{SNR}_\star^2$$ directly into Appendix A3's cross-correlation formula, the $$B$$ factors cancel:
+
+$$
+\text{SNR}_{\text{xcorr}} = \frac{\alpha\,B\,\text{SNR}_\star^2}{\sqrt{2\alpha\,B^2\,\text{SNR}_\star^2 + P B^2}} = \frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}
+$$
+
+Meanwhile, fitting Gaussians to $$\alpha = M$$ identical stars and averaging their $$M$$ independent shift estimates boosts the Gaussian-fit SNR by $$\sqrt{M} = \sqrt{\alpha}$$, giving an apples-to-apples comparison:
 
 $$
 \text{SNR}_{\text{Gauss}} = \frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2}} \qquad \text{vs.} \qquad \text{SNR}_{\text{xcorr}} = \frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}
