@@ -124,7 +124,7 @@ Putting both on the exact same footing makes every trade-off jump right off the 
 - **One isolated point-like star:** Raw cross-correlation is strictly worse than Gaussian fitting because of the extra $$+P / \text{SNR}_\star^2$$ term from $$N_1 N_2$$. For a guide star, **Gaussian fitting always wins.**
 - **More empty sky pixels (larger $$P$$):** The extra $$P / \text{SNR}_\star^2$$ penalty grows with the ROI area $$P$$, steadily dragging down $$\text{SNR}_{\text{xcorr}}$$. Gaussian fitting ignores empty sky outside the star's PSF.
 - **Dimmer star or higher skyglow $$B$$ (lower $$\text{SNR}_\star$$):** Once $$P / \text{SNR}_\star^2 \gg 2$$, cross-correlation drops to $$\text{SNR}_{\text{xcorr}} \approx \text{SNR}_\star^2 / \sqrt{P}$$, falling off **quadratically** (`4×` worse per halving of $$\text{SNR}_\star$$) instead of linearly (`2×`).
-- **Multiple stars or bright extended texture:** See [Appendix A5](#appendix-derivations) for how both methods scale when you have multiple stars (where multi-star Gaussian fitting still wins) versus bright, amorphous surfaces like the Moon or planets (where no Gaussian peaks exist and **cross-correlation wins**).
+- **Multiple stars or bright extended texture:** See [Appendix A4](#appendix-derivations) for how both methods scale when you have multiple stars (where multi-star Gaussian fitting still wins) versus bright, amorphous surfaces like the Moon or planets (where no Gaussian peaks exist and **cross-correlation wins**).
 
 <figure>
   <img src="/images/2026-11-30-tracking-gauss-vs-xcorr.png" alt="Log-log plot comparing pairwise alignment SNR of Gaussian fitting (straight cyan line SNR_star / sqrt(2)) against raw cross-correlation for a tight 15x15 ROI (P=225, amber) and wider 40x40 ROI (P=1600, violet): cross-correlation catches up at high SNR, then bends downward at the knee SNR_star = sqrt(P/2) into a steeper slope-2 falloff and crosses into the unreliable SNR < 3 zone much earlier">
@@ -152,7 +152,7 @@ Now dial down the guide star's single-frame brightness (for example, by shooting
 
 Once $$\text{SNR}_\star$$ drops below **~3 to 5**, random clumps of Poisson skyglow elsewhere in your search window regularly look *more* like a Gaussian star than your faint guide star does. The Gaussian fitter doesn't just get gradually noisier: **it jumps completely off the star and locks onto shot noise.**
 
-Suppose the fitter only hits the true guide star a fraction $$p$$ of the time and smears the other $$(1 - p)$$ frames into the background. Because *all* $$N$$ frames still add skyglow noise while only $$p N$$ frames contribute aligned ring signal, matching a tracked stack requires ([Appendix A4](#appendix-derivations)):
+Suppose the fitter only hits the true guide star a fraction $$p$$ of the time and smears the other $$(1 - p)$$ frames into the background. Because *all* $$N$$ frames still add skyglow noise while only $$p N$$ frames contribute aligned ring signal, matching a tracked stack requires ([Appendix A5](#appendix-derivations)):
 
 $$
 N_{\text{needed}} = \frac{1}{p^2}\,N_{\text{tracked}}
@@ -447,17 +447,7 @@ $$
 
 By contrast, fitting a noiseless Gaussian template $$G$$ eliminates the $$N_{1,x} N_{2,x}$$ term (removing $$P$$), leaving pairwise shift alignment with $$\text{SNR}_{\text{Gauss}} = \text{SNR}_\star / \sqrt{2}$$.
 
-### A4. The $$1/p^2$$ and $$1/S^4$$ Penalty Below the Detection Cliff
-
-If a single-frame fitter locks onto the true star with probability $$p$$ and misses with probability $$1 - p$$ (smearing those frames into the background), only $$p N$$ frames add aligned target signal while all $$N$$ frames contribute background noise:
-
-$$
-\text{SNR}_{\text{stack}} \propto \frac{p \cdot N \cdot S_{\text{DSO}}}{\sqrt{N B}} = p\sqrt{N}\,\text{SNR}_{\text{single}} \implies N_{\text{needed}} = \frac{1}{p^2}\,N_{\text{tracked}}
-$$
-
-Across the detection cliff ($$\text{SNR}_\star \sim \sqrt{2\ln M_{\text{box}}} \approx 3\text{–}4$$), $$p$$ drops exponentially as a Gaussian tail. Deep below the cliff ($$\text{SNR}_\star \ll 1$$), the excess probability above random guessing scales linearly with star flux ($$p_{\text{excess}} \propto S_\star$$), so halving overall intensity costs $$1/S^2$$ from signal loss times $$1/p^2 \propto 1/S^2$$ from alignment misses, giving $$N_{\text{needed}} \propto 1/S^4$$.
-
-### A5. Scaling With Multiple Stars or Extended Structure ($$\alpha$$)
+### A4. Scaling With Multiple Stars or Extended Structure ($$\alpha$$)
 
 When an ROI contains more structured signal than one guide star, write its total signal energy as $$E_{\text{tot}} = \alpha\,E_\star$$, where $$\alpha$$ is a dimensionless structure factor (for $$M$$ identical bright stars, $$\alpha = M$$; for bright extended texture like the Moon or planets, $$\alpha \gg 1$$). Comparing both methods apples-to-apples:
 
@@ -467,6 +457,16 @@ $$
 
 - **Multi-star fields ($$\alpha = M$$ stars):** Averaging the Gaussian fits of all $$M$$ stars boosts $$\text{SNR}_{\text{Gauss}}$$ by $$\sqrt{M}$$ (and also lets you solve for field rotation). Multi-star Gaussian fitting *still* strictly beats raw cross-correlation because cross-correlation retains the extra $$+P / (M\,\text{SNR}_\star^2)$$ floor from $$N_1 N_2$$.
 - **Amorphous extended targets (planets, Moon, solar surface):** There are no Gaussian point peaks to fit, while $$\alpha\,\text{SNR}_\star^2 \gg P$$ makes the $$N_1 N_2$$ penalty negligible, so cross-correlation wins by locking onto the whole textured surface at once.
+
+### A5. The $$1/p^2$$ and $$1/S^4$$ Penalty Below the Detection Cliff
+
+If a single-frame fitter locks onto the true star with probability $$p$$ and misses with probability $$1 - p$$ (smearing those frames into the background), only $$p N$$ frames add aligned target signal while all $$N$$ frames contribute background noise:
+
+$$
+\text{SNR}_{\text{stack}} \propto \frac{p \cdot N \cdot S_{\text{DSO}}}{\sqrt{N B}} = p\sqrt{N}\,\text{SNR}_{\text{single}} \implies N_{\text{needed}} = \frac{1}{p^2}\,N_{\text{tracked}}
+$$
+
+Across the detection cliff ($$\text{SNR}_\star \sim \sqrt{2\ln M_{\text{box}}} \approx 3\text{–}4$$), $$p$$ drops exponentially as a Gaussian tail. Deep below the cliff ($$\text{SNR}_\star \ll 1$$), the excess probability above random guessing scales linearly with star flux ($$p_{\text{excess}} \propto S_\star$$), so halving overall intensity costs $$1/S^2$$ from signal loss times $$1/p^2 \propto 1/S^2$$ from alignment misses, giving $$N_{\text{needed}} \propto 1/S^4$$.
 
 [^1]: Random fluctuations partially cancel out when summed: independent variances add linearly as $$N$$, so the standard deviation (noise amplitude) grows as $$\sqrt{N}$$, the same scaling as [Poisson shot noise](https://en.wikipedia.org/wiki/Shot_noise).
 [^2]: Technically, the template $$G$$ depends on the star's Point Spread Function (PSF, width $$\sigma_{\text{PSF}}$$), which for distant point sources is set by the telescope's optics through [Fraunhofer diffraction](https://en.wikipedia.org/wiki/Fraunhofer_diffraction) plus atmospheric seeing. To first order, modeling it as a symmetric Gaussian introduces negligible error on the center estimate $$\hat{\mu}$$: $$\sigma_{\text{PSF}}$$ can be averaged accurately across many stars or frames, and by symmetry, small width or shape mismatches are orthogonal to position shifts and only enter at second order.
