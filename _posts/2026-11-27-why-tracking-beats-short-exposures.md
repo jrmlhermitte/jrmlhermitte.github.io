@@ -268,7 +268,7 @@ Drag the sliders below to test our unified **Hazy Ring + Guide Star** scene live
 
 ## 3. Why Gaussian Fitting Beats Cross-Correlation (Until It Blows Up)
 
-When you have a sharp guide star in the frame, fitting a clean mathematical Gaussian $$G(x - \mu)$$ to each frame is strictly better than raw frame-to-frame cross-correlation. Why? Because $$G$$ is **noiseless**: correlating your frame against $$G$$ gives $$(S_\star + N)\,G = S_\star G + N G$$, completely eliminating the $$N_1 N_2$$ noise-times-noise term.
+When you have a sharp guide star in the frame, fitting a clean mathematical Gaussian $$G(x - \mu)$$ to each frame is strictly better than raw frame-to-frame cross-correlation. Why? Because $$G$$ is **noiseless**[^2]: correlating your frame against $$G$$ gives $$(S_\star + N)\,G = S_\star G + N G$$, completely eliminating the $$N_1 N_2$$ noise-times-noise term.
 
 ### High Guide-Star Intensity: Sub-Pixel Magic
 
@@ -445,3 +445,4 @@ $$
 Across the detection cliff ($$\text{SNR}_\star \sim \sqrt{2\ln M_{\text{box}}} \approx 3\text{–}4$$), $$p$$ drops exponentially as a Gaussian tail. Deep below the cliff ($$\text{SNR}_\star \ll 1$$), the excess probability above random guessing scales linearly with star flux ($$p_{\text{excess}} \propto S_\star$$), so halving overall intensity costs $$1/S^2$$ from signal loss times $$1/p^2 \propto 1/S^2$$ from alignment misses, giving $$N_{\text{needed}} \propto 1/S^4$$.
 
 [^1]: Random fluctuations partially cancel out when summed: independent variances add linearly as $$N$$, so the standard deviation (noise amplitude) grows as $$\sqrt{N}$$, the same scaling as [Poisson shot noise](https://en.wikipedia.org/wiki/Shot_noise).
+[^2]: Technically, the Gaussian template $$G$$ still depends on a width parameter ($$\sigma_{\text{PSF}}$$) that has to be estimated from real data. To first order, however, any uncertainty in $$\sigma_{\text{PSF}}$$ has negligible impact on the center estimate $$\hat{\mu}$$ for two reasons: $$\sigma_{\text{PSF}}$$ can be pinned down accurately by averaging across many stars or frames, and by symmetry (a width change is even while a shift is odd), small width errors are orthogonal to position errors and only enter at second order.
