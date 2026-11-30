@@ -16,7 +16,7 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · TRACKING VS. SHORT-EXPOSURE STACKING"
   <figcaption>Same 60 seconds of light on a hazy ring nebula plus one bright guide star: an untracked long exposure trails both ring and star (left), stacking 60 short untracked frames aligned on the guide star removes the trail but blurs the ring walls when the guide star is dim per frame (middle), while tracking keeps the ring razor-sharp (right).</figcaption>
 </figure>
 
-**TL;DR:** Even with a zero-read-noise camera, untracked short exposures still hit a wall: averaging stationary frames is easy, but aligning drifting frames from noisy pixels is not. Cross-correlation pays a quadratic noise floor and Gaussian star fitting breaks down exponentially once guide stars get dim, whereas a star tracker uses Earth's known rotation to keep stacking clean and linear.
+**TL;DR:** Short of good tracking, your best bet for sharp astrophotography is star-based alignment, which relies on having bright guide stars in view. Once those guide stars get dim (or disappear altogether), aligning drifting frames from noisy pixels gets dramatically harder, whereas tracking uses Earth's known rotation to keep stacking simple and linear.
 
 > *Note: The core ideas, intuition, and structure of this post are my own, developed with Gemini 4 Neon (Medium) as an assistant for drafting, deriving and validating the equations, generating the plots, and building the interactive simulator. I couldn't have put this together nearly as quickly without it.*
 
