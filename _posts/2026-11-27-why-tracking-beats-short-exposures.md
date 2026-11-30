@@ -126,6 +126,11 @@ Putting both on the exact same footing makes every trade-off jump right off the 
 - **Dimmer star or higher skyglow $$B$$ (lower $$\text{SNR}_\star$$):** Once $$P / \text{SNR}_\star^2 \gg 2$$, cross-correlation drops to $$\text{SNR}_{\text{xcorr}} \approx \text{SNR}_\star^2 / \sqrt{P}$$, falling off **quadratically** (`4×` worse per halving of $$\text{SNR}_\star$$) instead of linearly (`2×`).
 - **Multiple stars or bright extended texture:** See [Appendix A5](#appendix-derivations) for how both methods scale when you have multiple stars (where multi-star Gaussian fitting still wins) versus bright, amorphous surfaces like the Moon or planets (where no Gaussian peaks exist and **cross-correlation wins**).
 
+<figure>
+  <img src="/images/2026-11-30-tracking-gauss-vs-xcorr.png" alt="Log-log plot comparing pairwise alignment SNR of Gaussian fitting (straight cyan line SNR_star / sqrt(2)) against raw cross-correlation for a tight 15x15 ROI (P=225, amber) and wider 40x40 ROI (P=1600, violet): cross-correlation catches up at high SNR, then bends downward at the knee SNR_star = sqrt(P/2) into a steeper slope-2 falloff and crosses into the unreliable SNR < 3 zone much earlier">
+  <figcaption>Pairwise alignment SNR for one guide star (\(\alpha = 1\)). Gaussian fitting (cyan) stays cleanly linear (\(\text{SNR}_\star / \sqrt{2}\)), whereas raw cross-correlation bends downward at the knee \(\text{SNR}_\star \approx \sqrt{P/2}\) where the \(N_1 N_2\) floor takes over, dropping 4× per halving and entering the unreliable lock zone much earlier as the ROI \(P\) grows.</figcaption>
+</figure>
+
 ### The Permanent Blur Tax
 
 Even when alignment jitter $$\sigma_{\text{align}}$$ is moderate, there is a crucial catch: **unlike sky noise, alignment blur does not average away as you stack more frames.**
