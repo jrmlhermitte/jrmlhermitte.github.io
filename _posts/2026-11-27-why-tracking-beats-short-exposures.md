@@ -55,7 +55,7 @@ $$
 (S + N_1) + (S + N_2) = 2S + (N_1 + N_2)
 $$
 
-Signal grows by $$N$$, while independent random noise only grows by [$$\sqrt{N}$$](https://en.wikipedia.org/wiki/Signal_averaging) (because random fluctuations partially cancel out: variances add linearly as $$N$$, so standard deviation grows as $$\sqrt{N}$$, the same scaling as [Poisson shot noise](https://en.wikipedia.org/wiki/Shot_noise)). As a result, your **Signal-to-Noise Ratio (SNR)**, defined as the ratio of true target light to the random noise level, improves cleanly as $$\text{SNR}_{\text{final}} = \sqrt{N}\,\text{SNR}_{\text{single}}$$. For a fixed target image quality ($$\text{SNR}_{\text{target}}$$), the number of frames needed scales with the **single-frame** SNR as:
+Signal grows by $$N$$, while independent random noise only grows by [$$\sqrt{N}$$](https://en.wikipedia.org/wiki/Signal_averaging)[^1]. As a result, your **Signal-to-Noise Ratio (SNR)**, defined as the ratio of true target light to the random noise level, improves cleanly as $$\text{SNR}_{\text{final}} = \sqrt{N}\,\text{SNR}_{\text{single}}$$. For a fixed target image quality ($$\text{SNR}_{\text{target}}$$), the number of frames needed scales with the **single-frame** SNR as:
 
 $$
 N_{\text{tracked}} = \left(\frac{\text{SNR}_{\text{target}}}{\text{SNR}_{\text{single}}}\right)^2 \propto \frac{1}{\text{SNR}_{\text{single}}^2}
@@ -443,3 +443,5 @@ $$
 $$
 
 Across the detection cliff ($$\text{SNR}_\star \sim \sqrt{2\ln M_{\text{box}}} \approx 3\text{–}4$$), $$p$$ drops exponentially as a Gaussian tail. Deep below the cliff ($$\text{SNR}_\star \ll 1$$), the excess probability above random guessing scales linearly with star flux ($$p_{\text{excess}} \propto S_\star$$), so halving overall intensity costs $$1/S^2$$ from signal loss times $$1/p^2 \propto 1/S^2$$ from alignment misses, giving $$N_{\text{needed}} \propto 1/S^4$$.
+
+[^1]: Random fluctuations partially cancel out when summed: independent variances add linearly as $$N$$, so the standard deviation (noise amplitude) grows as $$\sqrt{N}$$, the same scaling as [Poisson shot noise](https://en.wikipedia.org/wiki/Shot_noise).
