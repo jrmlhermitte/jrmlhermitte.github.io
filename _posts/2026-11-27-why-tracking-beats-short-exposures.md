@@ -113,18 +113,18 @@ When your guide star is bright (say $$\text{SNR}_\star = 50$$ in a single frame)
 
 ### Gaussian Fit vs. Cross-Correlation: How the Two Scale
 
-We can compare pairwise **Gaussian fitting** on a guide star (flux $$S_\star$$) directly against **raw cross-correlation** over a region of interest (ROI) containing $$P$$ pixels and total structured signal energy $$E_{\text{tot}} = \sum_{x=1}^P S_x^2$$ ([Appendix A3](#appendix-derivations)):
+To compare **Gaussian fitting** directly against **raw cross-correlation** over a region of interest (ROI) of $$P$$ pixels, define a dimensionless structure factor $$\alpha$$ equal to the total structured signal energy in the ROI divided by the single guide star's energy (so $$\alpha = 1$$ for one isolated guide star, and $$\alpha \gg 1$$ when the ROI is filled with bright extended texture like the Moon or planets). Written in terms of the same single-frame $$\text{SNR}_\star$$ ([Appendix A3](#appendix-derivations)):
 
 $$
-\text{SNR}_{\text{Gauss}} \propto \frac{S_\star}{\sqrt{2B}} \qquad \text{vs.} \qquad \text{SNR}_{\text{xcorr}} \propto \frac{E_{\text{tot}}}{\sqrt{2 B E_{\text{tot}} + P B^2}}
+\text{SNR}_{\text{Gauss}} = \frac{\text{SNR}_\star}{\sqrt{2}} \qquad \text{vs.} \qquad \text{SNR}_{\text{xcorr}} = \frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}
 $$
 
-Watch how each variable shifts the balance between the two methods:
+Putting both on the exact same footing makes every trade-off jump right off the page:
 
-- **More empty sky pixels (larger $$P$$):** Cross-correlation's extra $$P B^2$$ term (from $$N_1 N_2$$) grows with the ROI area $$P$$, steadily dragging down $$\text{SNR}_{\text{xcorr}}$$. Gaussian fitting ignores empty sky outside the star's PSF.
-- **Higher skyglow $$B$$ (or shorter exposure $$\Delta t$$):** Because $$B$$ appears squared in $$P B^2$$, raw cross-correlation falls off much faster than Gaussian fitting once background noise dominates ($$P B > 2 E_{\text{tot}}$$).
-- **One isolated point-like star ($$E_{\text{tot}} = S_\star^2$$):** Cross-correlation simplifies to $$S_\star^2 / \sqrt{2 B S_\star^2 + P B^2}$$, which is strictly worse than $$S_\star / \sqrt{2B}$$ because of the extra $$P B^2$$ term. For a guide star, **Gaussian fitting always wins.**
-- **Bright, amorphous extended texture ($$E_{\text{tot}} \gg P B$$, like the Moon or planets):** There is no Gaussian point peak to fit, the $$P B^2$$ term becomes negligible compared to $$2 B E_{\text{tot}}$$, and **cross-correlation wins** by locking onto the entire textured surface at once.
+- **One isolated point-like star ($$\alpha = 1$$):** Raw cross-correlation becomes $$\text{SNR}_\star / \sqrt{2 + P / \text{SNR}_\star^2}$$, which is strictly worse than $$\text{SNR}_\star / \sqrt{2}$$ because of the extra $$+P / \text{SNR}_\star^2$$ term from $$N_1 N_2$$. For a guide star, **Gaussian fitting always wins.**
+- **More empty sky pixels (larger $$P$$):** The extra $$P / (\alpha\,\text{SNR}_\star^2)$$ penalty grows with the ROI area $$P$$, steadily dragging down $$\text{SNR}_{\text{xcorr}}$$. Gaussian fitting ignores empty sky outside the star's PSF.
+- **Dimmer star or higher skyglow $$B$$ (lower $$\text{SNR}_\star$$):** Once $$P / (\alpha\,\text{SNR}_\star^2) \gg 2$$, cross-correlation drops to $$\text{SNR}_{\text{xcorr}} \approx \frac{\alpha}{\sqrt{P}}\,\text{SNR}_\star^2$$, falling off **quadratically** (`4×` worse per halving of $$\text{SNR}_\star$$) instead of linearly (`2×`).
+- **Bright, amorphous extended texture ($$\alpha \gg 1$$ and $$\alpha\,\text{SNR}_\star^2 \gg P$$, like the Moon or planets):** There is no Gaussian point peak to fit, the $$P / (\alpha\,\text{SNR}_\star^2)$$ penalty becomes negligible, and **cross-correlation wins** by locking onto the entire textured surface at once.
 
 ### The Permanent Blur Tax
 
@@ -434,7 +434,13 @@ $$
 \text{SNR}_{\text{xcorr}} = \frac{E_{\text{tot}}}{\sqrt{2 B E_{\text{tot}} + P B^2}}
 $$
 
-By contrast, fitting a noiseless Gaussian template $$G$$ eliminates the $$N_{1,x} N_{2,x}$$ term (removing $$P B^2$$), leaving pairwise shift alignment with $$\text{SNR}_{\text{Gauss}} \propto S_\star / \sqrt{2B}$$.
+For a single Gaussian guide star of flux $$S_\star$$ and effective PSF area $$A_{\text{PSF}} = 4\pi\sigma_{\text{PSF}}^2$$, the star's signal energy is $$E_\star = S_\star^2 / A_{\text{PSF}} = B\,\text{SNR}_\star^2$$ (from Appendix A2). Writing $$E_{\text{tot}} = \alpha\,E_\star = \alpha\,B\,\text{SNR}_\star^2$$ with dimensionless structure factor $$\alpha$$ (where $$\alpha = 1$$ for one isolated star), the $$B$$ factors cancel cleanly:
+
+$$
+\text{SNR}_{\text{xcorr}} = \frac{\alpha\,\text{SNR}_\star^2}{\sqrt{2\alpha\,\text{SNR}_\star^2 + P}} = \frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}
+$$
+
+By contrast, fitting a noiseless Gaussian template $$G$$ eliminates the $$N_{1,x} N_{2,x}$$ term (removing $$P$$), leaving pairwise shift alignment with $$\text{SNR}_{\text{Gauss}} = \text{SNR}_\star / \sqrt{2}$$.
 
 ### A4. The $$1/p^2$$ and $$1/S^4$$ Penalty Below the Detection Cliff
 
