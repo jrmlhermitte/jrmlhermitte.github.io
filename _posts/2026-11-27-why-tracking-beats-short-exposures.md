@@ -80,7 +80,7 @@ $$
 
 <figure>
   <img src="/images/2026-11-27-tracking-linear-vs-quadratic.png" alt="Two-panel plot: left panel compares Linear Sum (200 vs 200 tie) against Squared Sum (40,000 aligned vs 20,000 misaligned, highlighting the extra 2*I1*I2 overlap term); right panel shows the second-order sharpness curve locks onto the true +12 px shift at high SNR, but breaks down into false peaks driven by N1*N2 noise bumps at low SNR">
-  <figcaption>Left: linear addition ties (200 vs. 200) whether two stars overlap or miss; squaring breaks the tie through the 2 I₁I₂ cross-term. Right: at high SNR (cyan), cross-correlation cleanly finds the +12 px shift; in a noisy short frame (red), the quadratic N₁N₂ floor creates false peaks.</figcaption>
+  <figcaption>Left: linear addition ties (200 vs. 200) whether two stars overlap or miss; squaring breaks the tie through the \(2\,I_1 I_2\) cross-term. Right: at high SNR (cyan), cross-correlation cleanly finds the +12 px shift; in a noisy short frame (red), the quadratic \(N_1 N_2\) floor creates false peaks.</figcaption>
 </figure>
 
 ---
@@ -106,7 +106,7 @@ $$
 
 <figure>
   <img src="/images/2026-11-29-tracking-a2-intuition.png" alt="Two-panel geometric intuition for sigma_mu proportional to sigma_PSF over SNR: left panel shows a crisp star (sigma 1.6 px) with a thin noise band where even a +0.35 px nudge pokes out of the noise; right panel shows a wider star (sigma 3.0 px) with a thick noise band where a +1.35 px nudge still hides completely inside the noise band">
-  <figcaption>Geometric intuition for why center uncertainty scales as σ_PSF / SNR★: a crisp, high-SNR star has steep flanks and a thin noise band (left, tiny horizontal wiggle room), whereas a wider or noisier star lets the fitted curve slide much farther sideways inside the noise band (right).</figcaption>
+  <figcaption>Geometric intuition for why center uncertainty scales as \(\sigma_{\text{PSF}} / \text{SNR}_\star\): a crisp, high-SNR star has steep flanks and a thin noise band (left, tiny horizontal wiggle room), whereas a wider or noisier star lets the fitted curve slide much farther sideways inside the noise band (right).</figcaption>
 </figure>
 
 When your guide star is bright (say $$\text{SNR}_\star = 50$$ in a single frame), $$\sigma_{\hat{\mu}} \approx 0.03\,\sigma_{\text{PSF}}$$, which is sub-pixel magic! That's why wide-field broadband stacking with bright stars works so well: you're effectively **borrowing position from a bright star so your main camera doubles as its own autoguider.**
@@ -138,7 +138,7 @@ There is no $$1/N$$ in front of $$\sigma_{\text{align}}^2$$. Taking 256 (or 10,0
 
 <figure>
   <img src="/images/2026-11-27-tracking-alignment-jitter-vs-n.png" alt="Two-panel plot versus number of stacked frames N from 1 to 256: left panel shows background sky noise dropping cleanly as 1/sqrt(N) for both tracked and untracked stacks; right panel shows star FWHM staying tight at 4.24 px for the tracked stack while the untracked aligned stack stays permanently bloated around 5.3 px even at N = 256">
-  <figcaption>Left: stacking more short frames reduces sky background noise as 1/√N. Right: single-frame alignment jitter never averages back out of the PSF. Even at N = 256 frames, the stacked width stays pinned to √(FWHM_PSF² + FWHM_align²).</figcaption>
+  <figcaption>Left: stacking more short frames reduces sky background noise as \(1/\sqrt{N}\). Right: single-frame alignment jitter never averages back out of the PSF. Even at \(N = 256\) frames, the stacked width stays pinned to \(\sqrt{\text{FWHM}_{\text{PSF}}^2 + \text{FWHM}_{\text{align}}^2}\).</figcaption>
 </figure>
 
 ### Low Guide-Star Intensity: The Exponential Cliff
@@ -158,14 +158,14 @@ $$
 
 <figure>
   <img src="/images/2026-11-28-tracking-gaussian-breakdown.png" alt="Two-panel Monte Carlo simulation of 2D Gaussian fitting in pure Poisson skyglow with zero read noise: left panel shows RMS alignment error hugging the ideal sqrt(2)*sigma/SNR curve above SNR 5 then jumping catastrophically below SNR 4; right panel shows required frame multiplier 1/p^2 sitting flat at 1x above SNR 5 then shooting up exponentially below SNR 4">
-  <figcaption>Monte Carlo simulation of 2D Gaussian fitting on a guide star in pure Poisson skyglow (zero read noise). Left: above SNR★ ≈ 5, the fitter hugs the ideal √2 σ_PSF / SNR★ curve; below ~4, it jumps catastrophically onto random skyglow clumps. Right: the extra-frame penalty 1/p² explodes below the detection cliff.</figcaption>
+  <figcaption>Monte Carlo simulation of 2D Gaussian fitting on a guide star in pure Poisson skyglow (zero read noise). Left: above \(\text{SNR}_\star \approx 5\), the fitter hugs the ideal \(\sqrt{2}\,\sigma_{\text{PSF}} / \text{SNR}_\star\) curve; below ~4, it jumps catastrophically onto random skyglow clumps. Right: the extra-frame penalty \(1/p^2\) explodes below the detection cliff.</figcaption>
 </figure>
 
 Zooming out over a wider SNR range shows the full transition clearly: above $$\text{SNR}_\star \approx 5$$, untracked fitting tracks the $$1/S^2$$ line; across the cliff ($$\sim 4 \to 1.2$$), the required frame count jumps steeply by `~100×` to `1,000×`; and deep below the cliff, because even a zero-photon star still wins by blind luck $$1/M$$ of the time, the tiny linear excess probability above random guessing ($$p_{\text{excess}} \propto S_\star$$) locks the total frame count onto the exact $$1/S^4$$ (`16×` per halving) power law.
 
 <figure>
   <img src="/images/2026-11-29-tracking-scurve-cliff.png" alt="Two-panel exact transition across the detection cliff for a search box of M=100 patches: left panel shows excess hit probability transitioning from a 100 percent plateau across a steep cliff onto a linear SNR tail; right panel shows total frames needed for target SNR 10 peeling sharply off the cyan 1/S^2 tracked line across the cliff and settling onto the amber 1/S^4 asymptote">
-  <figcaption>Exact transition across the detection cliff for a search box of M = 100 patches. Left: excess hit probability transitions from a 100% plateau across a steep cliff onto a linear low-SNR tail. Right: total frames needed peels sharply off the 1/S² tracked line across the cliff and locks onto the 1/S⁴ (16× per halving) asymptote.</figcaption>
+  <figcaption>Exact transition across the detection cliff for a search box of \(M = 100\) patches. Left: excess hit probability transitions from a 100% plateau across a steep cliff onto a linear low-SNR tail. Right: total frames needed peels sharply off the \(1/S^2\) tracked line across the cliff and locks onto the \(1/S^4\) (16× per halving) asymptote.</figcaption>
 </figure>
 
 ---
