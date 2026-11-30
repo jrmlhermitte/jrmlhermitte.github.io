@@ -131,6 +131,26 @@ Putting both on the exact same footing makes every trade-off jump right off the 
   <figcaption>Effective pairwise alignment SNR for one guide star (\(\alpha = 1\)), weighted by the exact lock-on probability over \(M = 100\) search patches. Gaussian fitting (cyan) hugs the ideal \(\text{SNR}_\star / \sqrt{2}\) bound down to \(\text{SNR}_\star \approx 4\) before dropping off its cliff, whereas raw cross-correlation's \(N_1 N_2\) floor kills lock much earlier (\(\text{SNR}_\star \approx 8\text{–}10\) for \(P = 225\), and \(\approx 14\text{–}16\) for \(P = 1600\)).</figcaption>
 </figure>
 
+### When Multiple Stars Create a Crossover ($$\alpha$$)
+
+Notice that for a single round star above, there is **no crossover**: Gaussian fitting is cross-correlation against the *exact, noiseless* shape ($$I_1 \cdot G$$), whereas raw cross-correlation multiplies by a *noisy* copy of that same shape ($$I_1 \cdot (G + N_2)$$), which can catch up at high SNR but never pass it.
+
+Where raw cross-correlation *can* beat a single-star Gaussian fit is when the ROI contains **multiple stars** (or rich extended texture) so you can leverage all of them at once without detecting and fitting them one by one. Let $$\alpha$$ be the dimensionless structure factor equal to the ROI's total squared-signal energy divided by one guide star's energy (for $$M$$ identical stars, $$\alpha = M$$; see [Appendix A4](#appendix-derivations)):
+
+$$
+\text{SNR}_{\text{xcorr}} = \frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}
+$$
+
+Now compare a **1-star Gaussian fit** against **full-ROI cross-correlation** when $$\alpha = 10$$ stars sit inside a `100×100` crop ($$P = 10{,}000$$):
+
+- **Below the crossover ($$\text{SNR}_\star \lesssim 7.5$$):** The `10,000` empty sky pixels' $$N_1 N_2$$ noise floor still drags cross-correlation below a single-star Gaussian fit.
+- **Above the crossover ($$\text{SNR}_\star \gtrsim 7.5$$):** The combined signal of all 10 stars overcomes the $$N_1 N_2$$ floor, and cross-correlation crosses cleanly above the 1-star fit, approaching $$\sqrt{10} \approx 3.2\times$$ higher alignment SNR. *(Of course, fitting Gaussians to all 10 stars individually would boost the Gaussian fit by the same $$\sqrt{10}$$ and keep it ahead everywhere, as shown in [Appendix A4](#appendix-derivations).)*
+
+<figure>
+  <img src="/images/2026-11-30-tracking-alpha-crossover.png" alt="Two-panel linear comparison of 1-star Gaussian fit versus raw cross-correlation: left panel for alpha=1 single guide star shows no crossover; right panel for alpha=10 stars in a 100x100 ROI shows raw cross-correlation dragged below 1-star Gaussian fit at low SNR then crossing cleanly above at SNR_star around 7.5">
+  <figcaption>Single-star Gaussian fit vs. raw cross-correlation. Left (\(\alpha = 1\)): no crossover, since a noisy copy of one star cannot beat a clean template. Right (\(\alpha = 10\) stars in a 100×100 ROI): a clear crossover at \(\text{SNR}_\star \approx 7.5\), where the combined signal of 10 stars overcomes the \(N_1 N_2\) sky-noise floor and pulls ahead of a 1-star fit.</figcaption>
+</figure>
+
 ### The Permanent Blur Tax
 
 Even when alignment jitter $$\sigma_{\text{align}}$$ is moderate, there is a crucial catch: **unlike sky noise, alignment blur does not average away as you stack more frames.**
