@@ -50,7 +50,7 @@ $$
 \text{SNR}_{\text{final}}(x) = \sqrt{N}\,\text{SNR}_{\text{single}}(x), \qquad \text{where } \text{SNR}_{\text{single}}(x) = \frac{S(x)}{\sqrt{\bar{I}(x)}}
 $$
 
-In other words, halving your single-frame SNR takes `4×` as many tracked frames ($$N_{\text{tracked}} \propto 1/\text{SNR}_{\text{single}}^2$$). Noise only enters linearly, and any mechanical mount error is completely decoupled from the photon noise of your target.
+In other words, halving your single-frame SNR takes `4×` as many tracked frames ($$N_{\text{tracked}} \propto 1/\text{SNR}_{\text{single}}^2$$). Short of upgrading your instrumentation (bigger aperture, lower-noise sensor, or darker skies), **this $$\sqrt{N}$$ scaling is the fundamental best you can ever achieve**: noise only enters linearly, and any mechanical mount error is completely decoupled from the photon noise of your target.
 
 ---
 
