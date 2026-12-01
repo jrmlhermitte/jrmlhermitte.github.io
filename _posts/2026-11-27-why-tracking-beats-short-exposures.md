@@ -1,14 +1,14 @@
 ---
 layout: single
-title: "Why Tracking Beats Short Exposures: Alignment Noise, Gaussian Cliffs, and the Limits of Stacking"
-description: "Averaging stationary frames is easy; aligning drifting frames is not. Using a unified hazy-ring-plus-guide-star simulation, we compare cross-correlation and Gaussian star fitting, show where alignment breaks down exponentially, and explain why tracking wins."
+title: "Stacking Without a Tracker: Guide Stars, Cross-Correlation, and the Alignment Limit"
+description: "When you don't have a good tracking system, how should you align noisy short exposures? Using a hazy-ring-plus-guide-stars simulation, we compare Gaussian star fitting and cross-correlation, show when each wins, and map where untracked alignment breaks down."
 image: /images/2026-11-27-tracking-catch22-psf.png
 classes: theme-observatory
 toc: true
 toc_sticky: true
 toc_label: "Star Chart"
 toc_icon: "star"
-astro_telemetry: "OPTICS & SIGNAL NOTE · TRACKING VS. SHORT-EXPOSURE STACKING"
+astro_telemetry: "OPTICS & SIGNAL NOTE · UNTRACKED ALIGNMENT & STACKING"
 ---
 
 <figure>
@@ -16,23 +16,26 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · TRACKING VS. SHORT-EXPOSURE STACKING"
   <figcaption>Same 60 seconds of light on a hazy ring nebula plus one bright guide star: an untracked long exposure trails both ring and star (left), stacking 60 short untracked frames aligned on the guide star removes the trail but blurs the ring walls when the guide star is dim per frame (middle), while tracking keeps the ring razor-sharp (right).</figcaption>
 </figure>
 
-**TL;DR:** Short of good tracking, your best bet for sharp astrophotography is star-based alignment, which relies on having bright guide stars in view. Once those guide stars get dim (or disappear altogether), aligning drifting frames from noisy pixels gets dramatically harder, whereas tracking uses Earth's known rotation to keep stacking simple and linear.
+**TL;DR:** Good tracking is obviously the gold standard, so the real question is: **what should you do when you don't have a good tracking system?** This post breaks down the physics of aligning noisy short exposures and boils down to two practical rules:
 
-> *Note: The core ideas, intuition, and structure of this post are my own, developed with Gemini 4 Neon (Medium) as an assistant for drafting, deriving and validating the equations, generating the plots, and building the interactive simulator. I couldn't have put this together nearly as quickly without it.*
+1. **Try to keep bright guide stars in view and use star-based (Gaussian) alignment:** When individual stars stand out above skyglow ($$\text{SNR}_\star \gtrsim 5$$ per frame), fitting a Gaussian avoids cross-correlation's quadratic noise floor and gets you close to tracked performance.
+2. **If individual stars are too dim (or there are no stars, like on the Moon or planets), put as many stars or textured features in view as possible and use cross-correlation:** Even when no single star is visible on its own, cross-correlation pools all of them coherently *before* picking the shift.
 
----
-
-## Our Model Scene: A Hazy Ring + One Guide Star
-
-Throughout this post (in every plot and in the interactive simulator below), we'll use the exact same test scene: a **faint, hazy ring nebula** ($$S_{\text{DSO}}$$, like the Ring Nebula M57) with **one bright guide star** ($$S_\star$$) nearby, sitting on top of Poisson skyglow background ($$B$$).
+> NOTE: Drafted with Gemini Neon (medium)
 
 ---
 
-## 1. Averaging With Tracking Is Easy
+## Our Model Scene: A Hazy Ring + Guide Stars
 
-**Averaging works like magic when the star doesn't drift.**
+Throughout this post (in every plot and in the interactive simulator below), we'll use the exact same test scene: a **faint, hazy ring nebula** ($$S_{\text{DSO}}$$, like the Ring Nebula M57) with **one or more guide stars** ($$S_\star$$) nearby, sitting on top of Poisson skyglow background ($$B$$).
 
-A star tracker uses **external physical information** (Earth's known sidereal rotation rate) to hold the sky still on your sensor. Stacking $$N$$ stationary frames is purely **linear addition**:
+---
+
+## 1. The Tracked Baseline: What We're Trying to Match
+
+**Averaging works like magic when the sky doesn't drift.**
+
+Before looking at untracked alignment techniques, it helps to set the gold standard we're trying to match. A star tracker uses **external physical information** (Earth's known sidereal rotation rate) to hold the sky still on your sensor, so stacking $$N$$ stationary frames is purely **linear addition**:
 
 $$
 I_{\text{stack}}(x) = \frac{1}{N}\sum_{k=1}^{N} I_k(x)
@@ -383,13 +386,13 @@ Drag the sliders below to test our unified **Hazy Ring + Guide Stars** scene liv
 
 ---
 
-## 5. Why Tracking Still Wins
+## 5. Practical Takeaways: A Playbook for Untracked Stacking
 
-Look at the full progression as a ladder of **external information**:
+When you don't have a good tracking mount, your choice of alignment method comes down to what is in your frame:
 
-1. **Cross-correlation ($$I_1 \cdot I_2$$):** Great for bright, amorphous extended targets (planets, Moon); pays the $$N_1 N_2$$ noise floor on faint starfields.
-2. **Gaussian fit on a guide star ($$I \cdot G$$):** Kills $$N_1 N_2$$ and feels like sub-pixel magic when single-frame $$\text{SNR}_\star \gtrsim 5$$, then hits an exponential cliff (and $$1/S^4$$ scaling, or `16×` more frames per halving) below ~`3-5`.
-3. **Star tracker (+ autoguider):** Brings in **Earth's rotation externally**. Even polar alignment under heavy light pollution stays easy because you only do it *once* at the start of the night on bright stars with multi-second exposures. Pair a mount with a dedicated *unfiltered* guide camera, and your main camera is completely freed to take long, deep exposures of faint narrowband targets, staying in the clean $$1/\text{SNR}_{\text{single}}^2$$ (`4×` per halving) linear world.
+1. **Bright guide stars in view ($$\text{SNR}_\star \gtrsim 5$$ per frame)? Use star-based Gaussian fitting ($$I \cdot G$$).** Fitting a noiseless Gaussian template eliminates cross-correlation's $$N_1 N_2$$ sky-noise floor and gives sub-pixel accuracy, letting you match tracked performance as long as your guide stars stay above the detection cliff.
+2. **Only faint stars ($$\text{SNR}_\star \lesssim 3\text{–}4$$), or bright extended texture (planets, Moon)? Pack as many stars or features into the frame as you can and use cross-correlation ($$I_1 \cdot I_2$$).** Individual star fitting collapses below the single-star cliff, whereas cross-correlation pools the entire field coherently *before* picking the shift peak, recovering lock even when no individual star is visible.
+3. **Sparse, dim fields (long focal length, narrowband filters)?** When you have neither bright guide stars nor a dense field of faint ones, untracked alignment hits the steep $$1/p^2$$ cliff (where required exposure time jumps from `4×` to `16×` per halving). That is the real physical point where you need a star tracker (or a dedicated *unfiltered* guide camera) to bring Earth's rotation in externally and return to the clean $$\sqrt{N}$$ linear world.
 
 ---
 
