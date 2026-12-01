@@ -138,7 +138,7 @@ $$
 
 <figure>
   <img src="/images/2026-12-01-tracking-xcorr-snr.png" alt="Linear plot of raw cross-correlation effective pairwise alignment SNR for two ROI sizes: compact 15x15 ROI (P=225) in amber and wider 40x40 ROI (P=1600) in violet, showing quadratic N1*N2 drag below the dashed linear asymptote and early drops to zero around SNR_star 7-9 and 12-15">
-  <figcaption>Raw cross-correlation effective pairwise alignment SNR on a linear scale for one guide star (\(M = 100\) search patches). At high SNR (\(\text{SNR}_\star^2 \gg P\)), both curves approach linear scaling; at lower SNR, the \(N_1 N_2\) sky-noise floor over \(P\) pixels bends them down quadratically and drives them to zero much earlier than Gaussian fitting.</figcaption>
+  <figcaption>Raw cross-correlation effective pairwise alignment SNR on a linear scale for one guide star (\(M = 100\) search patches). At high SNR (\(\text{SNR}_\star^2 \gg P\)), both curves approach linear scaling; at lower SNR, expanding the ROI for a single star strictly hurts SNR because the extra empty sky pixels add \(N_1 N_2\) noise with zero extra signal, driving the curve to zero much earlier.</figcaption>
 </figure>
 
 ---
