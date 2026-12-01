@@ -60,43 +60,19 @@ Without a tracker, Earth's rotation drags the sky across your sensor. Expose too
 
 Broadly, there are two ways to estimate that shift:
 
-1. **Direct Cross-Correlation (best for amorphous / extended images):** Slide two frames over each other and multiply them pixel-by-pixel to find the maximum overlap. This is great when there are no point-like stars, such as **planetary, lunar, or solar imaging**, where the entire frame is bright extended texture.
-2. **Gaussian Fitting on a Guide Star (best for sharp peaks):** Instead of comparing two noisy frames against each other, fit a clean mathematical Gaussian to the bright guide star in each frame and use its center to align the faint hazy ring.
+1. **Gaussian Fitting on a Guide Star (simpler, best for sharp peaks):** Fit a clean mathematical Gaussian to the bright guide star in each frame and use its center to align the faint hazy ring.
+2. **Direct Cross-Correlation (best for amorphous / extended images or full fields):** Slide two frames over each other and multiply them pixel-by-pixel to find the maximum overlap. This is great when there are no point-like stars, such as **planetary, lunar, or solar imaging**, or when you want to leverage an entire field of stars at once.
 
-### Why Direct Cross-Correlation Pays a Quadratic Noise Tax
+### Method 1: Gaussian Fitting on a Guide Star
 
-Why can't you align two frames with a simple linear sum? Imagine a star of brightness `100` in Frame 1 and `100` in Frame 2:
-
-- **Aligned (overlap):** 1 pixel of brightness `200`.
-- **Misaligned (miss):** 2 pixels of brightness `100` each.
-
-Linear addition gives `200` in both cases, so it is blind to overlap. To reward overlap, you must go at least **second-order (quadratic)**, e.g., squaring the stack: $$200^2 = 40{,}000$$ vs. $$100^2 + 100^2 = 20{,}000$$. That extra `+20,000` comes from the cross-correlation term $$2\,I_1 I_2$$ in $$(I_1 + I_2)^2 = I_1^2 + I_2^2 + 2\,I_1 I_2$$ (see [Appendix A1](#appendix-a1)).
-
-The moment you multiply two noisy frames together, you inherit a **noise-times-noise floor**:
-
-$$
-I_1 \cdot I_2 = (S + N_1)(S + N_2) = S^2 + S(N_1 + N_2) + \mathbf{N_1 N_2}
-$$
-
-<figure>
-  <img src="/images/2026-11-27-tracking-linear-vs-quadratic.png" alt="Two-panel plot: left panel compares Linear Sum (200 vs 200 tie) against Squared Sum (40,000 aligned vs 20,000 misaligned, highlighting the extra 2*I1*I2 overlap term); right panel shows the second-order sharpness curve locks onto the true +12 px shift at high SNR, but breaks down into false peaks driven by N1*N2 noise bumps at low SNR">
-  <figcaption>Left: linear addition ties (200 vs. 200) whether two stars overlap or miss; squaring breaks the tie through the \(2\,I_1 I_2\) cross-term. Right: at high SNR (cyan), cross-correlation cleanly finds the +12 px shift; in a noisy short frame (red), the quadratic \(N_1 N_2\) floor creates false peaks.</figcaption>
-</figure>
-
----
-
-## 3. Why Gaussian Fitting Beats Cross-Correlation (Until It Blows Up)
-
-When you have a sharp guide star in the frame, fitting a clean mathematical Gaussian $$G(x - \mu)$$ to each frame is strictly better than raw frame-to-frame cross-correlation. Why? Because $$G$$ is **noiseless**[^2]: correlating your frame against $$G$$ gives $$(S_\star + N)\,G = S_\star G + N G$$, completely eliminating the $$N_1 N_2$$ noise-times-noise term.
-
-### High Guide-Star Intensity: Sub-Pixel Magic
+Fitting a clean mathematical Gaussian $$G(x - \mu)$$ to a bright guide star in each frame is the simplest way to align starfields. Because $$G$$ is **noiseless**[^2], matching your noisy frame against $$G$$ gives $$(S_\star + N)\,G = S_\star G + N G$$, so noise only enters linearly.
 
 First, two quick definitions:
 
 - **Point Spread Function (PSF):** Even a pinprick star gets blurred by your optics and Earth's atmosphere into a small fuzzy dot called the PSF. We denote its Gaussian width (standard deviation) by $$\sigma_{\text{PSF}}$$.
 - **Estimated star center ($$\hat{\mu}$$):** When you fit a Gaussian to a noisy frame, the fitted center $$\hat{\mu}$$ (the hat denotes an *estimate* from noisy data) won't land on the exact true center $$\mu$$; its typical random error is the standard deviation $$\sigma_{\hat{\mu}}$$.
 
-In the skyglow-dominated regime (even with zero read noise), the best-case center uncertainty $$\sigma_{\hat{\mu}}$$ of a Gaussian fit simplifies to a remarkably clean rule (derived mechanically in [Appendix A2](#appendix-a2)):
+In the skyglow-dominated regime (even with zero read noise), the best-case center uncertainty $$\sigma_{\hat{\mu}}$$ of a Gaussian fit simplifies to a remarkably clean rule (derived mechanically in [Appendix A1](#appendix-a1)):
 
 $$
 \sigma_{\hat{\mu}} \ge \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}
@@ -110,6 +86,32 @@ $$
 </figure>
 
 When your guide star is bright (say $$\text{SNR}_\star = 50$$ in a single frame), $$\sigma_{\hat{\mu}} \approx 0.03\,\sigma_{\text{PSF}}$$, which is sub-pixel magic! That's why wide-field broadband stacking with bright stars works so well: you're effectively **borrowing position from a bright star so your main camera doubles as its own autoguider.**
+
+### Method 2: Direct Cross-Correlation (and Its Quadratic Noise Tax)
+
+What if you don't have a single known Gaussian shape to fit, or you want to align two entire frames directly against each other?
+
+Why can't you align two frames with a simple linear sum? Imagine a star of brightness `100` in Frame 1 and `100` in Frame 2:
+
+- **Aligned (overlap):** 1 pixel of brightness `200`.
+- **Misaligned (miss):** 2 pixels of brightness `100` each.
+
+Linear addition gives `200` in both cases, so it is blind to overlap. To reward overlap, you must go at least **second-order (quadratic)**, e.g., squaring the stack: $$200^2 = 40{,}000$$ vs. $$100^2 + 100^2 = 20{,}000$$. That extra `+20,000` comes from the cross-correlation term $$2\,I_1 I_2$$ in $$(I_1 + I_2)^2 = I_1^2 + I_2^2 + 2\,I_1 I_2$$ (see [Appendix A2](#appendix-a2)).
+
+Unlike Gaussian fitting (which multiplies your frame by a noiseless template $$G$$), multiplying two noisy frames together creates a **noise-times-noise floor**:
+
+$$
+I_1 \cdot I_2 = (S + N_1)(S + N_2) = S^2 + S(N_1 + N_2) + \mathbf{N_1 N_2}
+$$
+
+<figure>
+  <img src="/images/2026-11-27-tracking-linear-vs-quadratic.png" alt="Two-panel plot: left panel compares Linear Sum (200 vs 200 tie) against Squared Sum (40,000 aligned vs 20,000 misaligned, highlighting the extra 2*I1*I2 overlap term); right panel shows the second-order sharpness curve locks onto the true +12 px shift at high SNR, but breaks down into false peaks driven by N1*N2 noise bumps at low SNR">
+  <figcaption>Left: linear addition ties (200 vs. 200) whether two stars overlap or miss; squaring breaks the tie through the \(2\,I_1 I_2\) cross-term. Right: at high SNR (cyan), cross-correlation cleanly finds the +12 px shift; in a noisy short frame (red), the quadratic \(N_1 N_2\) floor creates false peaks.</figcaption>
+</figure>
+
+---
+
+## 3. Comparing the Two: Scaling, Crossover, and the Low-SNR Cliff
 
 ### Gaussian Fit vs. Cross-Correlation: How the Two Scale
 
@@ -390,18 +392,7 @@ The first three rows below assume your guide star is still **fairly bright** in 
 ## Appendix: Derivations
 
 <a id="appendix-a1"></a>
-### A1. Why Detecting Overlap Is At Least Quadratic
-
-For $$N$$ frames $$I_k(x)$$ shifted by $$d_k$$, total flux $$\sum_x \sum_k I_k(x + d_k)$$ is invariant to shifting. The simplest sharpness metric that rewards overlapping peaks is the sum of squared intensities:
-
-$$
-\sum_x \left(\sum_{k=1}^{N} I_k(x + d_k)\right)^2 = \underbrace{\sum_{k=1}^{N} \sum_x I_k(x)^2}_{\text{constant}} + \sum_{j \neq k} \underbrace{\sum_x I_j(x + d_j)\, I_k(x + d_k)}_{\text{pairwise cross-correlation}}
-$$
-
-Similarly, minimizing least-squares difference $$\sum_x (I_1(x) - I_2(x+\delta))^2 = \sum I_1^2 + \sum I_2^2 - 2\sum_x I_1(x) I_2(x+\delta)$$ maximizes the exact same cross-correlation term.
-
-<a id="appendix-a2"></a>
-### A2. First-Principles Derivation of $$\sigma_{\hat{\mu}} = \sqrt{2}\,\sigma_{\text{PSF}} / \text{SNR}_\star$$
+### A1. First-Principles Derivation of $$\sigma_{\hat{\mu}} = \sqrt{2}\,\sigma_{\text{PSF}} / \text{SNR}_\star$$
 
 As a reminder, $$\hat{\mu}$$ is the **estimated star center** obtained by fitting a Gaussian to a single noisy frame, $$\sigma_{\hat{\mu}}$$ is the **standard deviation (typical random error, in pixels)** of that estimated center, and $$\sigma_{\text{PSF}}$$ is the Gaussian width of the star's Point Spread Function (PSF).
 
@@ -439,6 +430,17 @@ $$
 \sigma_{\hat{\mu}} \ge \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}
 $$
 
+<a id="appendix-a2"></a>
+### A2. Why Detecting Overlap Is At Least Quadratic
+
+For $$N$$ frames $$I_k(x)$$ shifted by $$d_k$$, total flux $$\sum_x \sum_k I_k(x + d_k)$$ is invariant to shifting. The simplest sharpness metric that rewards overlapping peaks is the sum of squared intensities:
+
+$$
+\sum_x \left(\sum_{k=1}^{N} I_k(x + d_k)\right)^2 = \underbrace{\sum_{k=1}^{N} \sum_x I_k(x)^2}_{\text{constant}} + \sum_{j \neq k} \underbrace{\sum_x I_j(x + d_j)\, I_k(x + d_k)}_{\text{pairwise cross-correlation}}
+$$
+
+Similarly, minimizing least-squares difference $$\sum_x (I_1(x) - I_2(x+\delta))^2 = \sum I_1^2 + \sum I_2^2 - 2\sum_x I_1(x) I_2(x+\delta)$$ maximizes the exact same cross-correlation term.
+
 <a id="appendix-a3"></a>
 ### A3. Variance of Raw Cross-Correlation Over a $$P$$-Pixel ROI
 
@@ -461,7 +463,7 @@ $$
 \text{SNR}_{\text{xcorr}} = \frac{E_{\text{tot}}}{\sqrt{2 B E_{\text{tot}} + P B^2}}
 $$
 
-For our single Gaussian guide star of flux $$S_\star$$ and effective PSF area $$A_{\text{PSF}} = 4\pi\sigma_{\text{PSF}}^2$$, the star's signal energy is $$E_{\text{tot}} = S_\star^2 / A_{\text{PSF}} = B\,\text{SNR}_\star^2$$ (from Appendix A2). Substituting this in, the $$B$$ factors cancel cleanly:
+For our single Gaussian guide star of flux $$S_\star$$ and effective PSF area $$A_{\text{PSF}} = 4\pi\sigma_{\text{PSF}}^2$$, the star's signal energy is $$E_{\text{tot}} = S_\star^2 / A_{\text{PSF}} = B\,\text{SNR}_\star^2$$ (from [Appendix A1](#appendix-a1)). Substituting this in, the $$B$$ factors cancel cleanly:
 
 $$
 \text{SNR}_{\text{xcorr}} = \frac{\text{SNR}_\star^2}{\sqrt{2\,\text{SNR}_\star^2 + P}} = \frac{\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\text{SNR}_\star^2}}}
