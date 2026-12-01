@@ -145,22 +145,22 @@ $$
 
 ### Single Star vs. Multiple Stars: When Is There a Crossover?
 
-Now put the two curves side by side. For a **single guide star**, there is **no crossover**: Gaussian fitting correlates against the *exact, noiseless* shape ($$I_1 \cdot G$$), whereas raw cross-correlation multiplies by a *noisy* copy of that same shape ($$I_1 \cdot (G + N_2)$$) plus $$P$$ empty sky pixels. Cross-correlation can catch up at high SNR, but it can never pass Gaussian fitting.
+Now put the two methods side by side. For a **single guide star**, there is **no crossover**: Gaussian fitting correlates against the *exact, noiseless* shape ($$I_1 \cdot G$$), whereas raw cross-correlation multiplies by a *noisy* copy of that same shape ($$I_1 \cdot (G + N_2)$$) plus $$P$$ empty sky pixels. Cross-correlation can catch up at high SNR, but it can never pass Gaussian fitting.
 
-Where raw cross-correlation *can* beat a single-star Gaussian fit is when the ROI contains **multiple stars** (or bright extended texture like the Moon or planets) so it leverages all of them at once without detecting and fitting them one by one. Let $$\alpha$$ be the dimensionless structure factor equal to the ROI's total squared-signal energy divided by one guide star's energy (for $$M$$ identical stars, $$\alpha = M$$; see [Appendix A4](#appendix-a4)):
+Where raw cross-correlation genuinely beats even **multi-star Gaussian fitting** is in a **dense field of faint stars** (or rich extended texture like the Moon or planets). Let $$\alpha$$ be the dimensionless structure factor equal to the ROI's total squared-signal energy divided by one guide star's energy (for $$\alpha$$ identical stars; see [Appendix A4](#appendix-a4)). Putting **multi-star Gaussian fitting** and **full-ROI cross-correlation** side by side reveals the crucial difference in *where the lock-on factor $$p(\cdot)$$ sits*:
 
 $$
-\text{SNR}_{\text{xcorr}} = \frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}
+\text{SNR}_{\text{multi-Gauss, eff}} = p(\mathbf{\text{SNR}_\star})\,\frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2}} \qquad \text{vs.} \qquad \text{SNR}_{\text{xcorr, eff}} = p(\mathbf{\text{SNR}_{\text{xcorr}}})\,\underbrace{\frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}}_{\text{SNR}_{\text{xcorr}}}
 $$
 
-Compare a **1-star Gaussian fit** against **full-ROI cross-correlation** when $$\alpha = 10$$ stars sit inside a `100×100` crop ($$P = 10{,}000$$):
+Look at the argument inside $$p(\cdot)$$ for each method when $$\alpha = 500$$ faint stars sit inside a `100×100` ROI ($$P = 10{,}000$$):
 
-- **Single star ($$\alpha = 1$$, left panel):** No crossover; Gaussian fitting stays strictly ahead everywhere and survives to much dimmer stars.
-- **Multi-star field ($$\alpha = 10$$, right panel):** Below $$\text{SNR}_\star \approx 7.5$$, the `10,000` empty sky pixels' $$N_1 N_2$$ noise floor still drags cross-correlation below a 1-star Gaussian fit. Above $$\text{SNR}_\star \approx 7.5$$, the combined signal of all 10 stars overcomes that floor and **crosses cleanly above the 1-star fit**, approaching $$\sqrt{10} \approx 3.2\times$$ higher alignment SNR. *(Of course, fitting Gaussians to all 10 stars individually would boost the Gaussian fit by the same $$\sqrt{10}$$ and keep it ahead everywhere, as shown in [Appendix A4](#appendix-a4).)*
+- **Below the crossover ($$\text{SNR}_\star \lesssim 3.8$$):** To fit 500 Gaussians one by one, you first have to *find* each star. When every star sits below the single-star detection cliff (say $$\text{SNR}_\star = 1.5$$), individual fits just lock onto random skyglow clumps ($$p(\text{SNR}_\star) \to 0$$), so averaging 500 garbage shifts collapses. **Cross-correlation pools all 500 stars coherently *before* picking the peak**, so its combined $$\text{SNR}_{\text{xcorr}} \approx 10$$ stays well above the cliff ($$p \approx 1$$) and **cross-correlation wins decisively even when no individual star is visible.**
+- **Above the crossover ($$\text{SNR}_\star \gtrsim 3.8$$):** Once individual stars emerge clearly above skyglow, multi-star Gaussian fitting locks onto them reliably, avoids the $$N_1 N_2$$ noise floor, and **crosses back above cross-correlation.**
 
 <figure>
-  <img src="/images/2026-11-30-tracking-alpha-crossover.png" alt="Two-panel linear comparison of 1-star Gaussian fit versus raw cross-correlation: left panel for alpha=1 single guide star shows no crossover; right panel for alpha=10 stars in a 100x100 ROI shows raw cross-correlation dragged below 1-star Gaussian fit at low SNR then crossing cleanly above at SNR_star around 7.5">
-  <figcaption>Single-star Gaussian fit vs. raw cross-correlation. Left (\(\alpha = 1\)): no crossover, since a noisy copy of one star cannot beat a clean template. Right (\(\alpha = 10\) stars in a 100×100 ROI): a clear crossover at \(\text{SNR}_\star \approx 7.5\), where the combined signal of 10 stars overcomes the \(N_1 N_2\) sky-noise floor and pulls ahead of a 1-star fit.</figcaption>
+  <img src="/images/2026-11-30-tracking-alpha-crossover.png" alt="Two-panel apples-to-apples linear comparison of Gaussian fitting versus raw cross-correlation: left panel for alpha=1 single guide star shows no crossover; right panel for alpha=500 faint stars in a 100x100 ROI shows full-ROI cross-correlation beating multi-star Gaussian fitting below SNR_star around 3.8 by pooling all 500 faint stars before peak detection, then multi-star Gaussian fitting crossing above once individual stars become visible">
+  <figcaption>Apples-to-apples comparison of Gaussian fitting vs. raw cross-correlation. Left (\(\alpha = 1\)): no crossover, since a noisy copy of one star cannot beat a clean template. Right (\(\alpha = 500\) stars in a 100×100 ROI): a true crossover at \(\text{SNR}_\star \approx 3.8\). Below the crossover, individual stars vanish into skyglow while cross-correlation pools all 500 stars coherently before picking the peak; above it, multi-star Gaussian fitting avoids the \(N_1 N_2\) floor and pulls ahead.</figcaption>
 </figure>
 
 ### Low Guide-Star Intensity: Breaking the $$1/\text{SNR}^2$$ Law
@@ -487,13 +487,14 @@ $$
 \text{SNR}_{\text{xcorr}} = \frac{\alpha\,B\,\text{SNR}_\star^2}{\sqrt{2\alpha\,B^2\,\text{SNR}_\star^2 + P B^2}} = \frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}
 $$
 
-Meanwhile, fitting Gaussians to $$\alpha = M$$ identical stars and averaging their $$M$$ independent shift estimates boosts the Gaussian-fit SNR by $$\sqrt{M} = \sqrt{\alpha}$$, giving an apples-to-apples comparison:
+Meanwhile, fitting Gaussians to $$\alpha$$ identical stars and averaging their $$\alpha$$ independent shift estimates boosts the ideal Gaussian-fit SNR by $$\sqrt{\alpha}$$, **but only if each star is individually detected** (governed by $$p(\text{SNR}_\star)$$). By contrast, full-ROI cross-correlation pools all $$\alpha$$ stars coherently *before* picking a single global shift peak (governed by $$p(\text{SNR}_{\text{xcorr}})$$):
 
 $$
-\text{SNR}_{\text{Gauss}} = \frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2}} \qquad \text{vs.} \qquad \text{SNR}_{\text{xcorr}} = \frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}
+\text{SNR}_{\text{multi-Gauss, eff}} = p(\text{SNR}_\star)\,\frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2}} \qquad \text{vs.} \qquad \text{SNR}_{\text{xcorr, eff}} = p(\text{SNR}_{\text{xcorr}})\,\frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}
 $$
 
-- **Multi-star fields ($$\alpha = M$$ stars):** Averaging the Gaussian fits of all $$M$$ stars boosts $$\text{SNR}_{\text{Gauss}}$$ by $$\sqrt{M}$$ (and also lets you solve for field rotation). Multi-star Gaussian fitting *still* strictly beats raw cross-correlation because cross-correlation retains the extra $$+P / (M\,\text{SNR}_\star^2)$$ floor from $$N_1 N_2$$.
+- **Bright multi-star fields ($$\text{SNR}_\star \gtrsim 4\text{–}5$$):** Every star is individually detectable ($$p(\text{SNR}_\star) \approx 1$$), so multi-star Gaussian fitting strictly beats raw cross-correlation (no $$+P/(\alpha\,\text{SNR}_\star^2)$$ floor from $$N_1 N_2$$, and it also lets you solve for field rotation).
+- **Dense faint starfields ($$\text{SNR}_\star \lesssim 3\text{–}4$$, large $$\alpha$$):** Individual star detection fails ($$p(\text{SNR}_\star) \to 0$$), causing multi-star Gaussian fitting to collapse onto skyglow noise. Meanwhile, if $$\alpha\,\text{SNR}_\star^2 \gtrsim \text{few}\times\sqrt{P}$$, cross-correlation's pooled peak stays well above the cliff ($$p(\text{SNR}_{\text{xcorr}}) \approx 1$$), so **cross-correlation wins even when no single star is visible in either frame.**
 - **Amorphous extended targets (planets, Moon, solar surface):** There are no Gaussian point peaks to fit, while $$\alpha\,\text{SNR}_\star^2 \gg P$$ makes the $$N_1 N_2$$ penalty negligible, so cross-correlation wins by locking onto the whole textured surface at once.
 
 <a id="appendix-a5"></a>
