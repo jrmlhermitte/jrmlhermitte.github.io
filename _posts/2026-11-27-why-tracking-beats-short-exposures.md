@@ -113,18 +113,23 @@ When your guide star is bright (say $$\text{SNR}_\star = 50$$ in a single frame)
 
 ### Gaussian Fit vs. Cross-Correlation: How the Two Scale
 
-For our single guide star, we can put pairwise **Gaussian fitting** and **raw cross-correlation** (over a region of interest of $$P$$ pixels) directly side by side in terms of the same single-frame $$\text{SNR}_\star$$ ([Appendix A3](#appendix-derivations)):
+For our single guide star, we can put pairwise **Gaussian fitting** and **raw cross-correlation** (over a region of interest of $$P$$ pixels) directly side by side in terms of the same single-frame $$\text{SNR}_\star$$. Accounting for whether the algorithm actually locks onto the true peak rather than a random skyglow bump gives the full effective alignment SNR ([Appendices A3 & A5](#appendix-derivations)):
 
 $$
-\text{SNR}_{\text{Gauss}} = \frac{\text{SNR}_\star}{\sqrt{2}} \qquad \text{vs.} \qquad \text{SNR}_{\text{xcorr}} = \frac{\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\text{SNR}_\star^2}}}
+\text{SNR}_{\text{Gauss, eff}} = p(\text{SNR}_\star)\,\frac{\text{SNR}_\star}{\sqrt{2}} \qquad \text{vs.} \qquad \text{SNR}_{\text{xcorr, eff}} = p(\text{SNR}_{\text{xcorr}})\,\underbrace{\frac{\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\text{SNR}_\star^2}}}}_{\text{SNR}_{\text{xcorr}}}
 $$
 
-Putting both on the exact same footing makes every trade-off jump right off the page:
+Each side is just two intuitive pieces multiplied together:
 
-- **One isolated point-like star:** Raw cross-correlation is strictly worse than Gaussian fitting because of the extra $$+P / \text{SNR}_\star^2$$ term from $$N_1 N_2$$. For a guide star, **Gaussian fitting always wins.**
-- **More empty sky pixels (larger $$P$$):** The extra $$P / \text{SNR}_\star^2$$ penalty grows with the ROI area $$P$$, steadily dragging down $$\text{SNR}_{\text{xcorr}}$$. Gaussian fitting ignores empty sky outside the star's PSF.
-- **Dimmer star or higher skyglow $$B$$ (lower $$\text{SNR}_\star$$):** Once $$P / \text{SNR}_\star^2 \gg 2$$, cross-correlation drops to $$\text{SNR}_{\text{xcorr}} \approx \text{SNR}_\star^2 / \sqrt{P}$$, falling off **quadratically** (`4×` worse per halving of $$\text{SNR}_\star$$) instead of linearly (`2×`).
-- **Multiple stars or bright extended texture:** See [Appendix A4](#appendix-derivations) for how both methods scale when you have multiple stars (where multi-star Gaussian fitting still wins) versus bright, amorphous surfaces like the Moon or planets (where no Gaussian peaks exist and **cross-correlation wins**).
+- **The lock-on factor $$p(s)$$:** The probability (above blind guessing) that the true peak actually beats the tallest random skyglow clump in your search window. When a method's peak SNR is above ~`5`, $$p \approx 1$$ (it locks on reliably every frame); once it drops below ~`3–4`, $$p$$ plunges steeply toward `0` (exact formula in [Appendix A5](#appendix-derivations)).
+- **The ideal alignment SNR (the second factor):** Given a true lock, Gaussian fitting scales cleanly as $$\text{SNR}_\star / \sqrt{2}$$, while raw cross-correlation pays an extra $$+P / \text{SNR}_\star^2$$ penalty from the $$P$$ empty sky pixels' $$N_1 N_2$$ noise floor ([Appendix A3](#appendix-derivations)).
+
+Putting both full curves on the exact same footing makes every trade-off jump right off the page:
+
+- **One isolated point-like star:** Raw cross-correlation is strictly worse than Gaussian fitting because of the extra $$+P / \text{SNR}_\star^2$$ term from $$N_1 N_2$$, which drags down both its ideal SNR and its lock-on threshold. For a guide star, **Gaussian fitting always wins.**
+- **More empty sky pixels (larger $$P$$):** The $$P / \text{SNR}_\star^2$$ penalty grows with the ROI area $$P$$, pushing cross-correlation's cliff to much brighter guide stars. Gaussian fitting ignores empty sky outside the star's PSF.
+- **Dimmer star or higher skyglow $$B$$ (lower $$\text{SNR}_\star$$):** Once $$P / \text{SNR}_\star^2 \gg 2$$, cross-correlation drops as $$\text{SNR}_\star^2 / \sqrt{P}$$ (falling off **quadratically** instead of linearly) and loses lock long before Gaussian fitting does.
+- **Multiple stars or bright extended texture:** See the next section and [Appendix A4](#appendix-derivations) for when multiple stars or amorphous surfaces like the Moon or planets let cross-correlation pull ahead.
 
 <figure>
   <img src="/images/2026-11-30-tracking-gauss-vs-xcorr.png" alt="Linear plot comparing effective pairwise alignment SNR (weighted by exact lock-on probability over M=100 search patches) for Gaussian fitting vs raw cross-correlation: Gaussian fitting hugs the dashed ideal line down to SNR_star around 4 before dropping to zero, while cross-correlation drops off its cliff much earlier at SNR_star around 8-10 for P=225 and 14-16 for P=1600">
@@ -153,40 +158,38 @@ Now compare a **1-star Gaussian fit** against **full-ROI cross-correlation** whe
 
 ### Low Guide-Star Intensity: Breaking the $$1/\text{SNR}^2$$ Law
 
-So far we have assumed the guide star is bright enough that the fitter actually finds it. Under that assumption, stacking still follows the same clean inverse-square scaling as a tracked mount: halving the brightness means you need `4×` more frames ($$N_{\text{tracked}} \propto 1/\text{SNR}_\star^2$$).
+What does that cliff in $$p(\text{SNR}_\star)$$ actually *feel* like in total imaging time?
 
-Now dial down the guide star's single-frame brightness (for example, by shooting at a long focal length, adding a narrowband filter to cut light pollution $$B$$, or shortening $$\Delta t$$ to freeze trailing). Once $$\text{SNR}_\star$$ drops below **~3 to 5**, random clumps of Poisson skyglow elsewhere in your search window regularly look *more* like a Gaussian star than your faint guide star does. The fitter doesn't just get gradually noisier: **it jumps completely off the star and locks onto shot noise.**
+When the guide star is bright enough that the fitter locks on every frame, untracked stacking follows the same clean inverse-square rule as a tracked mount: halving the brightness means you need `4×` more frames ($$N_{\text{tracked}} \propto 1/\text{SNR}_\star^2$$).
 
-As $$\text{SNR}_\star$$ approaches zero, the clean $$1/\text{SNR}_\star^2$$ scaling breaks down completely. Across both extremes, the required number of frames follows a two-term asymptotic trend:
+Now dial down the guide star's single-frame brightness (by shooting at a long focal length, adding a narrowband filter, or shortening $$\Delta t$$ to freeze trailing). Once $$\text{SNR}_\star$$ drops below **~3 to 5**, random clumps of Poisson skyglow elsewhere in your search window regularly look *more* like a Gaussian star than your faint guide star does. **The fitter jumps off the star and locks onto shot noise.**
+
+Picture what happens when your fitter only locks onto the true guide star on `10%` of frames and lands on random skyglow on the other `90%`:
+
+- Only `10%` of your frames actually stack the faint hazy ring on top of itself; the other `90%` smear it randomly into the background.
+- Yet *all* `100%` of your frames still dump skyglow noise into the final stack.
+- Because the aligned signal dropped `10×` while the background noise stayed just as loud, catching back up to a tracked mount doesn't take `10×` more frames. It takes **`100×` more frames** ($$1/p^2$$).
+
+That is why the clean $$1/\text{SNR}_\star^2$$ scaling breaks down as $$\text{SNR}_\star \to 0$$. Across both extremes, the required frame count follows a two-term asymptotic trend (derived in [Appendix A5](#appendix-derivations)):
 
 $$
 N_{\text{needed}} \sim N_{\text{tracked}}\left(1 + \frac{\text{SNR}_c^2}{\text{SNR}_\star^2}\right) \propto \frac{1}{\text{SNR}_\star^2} + \frac{\text{SNR}_c^2}{\text{SNR}_\star^4}
 $$
 
-Here $$\text{SNR}_c \approx M / \sqrt{2\ln M}$$ is a search-box penalty scale set by the number of independent star-sized patches $$M$$ in your search window (for $$M = 100$$ patches, $$\text{SNR}_c \approx 33$$):
-
-- **High-SNR asymptote (above the cliff, $$\text{SNR}_\star \gtrsim 5$$):** The `1` term dominates, recovering the tracked $$1/\text{SNR}_\star^2$$ law (`4×` more frames per halving).
-- **Near-zero asymptote ($$\text{SNR}_\star \ll 1$$):** The second term dominates, locking the frame count onto a **fourth-power law** ($$N_{\text{needed}} \propto 1/\text{SNR}_\star^4$$, or **`16×` more frames per halving**). Halving overall brightness costs `4×` from signal loss *plus* another `4×` from missing the alignment peak.
-- **In between ($$\text{SNR}_\star \sim 4 \to 1$$):** Rather than gliding smoothly between the two asymptotes, the real curve falls off a **steep exponential cliff**, jumping by `~100×` to `1,000×` before landing on the $$1/\text{SNR}_\star^4$$ asymptote.
-
-To see *why* that extra penalty appears, we can factor out the alignment **lock-on rate** $$p$$ (the excess fraction of frames where the fitter locks onto the true guide star rather than random skyglow). Because *all* $$N$$ frames still add skyglow noise while only the locked-on fraction $$p N$$ contributes aligned target signal, matching a tracked stack requires ([Appendix A5](#appendix-derivations)):
-
-$$
-N_{\text{needed}} = \frac{1}{p^2}\,N_{\text{tracked}}
-$$
-
-Above the cliff, $$p \approx 1$$ so $$N_{\text{needed}} = N_{\text{tracked}}$$. Across the cliff ($$\text{SNR}_\star \sim 4 \to 1$$), $$p$$ drops exponentially as a Gaussian tail. Deep near zero, even a faint star only nudges the lock-on probability linearly above blind guessing ($$p \approx \text{SNR}_\star / \text{SNR}_c$$), which turns $$1/p^2$$ into $$\text{SNR}_c^2/\text{SNR}_\star^2$$ and produces the $$1/\text{SNR}_\star^4$$ asymptote.
+- **Above the cliff ($$\text{SNR}_\star \gtrsim 5$$):** Every frame locks on, so you stay on the tracked $$1/\text{SNR}_\star^2$$ line (`4×` more frames per halving).
+- **Across the cliff ($$\text{SNR}_\star \sim 4 \to 1$$):** The fitter suddenly starts missing the star most of the time, and the required frame count shoots up by `~100×` to `1,000×`.
+- **Near zero ($$\text{SNR}_\star \ll 1$$):** Halving overall brightness now costs `4×` from dimmer signal *plus* another `4×` from rarer lucky lock-ons, locking you onto a **fourth-power law** ($$1/\text{SNR}_\star^4$$, or **`16×` more frames per halving**).
 
 <figure>
   <img src="/images/2026-11-28-tracking-gaussian-breakdown.png" alt="Two-panel Monte Carlo simulation of 2D Gaussian fitting in pure Poisson skyglow with zero read noise: left panel shows RMS alignment error hugging the ideal sqrt(2)*sigma/SNR curve above SNR 5 then jumping catastrophically below SNR 4; right panel shows required frame multiplier 1/p^2 sitting flat at 1x above SNR 5 then shooting up exponentially below SNR 4">
   <figcaption>Monte Carlo simulation of 2D Gaussian fitting on a guide star in pure Poisson skyglow (zero read noise). Left: above \(\text{SNR}_\star \approx 5\), the fitter hugs the ideal \(\sqrt{2}\,\sigma_{\text{PSF}} / \text{SNR}_\star\) curve; below ~4, it jumps catastrophically onto random skyglow clumps. Right: the extra-frame penalty \(1/p^2\) explodes below the detection cliff.</figcaption>
 </figure>
 
-Zooming out over a wider SNR range shows the full transition between the two asymptotes: above $$\text{SNR}_\star \approx 5$$, untracked fitting hugs the $$1/S^2$$ tracked line; across the cliff ($$\sim 4 \to 1.2$$), the required frame count peels sharply upward by `~100×` to `1,000×`; and near zero, it settles cleanly onto the $$1/S^4$$ (`16×` per halving) asymptote.
+Zooming out over a wider SNR range shows the full transition between the two asymptotes: above $$\text{SNR}_\star \approx 5$$, untracked fitting hugs the cyan $$1/S^2$$ tracked line; across the cliff ($$\sim 4 \to 1.2$$), it peels sharply upward by `~100×` to `1,000×`; and near zero, it settles cleanly onto the amber $$1/S^4$$ (`16×` per halving) asymptote.
 
 <figure>
   <img src="/images/2026-11-29-tracking-scurve-cliff.png" alt="Two-panel exact transition across the detection cliff for a search box of M=100 patches: left panel shows excess hit probability transitioning from a 100 percent plateau across a steep cliff onto a linear SNR tail; right panel shows total frames needed for target SNR 10 peeling sharply off the cyan 1/S^2 tracked line across the cliff and settling onto the amber 1/S^4 asymptote">
-  <figcaption>Exact transition across the detection cliff for a search box of \(M = 100\) patches. Left: lock-on rate \(p\) transitions from a 100% plateau across a steep cliff onto a linear low-SNR tail (\(p \approx \text{SNR}_\star / \text{SNR}_c\)). Right: total frames needed peels sharply off the \(1/S^2\) tracked line across the cliff and locks onto the \(1/S^4\) (16× per halving) asymptote.</figcaption>
+  <figcaption>Exact transition across the detection cliff for a search box of \(M = 100\) patches. Left: lock-on rate \(p\) transitions from a 100% plateau across a steep cliff onto a linear low-SNR tail. Right: total frames needed peels sharply off the \(1/S^2\) tracked line across the cliff and locks onto the \(1/S^4\) (16× per halving) asymptote.</figcaption>
 </figure>
 
 ---
@@ -482,15 +485,35 @@ $$
 - **Multi-star fields ($$\alpha = M$$ stars):** Averaging the Gaussian fits of all $$M$$ stars boosts $$\text{SNR}_{\text{Gauss}}$$ by $$\sqrt{M}$$ (and also lets you solve for field rotation). Multi-star Gaussian fitting *still* strictly beats raw cross-correlation because cross-correlation retains the extra $$+P / (M\,\text{SNR}_\star^2)$$ floor from $$N_1 N_2$$.
 - **Amorphous extended targets (planets, Moon, solar surface):** There are no Gaussian point peaks to fit, while $$\alpha\,\text{SNR}_\star^2 \gg P$$ makes the $$N_1 N_2$$ penalty negligible, so cross-correlation wins by locking onto the whole textured surface at once.
 
-### A5. The $$1/p^2$$ and $$1/S^4$$ Penalty Below the Detection Cliff
+### A5. The Lock-On Probability $$p(s)$$, the $$1/p^2$$ Penalty, and the $$1/S^4$$ Asymptote
 
-If a single-frame fitter locks onto the true star with probability $$p$$ and misses with probability $$1 - p$$ (smearing those frames into the background), only $$p N$$ frames add aligned target signal while all $$N$$ frames contribute background noise:
+Consider a search window containing $$M$$ independent star-sized patches (1 true peak with detection SNR $$s$$, and $$M - 1$$ pure skyglow patches). Modeling the matched-filter or cross-correlation response at the true peak as $$Z_0 + s$$ and at the $$M - 1$$ noise patches as independent standard normal variables $$Z_1, \dots, Z_{M-1}$$, the probability that the true peak beats every noise bump is:
+
+$$
+P_{\text{hit}}(s) = \int_{-\infty}^{\infty} \phi(z - s)\,\Phi(z)^{M-1}\,dz
+$$
+
+where $$\phi$$ and $$\Phi$$ are the standard normal PDF and CDF. Even at $$s = 0$$, the true location still wins by blind luck $$1/M$$ of the time; subtracting that baseline gives the excess lock-on rate used in the main text:
+
+$$
+p(s) = \frac{P_{\text{hit}}(s) - \tfrac{1}{M}}{1 - \tfrac{1}{M}}
+$$
+
+- **High SNR ($$s \gg \sqrt{2\ln M}$$):** $$p(s) \to 1$$ (reliable lock on every frame).
+- **Detection cliff ($$s \sim \sqrt{2\ln M} \approx 3\text{–}4$$ for $$M = 100$$):** $$p(s)$$ drops exponentially as the true peak falls below the typical maximum of $$M - 1$$ random noise patches.
+- **Near zero ($$s \ll 1$$):** Differentiating $$P_{\text{hit}}(s)$$ at $$s = 0$$ gives $$P_{\text{hit}}'(0) = \frac{1}{M}\,\mathbb{E}[\max_{1 \le j \le M} Z_j] \approx \frac{\sqrt{2\ln M}}{M}$$, so $$p(s) \approx s / \text{SNR}_c$$ with $$\text{SNR}_c \approx M / \sqrt{2\ln M}$$ (for $$M = 100$$, $$\text{SNR}_c \approx 33$$).
+
+Now suppose a single-frame fitter locks onto the true star with excess rate $$p$$ and smears the remaining frames randomly into the background. Only $$p N$$ frames add aligned target signal while *all* $$N$$ frames contribute background noise:
 
 $$
 \text{SNR}_{\text{stack}} \propto \frac{p \cdot N \cdot S_{\text{DSO}}}{\sqrt{N B}} = p\sqrt{N}\,\text{SNR}_{\text{single}} \implies N_{\text{needed}} = \frac{1}{p^2}\,N_{\text{tracked}}
 $$
 
-Across the detection cliff ($$\text{SNR}_\star \sim \sqrt{2\ln M} \approx 3\text{–}4$$ for a search box of $$M$$ star-sized patches), $$p$$ drops exponentially as a Gaussian tail. Deep below the cliff ($$\text{SNR}_\star \ll 1$$), the excess probability above blind guessing scales linearly as $$p \approx \frac{\sqrt{2\ln M}}{M}\,\text{SNR}_\star = \text{SNR}_\star / \text{SNR}_c$$, where $$\text{SNR}_c \approx M / \sqrt{2\ln M}$$. Combining the high-SNR limit ($$p \to 1$$) and near-zero limit ($$p \to \text{SNR}_\star / \text{SNR}_c$$) gives the two-term asymptotic trend $$N_{\text{needed}} \sim N_{\text{tracked}}(1 + \text{SNR}_c^2/\text{SNR}_\star^2) \propto 1/\text{SNR}_\star^2 + \text{SNR}_c^2/\text{SNR}_\star^4$$.
+Combining the high-SNR limit ($$p \to 1$$) and near-zero limit ($$p \to \text{SNR}_\star / \text{SNR}_c$$) gives the two-term asymptotic trend:
+
+$$
+N_{\text{needed}} \sim N_{\text{tracked}}\left(1 + \frac{\text{SNR}_c^2}{\text{SNR}_\star^2}\right) \propto \frac{1}{\text{SNR}_\star^2} + \frac{\text{SNR}_c^2}{\text{SNR}_\star^4}
+$$
 
 [^1]: Random fluctuations partially cancel out when summed: independent variances add linearly as $$N$$, so the standard deviation (noise amplitude) grows as $$\sqrt{N}$$, the same scaling as [Poisson shot noise](https://en.wikipedia.org/wiki/Shot_noise).
 [^2]: Technically, the template $$G$$ depends on the star's Point Spread Function (PSF, width $$\sigma_{\text{PSF}}$$), which for distant point sources is set by the telescope's optics through [Fraunhofer diffraction](https://en.wikipedia.org/wiki/Fraunhofer_diffraction) plus atmospheric seeing. To first order, modeling it as a symmetric Gaussian introduces negligible error on the center estimate $$\hat{\mu}$$: $$\sigma_{\text{PSF}}$$ can be averaged accurately across many stars or frames, and by symmetry, small width or shape mismatches are orthogonal to position shifts and only enter at second order.
