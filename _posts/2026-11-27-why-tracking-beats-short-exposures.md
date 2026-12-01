@@ -185,17 +185,17 @@ Picture what happens when your fitter only locks onto the true guide star on `10
 
 - Only `10%` of your frames actually stack the faint hazy ring on top of itself; the other `90%` smear it randomly into the background.
 - Yet *all* `100%` of your frames still dump skyglow noise into the final stack.
-- Because the aligned signal dropped `10×` while the background noise stayed just as loud, catching back up to a tracked mount doesn't take `10×` more frames. It takes **`100×` more frames** ($$1/p^2$$).
-
-That is why the clean $$1/\text{SNR}_\star^2$$ scaling breaks down as $$\text{SNR}_\star \to 0$$. Across both extremes, the required frame count follows a two-term asymptotic trend (derived in [Appendix A6](#appendix-a6)):
+- Because the aligned signal dropped `10×` while the background noise stayed just as loud, catching back up to a tracked mount doesn't take `10×` more frames. It takes **`100×` more frames**:
 
 $$
-N_{\text{needed}} \sim N_{\text{tracked}}\left(1 + \frac{\text{SNR}_c^2}{\text{SNR}_\star^2}\right) \propto \frac{1}{\text{SNR}_\star^2} + \frac{\text{SNR}_c^2}{\text{SNR}_\star^4}
+N_{\text{needed}} = \frac{1}{p^2}\,N_{\text{tracked}} \propto \frac{1}{p^2\,\text{SNR}_\star^2}
 $$
 
-- **Above the cliff ($$\text{SNR}_\star \gtrsim 5$$):** Every frame locks on, so you stay on the tracked $$1/\text{SNR}_\star^2$$ line (`4×` more frames per halving).
-- **Across the cliff ($$\text{SNR}_\star \sim 4 \to 1$$):** The fitter suddenly starts missing the star most of the time, and the required frame count shoots up by `~100×` to `1,000×`.
-- **Near zero ($$\text{SNR}_\star \ll 1$$):** Halving overall brightness now costs `4×` from dimmer signal *plus* another `4×` from rarer lucky lock-ons, locking you onto a **fourth-power law** ($$1/\text{SNR}_\star^4$$, or **`16×` more frames per halving**).
+That single $$1/p^2$$ factor is why the clean $$1/\text{SNR}_\star^2$$ scaling breaks down as $$\text{SNR}_\star \to 0$$ (derived in [Appendix A6](#appendix-a6)):
+
+- **Above the cliff ($$\text{SNR}_\star \gtrsim 5$$):** Every frame locks on ($$p \approx 1$$), so you stay on the tracked $$1/\text{SNR}_\star^2$$ line (`4×` more frames per halving).
+- **Across the cliff ($$\text{SNR}_\star \sim 4 \to 1$$):** The lock-on rate $$p$$ plunges sharply, and $$1/p^2$$ shoots up by `~100×` to `1,000×`.
+- **Near zero ($$\text{SNR}_\star \ll 1$$):** Because $$p$$ drops linearly with brightness ($$p \propto \text{SNR}_\star$$), halving overall brightness now costs `4×` from dimmer signal *plus* another `4×` from rarer lucky lock-ons, locking you onto a **fourth-power law** ($$N_{\text{needed}} \propto 1/\text{SNR}_\star^4$$, or **`16×` more frames per halving**).
 
 <figure>
   <img src="/images/2026-11-28-tracking-gaussian-breakdown.png" alt="Two-panel linear Monte Carlo simulation of 2D Gaussian fitting on a single guide star in pure Poisson skyglow with zero read noise: left panel shows RMS alignment error hugging the ideal sqrt(2)*sigma/SNR curve above SNR 5 then rising to the ~6.5 px random-guess ceiling of the plus-or-minus 8 px search box; right panel shows required frame multiplier 1/p^2 sitting flat at 1x above SNR 4 then shooting up like a vertical wall below SNR 3">
