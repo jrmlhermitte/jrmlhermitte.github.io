@@ -391,17 +391,6 @@ Look at the full progression as a ladder of **external information**:
 2. **Gaussian fit on a guide star ($$I \cdot G$$):** Kills $$N_1 N_2$$ and feels like sub-pixel magic when single-frame $$\text{SNR}_\star \gtrsim 5$$, then hits an exponential cliff (and $$1/S^4$$ scaling, or `16×` more frames per halving) below ~`3-5`.
 3. **Star tracker (+ autoguider):** Brings in **Earth's rotation externally**. Even polar alignment under heavy light pollution stays easy because you only do it *once* at the start of the night on bright stars with multi-second exposures. Pair a mount with a dedicated *unfiltered* guide camera, and your main camera is completely freed to take long, deep exposures of faint narrowband targets, staying in the clean $$1/\text{SNR}_{\text{single}}^2$$ (`4×` per halving) linear world.
 
-### Recap Summary: How the Regimes Compare
-
-The first three rows below assume your guide star is still **fairly bright** in each single frame ($$\text{SNR}_\star \gtrsim 5$$, which is usually true in wide-field broadband shots). The final row shows what happens once the guide star gets too dim to lock onto reliably.
-
-| Method / Regime | Frames per Halving of $$\text{SNR}_{\text{single}}$$ | Position Error $$\sigma_{\text{align}}$$ per Halving of $$\text{SNR}_\star$$ | Effect on Star & Ring Sharpness |
-| :--- | :---: | :---: | :--- |
-| **Tracked** (known shifts) | **4×** ($$1/\text{SNR}_{\text{single}}^2$$) | **Unchanged** (mount-limited) | Stays crisp; decoupled from target brightness |
-| **Gaussian Fit** (bright guide star) | **4×** (for sky noise) | **2× worse** ($$\propto 1/\text{SNR}_\star$$) | Slight alignment jitter ($$\sigma_{\text{align}} \propto 1/\text{SNR}_\star$$) |
-| **Raw Cross-Correlation** ($$N_1 N_2$$-dominated ROI) | **4×** above cliff (**16×+** once misses start) | **4× worse** ($$\propto 1/\text{SNR}_\star^2$$) | Blurs much faster and hits false-peak cliff earlier |
-| **Below Detection Cliff** ($$\text{SNR}_\star \lesssim 3\text{–}5$$) | **16×+** (steep jump at cliff, then **16×** per halving) | **Breaks down** (locks onto skyglow) | Faint target smears into the background |
-
 ---
 
 ## Appendix: Derivations
