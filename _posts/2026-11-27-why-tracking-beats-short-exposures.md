@@ -152,7 +152,13 @@ Now put the two methods side by side. For a **single guide star**, there is **no
 Where raw cross-correlation genuinely beats even **multi-star Gaussian fitting** is in a **dense field of faint stars** (or rich extended texture like the Moon or planets). Let $$\alpha$$ be the dimensionless structure factor equal to the ROI's total squared-signal energy divided by one guide star's energy (for $$\alpha$$ identical stars; see [Appendix A5](#appendix-a5)). Putting **multi-star Gaussian fitting** and **full-ROI cross-correlation** side by side reveals the crucial difference in *where the lock-on factor $$p(\cdot)$$ sits*:
 
 $$
-\text{SNR}_{\text{multi-Gauss, eff}} = p(\mathbf{\text{SNR}_\star})\,\frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2}} \qquad \text{vs.} \qquad \text{SNR}_{\text{xcorr, eff}} = p(\mathbf{\text{SNR}_{\text{xcorr}}})\,\underbrace{\frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}}_{\text{SNR}_{\text{xcorr}}}
+\text{SNR}_{\text{multi-Gauss, eff}} = p(\mathbf{\text{SNR}_\star})\,\frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2}}
+$$
+
+vs.
+
+$$
+\text{SNR}_{\text{xcorr, eff}} = p(\mathbf{\text{SNR}_{\text{xcorr}}})\,\underbrace{\frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}}_{\text{SNR}_{\text{xcorr}}}
 $$
 
 Look at the argument inside $$p(\cdot)$$ for each method when $$\alpha = 500$$ faint stars sit inside a `100×100` ROI ($$P = 10{,}000$$):
@@ -508,7 +514,13 @@ $$
 Meanwhile, fitting Gaussians to $$\alpha$$ identical stars and averaging their $$\alpha$$ independent shift estimates boosts the ideal Gaussian-fit SNR by $$\sqrt{\alpha}$$, **but only if each star is individually detected** (governed by $$p(\text{SNR}_\star)$$). By contrast, full-ROI cross-correlation pools all $$\alpha$$ stars coherently *before* picking a single global shift peak (governed by $$p(\text{SNR}_{\text{xcorr}})$$):
 
 $$
-\text{SNR}_{\text{multi-Gauss, eff}} = p(\text{SNR}_\star)\,\frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2}} \qquad \text{vs.} \qquad \text{SNR}_{\text{xcorr, eff}} = p(\text{SNR}_{\text{xcorr}})\,\frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}
+\text{SNR}_{\text{multi-Gauss, eff}} = p(\text{SNR}_\star)\,\frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2}}
+$$
+
+vs.
+
+$$
+\text{SNR}_{\text{xcorr, eff}} = p(\text{SNR}_{\text{xcorr}})\,\frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}
 $$
 
 - **Bright multi-star fields ($$\text{SNR}_\star \gtrsim 4\text{–}5$$):** Every star is individually detectable ($$p(\text{SNR}_\star) \approx 1$$), so multi-star Gaussian fitting strictly beats raw cross-correlation (no $$+P/(\alpha\,\text{SNR}_\star^2)$$ floor from $$N_1 N_2$$, and it also lets you solve for field rotation).
