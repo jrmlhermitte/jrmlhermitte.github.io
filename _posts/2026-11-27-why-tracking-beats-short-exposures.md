@@ -213,7 +213,7 @@ Zooming out over a wider SNR range shows the full transition between the two asy
 
 ## 4. Try It Yourself: Hazy Ring + Guide Star Simulator
 
-Drag the sliders below to test our unified **Hazy Ring + Guide Star** scene live in your browser (pure Poisson photons + skyglow + read noise, with zero shortcuts). Switch between **Gaussian Fit** and **Cross-Correlation**, try setting **Read Noise to `0.0 e⁻`**, and slowly dial down **Guide Star Intensity** (or increase $$N$$) to watch the hazy ring's walls wash out!
+Drag the sliders below to test our unified **Hazy Ring + Guide Stars** scene live in your browser (pure Poisson photons + skyglow, assuming **zero read noise**, with zero shortcuts). Switch between **Gaussian Fit** and **Cross-Correlation**, dial down **Guide Star Intensity** (or increase $$N$$) to watch the hazy ring's walls wash out, and then slide **Number of Stars** up toward `20` to see how pooling many faint stars helps cross-correlation recover lock!
 
 <style>
 #astro-tracking-sim {
@@ -351,16 +351,16 @@ Drag the sliders below to test our unified **Hazy Ring + Guide Star** scene live
       <input id="sim-bg" type="range" min="80" max="1800" step="40" value="800">
     </div>
     <div class="sim-ctrl">
-      <label for="sim-rn">Read Noise / Frame <strong id="sim-rn-val">2.0 e⁻</strong></label>
-      <input id="sim-rn" type="range" min="0" max="6" step="0.5" value="2.0">
+      <label for="sim-stars">Number of Stars <strong id="sim-stars-val">1 star</strong></label>
+      <input id="sim-stars" type="range" min="1" max="20" step="1" value="1">
     </div>
   </div>
   <div class="sim-toolbar">
-    <span>Same 60s total integration. Dotted cyan curve = Tracked reference ring cut.</span>
+    <span>Same 60s total integration, zero read noise. Dotted cyan curve = Tracked reference ring cut.</span>
     <div class="sim-actions">
       <select id="sim-method" aria-label="Alignment method">
-        <option value="gaussian" selected>Method: Gaussian Fit (Guide Star)</option>
-        <option value="xcorr">Method: Raw Cross-Correlation</option>
+        <option value="gaussian" selected>Method: Gaussian Fit (Per-Star)</option>
+        <option value="xcorr">Method: Raw Cross-Correlation (Full ROI)</option>
       </select>
       <button id="sim-reroll" type="button">↻ Re-roll Noise</button>
     </div>
@@ -368,7 +368,7 @@ Drag the sliders below to test our unified **Hazy Ring + Guide Star** scene live
   <div class="sim-single">
     <div class="sim-panel">
       <h4 id="sim-short-title">Untracked Aligned Stack (40 × 1.5s, Gaussian Fit)</h4>
-      <canvas id="sim-c2d-short" width="294" height="294"></canvas>
+      <canvas id="sim-c2d-short" width="305" height="305"></canvas>
     </div>
     <div class="sim-panel">
       <h4 style="color:#bae6fd;">1D Slice Through Hazy Ring &amp; Metrics</h4>
@@ -377,7 +377,7 @@ Drag the sliders below to test our unified **Hazy Ring + Guide Star** scene live
     </div>
   </div>
 </div>
-<script src="/js/tracking-sim.js"></script>
+<script src="/js/tracking-sim.js?v=2"></script>
 
 > **Subtle detail to watch for:** If you drag **Guide Star Intensity** all the way down and **Short Exposures (N)** up to `120`, the hazy ring completely vanishes, yet you still see a bright dot at the guide-star spot! That dot is mostly a **fake star from peak-selection bias**: when the real star is buried in skyglow, the fitter picks the tallest random positive noise spike in the search box on every frame, and shifting them onto the same pixel piles `N` positive noise spikes on top of each other. Watch the **hazy ring** (which is outside the search box) to see whether alignment actually succeeded.
 
