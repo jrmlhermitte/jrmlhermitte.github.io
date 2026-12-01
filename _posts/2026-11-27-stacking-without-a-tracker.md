@@ -2,7 +2,7 @@
 layout: single
 title: "Stacking Without a Tracker: Guide Stars, Cross-Correlation, and the Alignment Limit"
 description: "When you don't have a good tracking system, how should you align noisy short exposures? Using a hazy-ring-plus-guide-stars simulation, we compare Gaussian star fitting and cross-correlation, show when each wins, and map where untracked alignment breaks down."
-image: /images/2026-11-27-tracking-catch22-psf.png
+image: /images/2026-12-01-tracking-hero-ring.png
 classes: theme-observatory
 toc: true
 toc_sticky: true
@@ -12,8 +12,8 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · UNTRACKED ALIGNMENT & STACKING"
 ---
 
 <figure>
-  <img src="/images/2026-11-27-tracking-catch22-psf.png" alt="Three-panel comparison of the same 60-second total integration on a hazy ring nebula plus one bright guide star: untracked 1x60s exposure with fixed 12 px drift (ring and star trailed), untracked 60x1s stack aligned by Gaussian fitting on the guide star (noisy guide star blurs ring walls), and tracked 1x60s exposure (crisp double-peaked ring walls)">
-  <figcaption>Same 60 seconds of light on a hazy ring nebula plus one bright guide star: an untracked long exposure trails both ring and star (left), stacking 60 short untracked frames aligned on the guide star removes the trail but blurs the ring walls when the guide star is dim per frame (middle), while tracking keeps the ring razor-sharp (right).</figcaption>
+  <img src="/images/2026-12-01-tracking-hero-ring.png" alt="Three-panel comparison of the same 60-second total integration on a hazy ring nebula plus one bright guide star: untracked 1x60s exposure with fixed 12 px drift (ring and star trailed), untracked 60x1s stack aligned by Gaussian fitting on the guide star (recovers the ring cleanly with slight blur), and tracked 1x60s exposure (crisp double-peaked ring walls)">
+  <figcaption>Same 60 seconds of light on a hazy ring nebula plus one bright guide star: an untracked long exposure trails both ring and star (left), stacking 60 short untracked frames aligned on the guide star recovers the ring cleanly with only slight alignment blur (middle), and tracking gives the razor-sharp baseline (right).</figcaption>
 </figure>
 
 **TL;DR:** Good tracking is obviously the gold standard, so the real question is: **what should you do when you don't have a good tracking system?** This post breaks down the physics of aligning noisy short exposures and boils down to two practical rules:
