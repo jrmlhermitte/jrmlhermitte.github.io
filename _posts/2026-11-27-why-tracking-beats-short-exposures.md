@@ -205,8 +205,8 @@ $$
 Zooming out over a wider SNR range shows the full transition between the two asymptotes: above $$\text{SNR}_\star \approx 5$$, untracked fitting hugs the cyan $$1/S^2$$ tracked line; across the cliff ($$\sim 4 \to 1.2$$), it peels sharply upward by `~100×` to `1,000×`; and near zero, it settles cleanly onto the amber $$1/S^4$$ (`16×` per halving) asymptote.
 
 <figure>
-  <img src="/images/2026-11-29-tracking-scurve-cliff.png" alt="Two-panel exact transition across the detection cliff for a search box of M=100 patches: left panel shows excess hit probability transitioning from a 100 percent plateau across a steep cliff onto a linear SNR tail; right panel shows total frames needed for target SNR 10 peeling sharply off the cyan 1/S^2 tracked line across the cliff and settling onto the amber 1/S^4 asymptote">
-  <figcaption>Exact transition across the detection cliff for a search box of \(M = 100\) patches. Left: lock-on rate \(p\) transitions from a 100% plateau across a steep cliff onto a linear low-SNR tail. Right: total frames needed peels sharply off the \(1/S^2\) tracked line across the cliff and locks onto the \(1/S^4\) (16× per halving) asymptote.</figcaption>
+  <img src="/images/2026-12-01-tracking-scurve-cliff.png" alt="Two-panel linear exact transition across the detection cliff for a search box of M=100 patches: left panel shows the classic S-curve of lock-on probability dropping from 100 percent plateau across the cliff to a gentle linear slope near zero; right panel shows total frames needed for target SNR 10 staying tiny for tracked stacking while untracked Gaussian fitting peels sharply upward like a wall below SNR 3">
+  <figcaption>Exact transition across the detection cliff for a search box of \(M = 100\) patches, plotted on linear axes. Left: lock-on rate \(p\) follows a classic S-curve from a 100% plateau down to a gentle linear slope near zero. Right: while tracked stacking stays tiny (~44 frames at \(\text{SNR}_\star = 1.5\)), untracked Gaussian fitting peels sharply off the tracked curve below ~4 and shoots up toward the \(1/S^4\) (16× per halving) asymptote.</figcaption>
 </figure>
 
 ---
