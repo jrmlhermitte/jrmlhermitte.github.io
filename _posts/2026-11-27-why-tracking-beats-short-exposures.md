@@ -50,13 +50,7 @@ $$
 \text{SNR}_{\text{final}}(x) = \sqrt{N}\,\text{SNR}_{\text{single}}(x), \qquad \text{where } \text{SNR}_{\text{single}}(x) = \frac{S(x)}{\sqrt{\bar{I}(x)}}
 $$
 
-For a fixed target image quality ($$\text{SNR}_{\text{target}}$$), the number of frames needed scales with the **single-frame** SNR as:
-
-$$
-N_{\text{tracked}} = \left(\frac{\text{SNR}_{\text{target}}}{\text{SNR}_{\text{single}}}\right)^2 \propto \frac{1}{\text{SNR}_{\text{single}}^2}
-$$
-
-In other words, halving your single-frame brightness takes `4×` as many tracked frames. Noise only enters linearly, and any mechanical mount error is completely decoupled from the photon noise of your target.
+In other words, halving your single-frame SNR takes `4×` as many tracked frames ($$N_{\text{tracked}} \propto 1/\text{SNR}_{\text{single}}^2$$). Noise only enters linearly, and any mechanical mount error is completely decoupled from the photon noise of your target.
 
 ---
 
