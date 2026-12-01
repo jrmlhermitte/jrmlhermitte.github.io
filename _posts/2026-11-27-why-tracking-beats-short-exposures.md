@@ -133,6 +133,8 @@ $$
 \text{SNR}_{\text{xcorr, eff}} = p(\text{SNR}_{\text{xcorr}})\,\underbrace{\frac{\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\text{SNR}_\star^2}}}}_{\text{SNR}_{\text{xcorr}}}
 $$
 
+Physically, the dimensionless term $$P / \text{SNR}_\star^2$$ measures how many independent noisy pixels ($$P$$) are competing against your star's squared signal-to-noise ($$\text{SNR}_\star^2$$) over the ROI. Double the ROI with **no extra stars** inside, and $$P$$ doubles with no extra signal, so cross-correlation SNR drops (scaling as $$1/\sqrt{P}$$ in the $$N_1 N_2$$-dominated regime). Double the ROI across a **uniform starfield** that captures twice as many stars, however, and the added star signal keeps pixels-per-star constant while boosting the overall SNR by $$\sqrt{2}$$ (as we'll see in Section 3).
+
 - **High SNR ($$\text{SNR}_\star^2 \gg P$$):** The $$P / \text{SNR}_\star^2$$ penalty becomes small, so cross-correlation approaches the same **linear** $$\text{SNR}_\star / \sqrt{2}$$ scaling.
 - **Mid to low SNR ($$P / \text{SNR}_\star^2 \gg 2$$):** Empty sky pixels' $$N_1 N_2$$ noise drags the curve down **quadratically** ($$\propto \text{SNR}_\star^2 / \sqrt{P}$$), causing it to lose lock and **drop to zero much earlier** than Gaussian fitting. The wider the ROI (larger $$P$$), the earlier it collapses.
 
