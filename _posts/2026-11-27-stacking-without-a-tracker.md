@@ -421,24 +421,24 @@ As a reminder, $$\hat{\mu}$$ is the **estimated star center** obtained by fittin
 
 To derive the exact bound mechanically, ask **how tiny a shift $$\epsilon$$ you can barely tell apart from background skyglow noise:**
 
-**Step 1: Nudge the star by a tiny shift $$\epsilon$$.** Suppose the true star sits at $$x = 0$$ with brightness profile $$S_\star G(x, y)$$, where $$G(x, y) = \frac{1}{2\pi\sigma_{\text{PSF}}^2} e^{-(x^2+y^2)/(2\sigma_{\text{PSF}}^2)}$$ is a normalized 2D Gaussian. If we nudge the star's center by a tiny amount $$\epsilon$$ along $$x$$, any smooth curve looks like a straight line over a very small step (a first-order [Taylor expansion](https://en.wikipedia.org/wiki/Taylor_series)), so the brightness change $$S_\star\big(G(x - \epsilon, y) - G(x, y)\big)$$ at each pixel is just the local slope times $$-\epsilon$$:
+**Step 1: Nudge the star by a tiny 2D shift $$\vec{\epsilon} = (\epsilon_x, \epsilon_y)$$.** Suppose the true star sits at the origin with brightness profile $$S_\star G(\vec{r})$$, where $$\vec{r} = (x, y)$$ and $$G(\vec{r}) = \frac{1}{2\pi\sigma_{\text{PSF}}^2} e^{-(x^2+y^2)/(2\sigma_{\text{PSF}}^2)}$$ is a normalized 2D Gaussian. If we nudge the star's center by a tiny shift $$\vec{\epsilon}$$, a first-order [Taylor expansion](https://en.wikipedia.org/wiki/Taylor_series) gives the brightness change $$S_\star\big(G(\vec{r} - \vec{\epsilon}) - G(\vec{r})\big)$$ in terms of the gradient:
 
 $$
-\Delta I(x, y) \approx -\epsilon\,S_\star \frac{\partial G}{\partial x}(x, y)
+\Delta I(\vec{r}) \approx -S_\star\,\vec{\epsilon} \cdot \nabla G(\vec{r}) = -S_\star\left(\epsilon_x \frac{\partial G}{\partial x}(x, y) + \epsilon_y \frac{\partial G}{\partial y}(x, y)\right)
 $$
 
-**Step 2: Measure the SNR of detecting that nudge.** In a skyglow-dominated frame (where each pixel has independent noise variance $$B$$ and zero read noise), the squared signal-to-noise ratio of detecting that difference $$\Delta I$$ across the whole image is the sum of $$(\text{signal change})^2 / (\text{noise variance})$$ over all pixels:
+**Step 2: Measure the SNR of detecting that nudge.** In a skyglow-dominated frame (where each pixel has independent noise variance $$B$$ and zero read noise), the squared signal-to-noise ratio of detecting $$\Delta I$$ across the whole image is the sum of $$(\text{signal change})^2 / (\text{noise variance})$$ over all pixels. Because $$G(x, y)$$ is symmetric, the cross-term $$\iint \frac{\partial G}{\partial x}\frac{\partial G}{\partial y}\,dx\,dy = 0$$ vanishes, so the $$x$$ and $$y$$ shifts decouple cleanly. Along either axis (say $$x$$, setting $$\epsilon_y = 0$$):
 
 $$
-\text{SNR}_{\text{shift}}^2(\epsilon) = \iint \frac{\big(\Delta I(x, y)\big)^2}{B}\,dx\,dy = \epsilon^2 \underbrace{\iint \frac{S_\star^2 \left(\frac{\partial G}{\partial x}\right)^2}{B}\,dx\,dy}_{\mathcal{I}(\mu)\text{ (Fisher information)}}
+\text{SNR}_{\text{shift}}^2(\epsilon_x) = \iint \frac{\big(\Delta I(\vec{r})\big)^2}{B}\,dx\,dy = \epsilon_x^2 \underbrace{\iint \frac{S_\star^2 \left(\frac{\partial G}{\partial x}\right)^2}{B}\,dx\,dy}_{\mathcal{I}(\mu_x)\text{ (Fisher information)}}
 $$
 
-That bracketed integral $$\mathcal{I}(\mu)$$ is what statisticians call **Fisher information**. Intuitively, Fisher information simply measures **how sharply your image changes when you nudge the unknown parameter (the star's center), compared to the noise level**. A sharp, bright star has huge slopes $$\partial G/\partial x$$, so Fisher information is high; a blurry, dim star barely changes when nudged, so Fisher information is low.
+That bracketed integral $$\mathcal{I}(\mu_x)$$ is what statisticians call **Fisher information**. Intuitively, Fisher information simply measures **how sharply your image changes when you nudge the unknown parameter (the star's center), compared to the noise level**. A sharp, bright star has huge slopes $$\partial G/\partial x$$, so Fisher information is high; a blurry, dim star barely changes when nudged, so Fisher information is low.
 
-**Step 3: Set $$\text{SNR}_{\text{shift}} = 1$$ (the noise floor).** You can only tell a shift apart from random skyglow noise once $$\text{SNR}_{\text{shift}}(\epsilon) \gtrsim 1$$. Setting $$\epsilon = \sigma_{\hat{\mu}}$$ at $$\text{SNR}_{\text{shift}} = 1$$ and evaluating the Gaussian slope integral ($$\iint (\partial G/\partial x)^2\,dx\,dy = \frac{1}{8\pi\sigma_{\text{PSF}}^4}$$) gives:
+**Step 3: Set $$\text{SNR}_{\text{shift}} = 1$$ (the noise floor).** You can only tell a shift apart from random skyglow noise once $$\text{SNR}_{\text{shift}}(\epsilon_x) \gtrsim 1$$. Setting $$\epsilon_x = \sigma_{\hat{\mu}}$$ at $$\text{SNR}_{\text{shift}} = 1$$ and evaluating the Gaussian slope integral ($$\iint (\partial G/\partial x)^2\,dx\,dy = \frac{1}{8\pi\sigma_{\text{PSF}}^4}$$) gives the per-axis uncertainty (identical for $$x$$ and $$y$$):
 
 $$
-\sigma_{\hat{\mu}}^2 = \frac{1}{\mathcal{I}(\mu)} = \frac{8\pi\,\sigma_{\text{PSF}}^4\,B}{S_\star^2} \implies \sigma_{\hat{\mu}} \ge \sqrt{8\pi}\,\frac{\sigma_{\text{PSF}}^2\,\sqrt{B}}{S_\star}
+\sigma_{\hat{\mu}}^2 = \frac{1}{\mathcal{I}(\mu_x)} = \frac{8\pi\,\sigma_{\text{PSF}}^4\,B}{S_\star^2} \implies \sigma_{\hat{\mu}} \ge \sqrt{8\pi}\,\frac{\sigma_{\text{PSF}}^2\,\sqrt{B}}{S_\star}
 $$
 
 **Step 4: Rewrite in terms of the star's detection SNR.** By the exact same pixel-sum argument (a matched filter with no shift), the star's total detection SNR against skyglow $$B$$ is:
