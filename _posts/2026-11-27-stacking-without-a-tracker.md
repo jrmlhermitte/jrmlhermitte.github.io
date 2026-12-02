@@ -451,10 +451,10 @@ $$
 \text{SNR}_\star^2 = \frac{\big(S_\star \sum_i G_i^2\big)^2}{B \sum_i G_i^2} = \frac{S_\star^2}{B} \iint G(x, y)^2\,dx\,dy
 $$
 
-For a normalized 2D Gaussian, the integral evaluates to $$\iint G(x, y)^2\,dx\,dy = \frac{1}{4\pi\sigma_{\text{PSF}}^2}$$, which is simply $$1 / A_{\text{PSF}}$$, where $$A_{\text{PSF}} = 4\pi\sigma_{\text{PSF}}^2$$ is the star's effective footprint area (in pixels). Taking the square root gives an intuitive formula: total star photons divided by the skyglow noise inside the star's footprint:
+For a normalized 2D Gaussian, the integral evaluates to $$\iint G(x, y)^2\,dx\,dy = \frac{1}{4\pi\sigma_{\text{PSF}}^2}$$. Taking the square root gives:
 
 $$
-\text{SNR}_\star = \frac{S_\star}{\sqrt{A_{\text{PSF}}\,B}} = \frac{S_\star}{2\sqrt{\pi}\,\sigma_{\text{PSF}}\,\sqrt{B}}
+\text{SNR}_\star = \frac{S_\star}{2\sqrt{\pi}\,\sigma_{\text{PSF}}\,\sqrt{B}}
 $$
 
 Finally, split $$\sqrt{8\pi} = \sqrt{2} \cdot 2\sqrt{\pi}$$ in Step 3's result and recognize $$1/\text{SNR}_\star$$:
