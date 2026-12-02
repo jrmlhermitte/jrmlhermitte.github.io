@@ -441,16 +441,25 @@ $$
 \sigma_{\hat{\mu}}^2 = \frac{1}{\mathcal{I}(\mu_x)} = \frac{8\pi\,\sigma_{\text{PSF}}^4\,B}{S_\star^2} \implies \sigma_{\hat{\mu}} \ge \sqrt{8\pi}\,\frac{\sigma_{\text{PSF}}^2\,\sqrt{B}}{S_\star}
 $$
 
-**Step 4: Rewrite in terms of the star's detection SNR.** By the exact same pixel-sum argument (a matched filter with no shift), the star's total detection SNR against skyglow $$B$$ is:
+**Step 4: Rewrite in terms of the star's detection SNR.** Right now Step 3 is written in terms of raw photon flux $$S_\star$$ and skyglow $$B$$. To express it in terms of the star's overall visibility ($$\text{SNR}_\star$$), ask how well we can detect the star *itself* against skyglow:
+
+- At any single pixel $$(x, y)$$, the star adds brightness $$S_\star G(x, y)$$ against skyglow noise variance $$B$$, so that pixel's squared SNR is $$(S_\star G(x, y))^2 / B$$.
+- Combining all pixels with the optimal matched filter (weighting each pixel by the star's own shape $$G$$) adds those squared SNRs across the whole image:
 
 $$
-\text{SNR}_\star = \sqrt{\iint \frac{\big(S_\star G(x, y)\big)^2}{B}\,dx\,dy} = \frac{S_\star}{2\sqrt{\pi}\,\sigma_{\text{PSF}}\,\sqrt{B}}
+\text{SNR}_\star^2 = \iint \frac{\big(S_\star G(x, y)\big)^2}{B}\,dx\,dy = \frac{S_\star^2}{B} \iint G(x, y)^2\,dx\,dy
 $$
 
-Substituting $$\text{SNR}_\star$$ into $$\sigma_{\hat{\mu}}$$ immediately simplifies to:
+For a normalized 2D Gaussian, the integral evaluates to $$\iint G(x, y)^2\,dx\,dy = \frac{1}{4\pi\sigma_{\text{PSF}}^2}$$, which is simply $$1 / A_{\text{PSF}}$$, where $$A_{\text{PSF}} = 4\pi\sigma_{\text{PSF}}^2$$ is the star's effective footprint area (in pixels). Taking the square root gives an intuitive formula: total star photons divided by the skyglow noise inside the star's footprint:
 
 $$
-\sigma_{\hat{\mu}} \ge \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}
+\text{SNR}_\star = \frac{S_\star}{\sqrt{A_{\text{PSF}}\,B}} = \frac{S_\star}{2\sqrt{\pi}\,\sigma_{\text{PSF}}\,\sqrt{B}}
+$$
+
+Finally, split $$\sqrt{8\pi} = \sqrt{2} \cdot 2\sqrt{\pi}$$ in Step 3's result and recognize $$1/\text{SNR}_\star$$:
+
+$$
+\sigma_{\hat{\mu}} \ge \sqrt{8\pi}\,\frac{\sigma_{\text{PSF}}^2\,\sqrt{B}}{S_\star} = \sqrt{2}\,\sigma_{\text{PSF}} \cdot \underbrace{\frac{2\sqrt{\pi}\,\sigma_{\text{PSF}}\,\sqrt{B}}{S_\star}}_{1/\text{SNR}_\star} = \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}
 $$
 
 When aligning two independent noisy frames against each other, subtracting their two center estimates ($$\hat{\mu}_2 - \hat{\mu}_1$$) adds their variances, multiplying the noise by $$\sqrt{2}$$ and giving a pairwise Gaussian-fit alignment SNR of $$\text{SNR}_{\text{Gauss}} = \text{SNR}_\star / \sqrt{2}$$.
