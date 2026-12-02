@@ -441,11 +441,11 @@ $$
 \sigma_{\hat{\mu}}^2 = \frac{1}{\mathcal{I}(\mu_x)} = \frac{8\pi\,\sigma_{\text{PSF}}^4\,B}{S_\star^2} \implies \sigma_{\hat{\mu}} \ge \sqrt{8\pi}\,\frac{\sigma_{\text{PSF}}^2\,\sqrt{B}}{S_\star}
 $$
 
-**Step 4: Rewrite in terms of the star's detection SNR.** Right now Step 3 is written in terms of raw photon flux $$S_\star$$ and skyglow $$B$$. To express it in terms of the star's overall visibility ($$\text{SNR}_\star$$), we form a weighted sum over all pixels, $$M = \sum_i w_i I_i$$, using weights $$w_i = G(x_i, y_i)$$ (a matched filter).
+**Step 4: Rewrite in terms of the star's detection SNR.** Right now Step 3 is written in terms of raw photon flux $$S_\star$$ and skyglow $$B$$. To express it in terms of the star's overall visibility ($$\text{SNR}_\star$$), note that fitting the star's brightness by [least squares](https://en.wikipedia.org/wiki/Ordinary_least_squares) (minimizing $$\sum_i (I_i - A\,G_i)^2$$) automatically weights each pixel by the star's own shape $$G_i$$ rather than summing pixels equally. This weighted sum, $$M = \sum_i G_i I_i$$, is a [matched filter](https://en.wikipedia.org/wiki/Matched_filter): it gives high weight to the bright core and almost zero weight to noisy outer sky pixels, and is provably the maximum-SNR linear detector in uniform noise.
 
-- Under Poisson statistics, each pixel's photon noise is **independent** of its neighbors[^3], so there are no pixel-to-pixel covariance cross-terms when summing variances: $$\text{Var}(M) = \sum_i w_i^2\,\sigma_i^2$$.
+- Under Poisson statistics, each pixel's photon noise is **independent** of its neighbors[^3], so there are no pixel-to-pixel covariance cross-terms when summing variances: $$\text{Var}(M) = \sum_i G_i^2\,\sigma_i^2$$.
 - In full generality, each pixel's Poisson variance is $$\sigma_i^2 = B + S_\star G(x_i, y_i)$$ (skyglow plus the star's own shot noise). Here we are working in the **skyglow-dominated regime** ($$B \gg S_\star G$$, the exact dim-star regime where alignment matters most), so the star's own shot-noise term in the denominator is negligible and $$\sigma_i^2 \approx B$$ is uniform across every pixel.
-- Because the signal adds as $$S_\star \sum_i G_i^2$$ while the noise variance adds as $$B \sum_i G_i^2$$, the ratio simplifies cleanly (making $$\text{SNR}^2$$, not $$\text{SNR}$$, additive across independent pixels):
+- Because the matched-filter signal adds as $$S_\star \sum_i G_i^2$$ while the noise variance adds as $$B \sum_i G_i^2$$, one factor of $$\sum_i G_i^2$$ cancels in the squared ratio (which is why $$\text{SNR}^2$$ adds across independent pixels under optimal matched-filter weighting, unlike an unweighted pixel sum):
 
 $$
 \text{SNR}_\star^2 = \frac{\big(S_\star \sum_i G_i^2\big)^2}{B \sum_i G_i^2} = \frac{S_\star^2}{B} \iint G(x, y)^2\,dx\,dy
