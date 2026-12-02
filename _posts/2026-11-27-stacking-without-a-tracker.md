@@ -470,7 +470,7 @@ When aligning two independent noisy frames against each other, subtracting their
 <a id="appendix-a3"></a>
 ### A3. The Lock-On Probability $$p(s)$$, the $$1/p^2$$ Penalty, and the $$1/S^4$$ Scaling
 
-Consider a search window containing $$M$$ independent star-sized patches (1 true star with detection SNR $$s$$, and $$M - 1$$ pure skyglow patches). Assume each star-sized patch is modeled by a Gaussian PSF with pure Poisson photon statistics[^4]. In the skyglow-dominated regime ($$B \gg 1$$ photons per pixel), summing Poisson counts weighted by the Gaussian PSF across the aperture yields matched-filter scores that are tightly normal by the Central Limit Theorem: $$Z_0 + s$$ at the true star, and independent standard normal scores $$Z_1, \dots, Z_{M-1}$$ at the $$M - 1$$ empty skyglow patches.
+Consider a search window containing $$M$$ independent star-sized patches (1 true star with detection SNR $$s$$, and $$M - 1$$ pure skyglow patches). Assume each star-sized patch is modeled by a Gaussian PSF with pure Poisson photon statistics[^4]. Even though individual pixel counts are discrete Poisson numbers, each star-sized patch sums many independent pixels (and many skyglow photons, $$B \gg 1$$). Whenever you add up lots of independent random contributions, the total closely follows a standard bell curve (a Gaussian); this is the [Central Limit Theorem](https://en.wikipedia.org/wiki/Central_limit_theorem). That lets us model the matched-filter scores cleanly as $$Z_0 + s$$ at the true star, and independent standard normal scores $$Z_1, \dots, Z_{M-1}$$ at the $$M - 1$$ empty skyglow patches.
 
 To find the probability $$P_{\text{hit}}(s)$$ that the true star's score beats every random noise bump, break it into two pieces:
 
