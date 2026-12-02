@@ -472,13 +472,18 @@ When aligning two independent noisy frames against each other, subtracting their
 
 Consider a search window containing $$M$$ independent star-sized patches (1 true star with detection SNR $$s$$, and $$M - 1$$ pure skyglow patches). Assume each star-sized patch is modeled by a Gaussian PSF with pure Poisson photon statistics[^4]. In the skyglow-dominated regime ($$B \gg 1$$ photons per pixel), summing Poisson counts weighted by the Gaussian PSF across the aperture yields matched-filter scores that are tightly normal by the Central Limit Theorem: $$Z_0 + s$$ at the true star, and independent standard normal scores $$Z_1, \dots, Z_{M-1}$$ at the $$M - 1$$ empty skyglow patches.
 
-The exact probability that the true peak beats every random noise bump is:
+To find the probability $$P_{\text{hit}}(s)$$ that the true star's score beats every random noise bump, break it into two pieces:
+
+- Suppose the true star happens to land at some score $$z$$; its probability density is the shifted bell curve $$\phi(z - s)$$ (where $$\phi$$ is the standard normal PDF).
+- For the true star to win, *every single one* of the other $$M - 1$$ independent noise patches must score below $$z$$. One noise patch stays below $$z$$ with probability $$\Phi(z)$$ (the standard normal CDF), so all $$M - 1$$ simultaneously stay below $$z$$ with probability $$\Phi(z)^{M-1}$$ (the CDF of the maximum [order statistic](https://en.wikipedia.org/wiki/Order_statistic)).
+
+Multiplying those two probabilities and integrating over every possible score $$z$$ the true star could achieve gives:
 
 $$
-P_{\text{hit}}(s) = \int_{-\infty}^{\infty} \phi(z - s)\,\Phi(z)^{M-1}\,dz
+P_{\text{hit}}(s) = \int_{-\infty}^{\infty} \underbrace{\phi(z - s)}_{\substack{\text{true star} \\ \text{scores } z}} \cdot \underbrace{\Phi(z)^{M-1}}_{\substack{\text{all } M-1\text{ noise} \\ \text{patches } < z}}\,dz
 $$
 
-where $$\phi$$ and $$\Phi$$ are the standard normal PDF and CDF. Because the tallest of $$M - 1$$ independent standard normals concentrates tightly around the extreme-value threshold $$\mu_M \approx \sqrt{2\ln M - \ln(4\pi\ln M)}$$ (with small spread $$\sigma_M \approx \frac{\pi}{\sqrt{6}\sqrt{2\ln M}}$$; for $$M = 100$$, $$\mu_M \approx 2.50$$ and $$\sigma_M \approx 0.43$$), we can approximate that integral cleanly in closed form as a single normal CDF / error function:
+By [extreme value theory](https://en.wikipedia.org/wiki/Extreme_value_theory), the tallest of $$M - 1$$ independent standard normals concentrates tightly around the threshold $$\mu_M \approx \sqrt{2\ln M - \ln(4\pi\ln M)}$$ (with small spread $$\sigma_M \approx \frac{\pi}{\sqrt{6}\sqrt{2\ln M}}$$; for $$M = 100$$, $$\mu_M \approx 2.50$$ and $$\sigma_M \approx 0.43$$). Treating that maximum as a narrow Gaussian around $$\mu_M$$ turns the integral into a single normal CDF / error function:
 
 $$
 P_{\text{hit}}(s) \approx \Phi\!\left(\frac{s - \mu_M}{\sqrt{1 + \sigma_M^2}}\right) = \frac{1}{2}\left[1 + \operatorname{erf}\!\left(\frac{s - \mu_M}{\sqrt{2(1 + \sigma_M^2)}}\right)\right]
