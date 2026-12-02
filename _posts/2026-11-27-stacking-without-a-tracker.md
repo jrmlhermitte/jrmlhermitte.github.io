@@ -463,6 +463,8 @@ $$
 \sigma_{\hat{\mu}} \ge \sqrt{8\pi}\,\frac{\sigma_{\text{PSF}}^2\,\sqrt{B}}{S_\star} = \sqrt{2}\,\sigma_{\text{PSF}} \cdot \underbrace{\frac{2\sqrt{\pi}\,\sigma_{\text{PSF}}\,\sqrt{B}}{S_\star}}_{1/\text{SNR}_\star} = \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}
 $$
 
+*(Note: in the opposite **bright-star** limit where the star's own shot noise dominates over skyglow, $$S_\star G \gg B$$, plugging $$\sigma^2 = S_\star G$$ instead of $$B$$ into the same Fisher integral gives $$\sigma_{\hat{\mu}} \ge \sigma_{\text{PSF}} / \sqrt{S_\star} = \sigma_{\text{PSF}} / \text{SNR}_\star$$, the exact same scaling without the $$\sqrt{2}$$ factor.)*
+
 When aligning two independent noisy frames against each other, subtracting their two center estimates ($$\hat{\mu}_2 - \hat{\mu}_1$$) adds their variances, multiplying the noise by $$\sqrt{2}$$ and giving a pairwise Gaussian-fit alignment SNR of $$\text{SNR}_{\text{Gauss}} = \text{SNR}_\star / \sqrt{2}$$.
 
 <a id="appendix-a3"></a>
