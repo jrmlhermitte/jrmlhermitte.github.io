@@ -441,13 +441,14 @@ $$
 \sigma_{\hat{\mu}}^2 = \frac{1}{\mathcal{I}(\mu_x)} = \frac{8\pi\,\sigma_{\text{PSF}}^4\,B}{S_\star^2} \implies \sigma_{\hat{\mu}} \ge \sqrt{8\pi}\,\frac{\sigma_{\text{PSF}}^2\,\sqrt{B}}{S_\star}
 $$
 
-**Step 4: Rewrite in terms of the star's detection SNR.** Right now Step 3 is written in terms of raw photon flux $$S_\star$$ and skyglow $$B$$. To express it in terms of the star's overall visibility ($$\text{SNR}_\star$$), ask how well we can detect the star *itself* against skyglow:
+**Step 4: Rewrite in terms of the star's detection SNR.** Right now Step 3 is written in terms of raw photon flux $$S_\star$$ and skyglow $$B$$. To express it in terms of the star's overall visibility ($$\text{SNR}_\star$$), we form a weighted sum over all pixels, $$M = \sum_i w_i I_i$$, using weights $$w_i = G(x_i, y_i)$$ (a matched filter).
 
-- At any single pixel $$(x, y)$$, the star adds brightness $$S_\star G(x, y)$$ against skyglow noise variance $$B$$, so that pixel's squared SNR is $$(S_\star G(x, y))^2 / B$$.
-- Combining all pixels with the optimal matched filter (weighting each pixel by the star's own shape $$G$$) adds those squared SNRs across the whole image:
+- Under Poisson statistics, each pixel's photon noise is **independent** of its neighbors, so there are no pixel-to-pixel covariance cross-terms when summing variances: $$\text{Var}(M) = \sum_i w_i^2\,\sigma_i^2$$.
+- In full generality, each pixel's Poisson variance is $$\sigma_i^2 = B + S_\star G(x_i, y_i)$$ (skyglow plus the star's own shot noise). Here we are working in the **skyglow-dominated regime** ($$B \gg S_\star G$$, the exact dim-star regime where alignment matters most), so the star's own shot-noise term in the denominator is negligible and $$\sigma_i^2 \approx B$$ is uniform across every pixel.
+- Because the signal adds as $$S_\star \sum_i G_i^2$$ while the noise variance adds as $$B \sum_i G_i^2$$, the ratio simplifies cleanly (making $$\text{SNR}^2$$, not $$\text{SNR}$$, additive across independent pixels):
 
 $$
-\text{SNR}_\star^2 = \iint \frac{\big(S_\star G(x, y)\big)^2}{B}\,dx\,dy = \frac{S_\star^2}{B} \iint G(x, y)^2\,dx\,dy
+\text{SNR}_\star^2 = \frac{\big(S_\star \sum_i G_i^2\big)^2}{B \sum_i G_i^2} = \frac{S_\star^2}{B} \iint G(x, y)^2\,dx\,dy
 $$
 
 For a normalized 2D Gaussian, the integral evaluates to $$\iint G(x, y)^2\,dx\,dy = \frac{1}{4\pi\sigma_{\text{PSF}}^2}$$, which is simply $$1 / A_{\text{PSF}}$$, where $$A_{\text{PSF}} = 4\pi\sigma_{\text{PSF}}^2$$ is the star's effective footprint area (in pixels). Taking the square root gives an intuitive formula: total star photons divided by the skyglow noise inside the star's footprint:
