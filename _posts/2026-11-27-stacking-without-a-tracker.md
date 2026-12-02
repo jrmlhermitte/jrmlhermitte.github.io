@@ -92,13 +92,13 @@ When your guide star is bright (say $$\text{SNR}_\star = 50$$ in a single frame)
 
 #### Low Signal Reduces Star Lock-On Probability
 
-Accounting for whether the fitter actually locks onto the true star rather than a random skyglow clump in your search window, the **effective pairwise alignment SNR** of Gaussian fitting is ([Appendix A4](#appendix-a4) & [A6](#appendix-a6)):
+Accounting for whether the fitter actually locks onto the true star rather than a random skyglow clump in your search window, the **effective pairwise alignment SNR** of Gaussian fitting is ([Appendix A2](#appendix-a2) & [A3](#appendix-a3)):
 
 $$
 \text{SNR}_{\text{Gauss, eff}} = p(\text{SNR}_\star)\,\frac{\text{SNR}_\star}{\sqrt{2}}
 $$
 
-where $$p(s)$$ is the **lock-on factor** (the probability, above blind guessing, that the true peak beats the tallest random skyglow bump in your search window; exact formula in [Appendix A6](#appendix-a6)):
+where $$p(s)$$ is the **lock-on factor** (the probability, above blind guessing, that the true peak beats the tallest random skyglow bump in your search window; exact formula in [Appendix A3](#appendix-a3)):
 
 - **High SNR ($$\text{SNR}_\star \gtrsim 5$$):** $$p \approx 1$$, so alignment quality climbs **linearly** with the guide star's brightness ($$\propto \text{SNR}_\star$$).
 - **Low SNR ($$\text{SNR}_\star \lesssim 4$$):** Random skyglow spikes start beating the dim star, so $$p(\text{SNR}_\star)$$ plunges and the effective alignment SNR **drops sharply to zero**.
@@ -117,7 +117,7 @@ Why can't you align two frames with a simple linear sum? Imagine a star of brigh
 - **Aligned (overlap):** 1 pixel of brightness `200`.
 - **Misaligned (miss):** 2 pixels of brightness `100` each.
 
-Linear addition gives `200` in both cases, so it is blind to overlap. To reward overlap, you must go at least **second-order (quadratic)**, e.g., squaring the stack: $$200^2 = 40{,}000$$ vs. $$100^2 + 100^2 = 20{,}000$$. That extra `+20,000` comes from the cross-correlation term $$2\,I_1 I_2$$ in $$(I_1 + I_2)^2 = I_1^2 + I_2^2 + 2\,I_1 I_2$$ (see [Appendix A3](#appendix-a3)).
+Linear addition gives `200` in both cases, so it is blind to overlap. To reward overlap, you must go at least **second-order (quadratic)**, e.g., squaring the stack: $$200^2 = 40{,}000$$ vs. $$100^2 + 100^2 = 20{,}000$$. That extra `+20,000` comes from the cross-correlation term $$2\,I_1 I_2$$ in $$(I_1 + I_2)^2 = I_1^2 + I_2^2 + 2\,I_1 I_2$$ (see [Appendix A4](#appendix-a4)).
 
 Unlike Gaussian fitting (which multiplies your frame by a noiseless template $$G$$), multiplying two noisy frames together creates a **noise-times-noise floor**:
 
@@ -130,7 +130,7 @@ $$
   <figcaption>Left: linear addition ties (200 vs. 200) whether two stars overlap or miss; squaring breaks the tie through the \(2\,I_1 I_2\) cross-term. Right: at high SNR (cyan), cross-correlation cleanly finds the +12 px shift; in a noisy short frame (red), the quadratic \(N_1 N_2\) floor creates false peaks.</figcaption>
 </figure>
 
-Summing that $$N_1 N_2$$ floor over a region of interest (ROI) of $$P$$ pixels adds a $$+P / \text{SNR}_\star^2$$ penalty to the denominator, giving the **effective pairwise alignment SNR** of raw cross-correlation ([Appendix A4](#appendix-a4) & [A6](#appendix-a6)):
+Summing that $$N_1 N_2$$ floor over a region of interest (ROI) of $$P$$ pixels adds a $$+P / \text{SNR}_\star^2$$ penalty to the denominator, giving the **effective pairwise alignment SNR** of raw cross-correlation ([Appendix A5](#appendix-a5) & [A3](#appendix-a3)):
 
 $$
 \text{SNR}_{\text{xcorr, eff}} = p(\text{SNR}_{\text{xcorr}})\,\underbrace{\frac{\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\text{SNR}_\star^2}}}}_{\text{SNR}_{\text{xcorr}}}
@@ -154,7 +154,7 @@ Physically, the dimensionless term $$P / \text{SNR}_\star^2$$ measures how many 
 
 Now put the two methods side by side. For a **single guide star**, there is **no crossover**: Gaussian fitting correlates against the *exact, noiseless* shape ($$I_1 \cdot G$$), whereas raw cross-correlation multiplies by a *noisy* copy of that same shape ($$I_1 \cdot (G + N_2)$$) plus $$P$$ empty sky pixels. Cross-correlation can catch up at high SNR, but it can never pass Gaussian fitting.
 
-Where raw cross-correlation genuinely beats even **multi-star Gaussian fitting** is in a **dense field of faint stars** (or rich extended texture like the Moon or planets). Let $$\alpha$$ be the dimensionless structure factor equal to the ROI's total squared-signal energy divided by one guide star's energy (for $$\alpha$$ identical stars; see [Appendix A5](#appendix-a5)). Putting **multi-star Gaussian fitting** and **full-ROI cross-correlation** side by side reveals the crucial difference in *where the lock-on factor $$p(\cdot)$$ sits*:
+Where raw cross-correlation genuinely beats even **multi-star Gaussian fitting** is in a **dense field of faint stars** (or rich extended texture like the Moon or planets). Let $$\alpha$$ be the dimensionless structure factor equal to the ROI's total squared-signal energy divided by one guide star's energy (for $$\alpha$$ identical stars; see [Appendix A6](#appendix-a6)). Putting **multi-star Gaussian fitting** and **full-ROI cross-correlation** side by side reveals the crucial difference in *where the lock-on factor $$p(\cdot)$$ sits*:
 
 $$
 \text{SNR}_{\text{multi-Gauss, eff}} = p(\mathbf{\text{SNR}_\star})\,\frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2}}
@@ -194,7 +194,7 @@ $$
 N_{\text{needed}} = \frac{1}{p^2}\,N_{\text{tracked}} \propto \frac{1}{p^2\,\text{SNR}_\star^2}
 $$
 
-That single $$1/p^2$$ factor is why the clean $$1/\text{SNR}_\star^2$$ scaling breaks down as $$\text{SNR}_\star \to 0$$ (derived in [Appendix A6](#appendix-a6)):
+That single $$1/p^2$$ factor is why the clean $$1/\text{SNR}_\star^2$$ scaling breaks down as $$\text{SNR}_\star \to 0$$ (derived in [Appendix A3](#appendix-a3)):
 
 - **Above the cliff ($$\text{SNR}_\star \gtrsim 5$$):** Every frame locks on ($$p \approx 1$$), so you stay on the tracked $$1/\text{SNR}_\star^2$$ line (`4×` more frames per halving).
 - **Across the cliff ($$\text{SNR}_\star \sim 4 \to 1$$):** The lock-on rate $$p$$ plunges sharply, and $$1/p^2$$ shoots up by `~100×` to `1,000×`.
@@ -412,7 +412,7 @@ $$
 \text{SNR}_{\text{final}}(x) = \frac{N\,S(x)}{\sqrt{N\,\bar{I}(x)}} = \sqrt{N}\,\frac{S(x)}{\sqrt{\bar{I}(x)}} = \sqrt{N}\,\text{SNR}_{\text{single}}(x)
 $$
 
-Solving for $$N$$ at a fixed target SNR gives $$N_{\text{tracked}} = (\text{SNR}_{\text{target}} / \text{SNR}_{\text{single}})^2 \propto 1/\text{SNR}_{\text{single}}^2$$. In the skyglow-dominated regime ($$B \gg S(x)$$) used in the following derivations, $$\bar{I}(x) \approx B$$, so the summed noise simplifies to $$\sqrt{N B}$$.
+Solving for $$N$$ at a fixed target SNR gives $$N_{\text{tracked}} \propto 1/\text{SNR}_{\text{single}}^2$$ (`4×` as many frames per halving of single-frame SNR).
 
 <a id="appendix-a2"></a>
 ### A2. First-Principles Derivation of $$\sigma_{\hat{\mu}} = \sqrt{2}\,\sigma_{\text{PSF}} / \text{SNR}_\star$$
@@ -453,8 +453,47 @@ $$
 \sigma_{\hat{\mu}} \ge \frac{\sqrt{2}\,\sigma_{\text{PSF}}}{\text{SNR}_\star}
 $$
 
+When aligning two independent noisy frames against each other, subtracting their two center estimates ($$\hat{\mu}_2 - \hat{\mu}_1$$) adds their variances, multiplying the noise by $$\sqrt{2}$$ and giving a pairwise Gaussian-fit alignment SNR of $$\text{SNR}_{\text{Gauss}} = \text{SNR}_\star / \sqrt{2}$$.
+
 <a id="appendix-a3"></a>
-### A3. Why Detecting Overlap Is At Least Quadratic
+### A3. The Lock-On Probability $$p(s)$$, the $$1/p^2$$ Penalty, and the $$1/S^4$$ Scaling
+
+Consider a search window containing $$M$$ independent star-sized patches (1 true star with detection SNR $$s$$, and $$M - 1$$ pure skyglow patches). Assume each star-sized patch is modeled by a Gaussian PSF with pure Poisson photon statistics[^3]. In the skyglow-dominated regime ($$B \gg 1$$ photons per pixel), summing Poisson counts weighted by the Gaussian PSF across the aperture yields matched-filter scores that are tightly normal by the Central Limit Theorem: $$Z_0 + s$$ at the true star, and independent standard normal scores $$Z_1, \dots, Z_{M-1}$$ at the $$M - 1$$ empty skyglow patches.
+
+The exact probability that the true peak beats every random noise bump is:
+
+$$
+P_{\text{hit}}(s) = \int_{-\infty}^{\infty} \phi(z - s)\,\Phi(z)^{M-1}\,dz
+$$
+
+where $$\phi$$ and $$\Phi$$ are the standard normal PDF and CDF. Because the tallest of $$M - 1$$ independent standard normals concentrates tightly around the extreme-value threshold $$\mu_M \approx \sqrt{2\ln M - \ln(4\pi\ln M)}$$ (with small spread $$\sigma_M \approx \frac{\pi}{\sqrt{6}\sqrt{2\ln M}}$$; for $$M = 100$$, $$\mu_M \approx 2.50$$ and $$\sigma_M \approx 0.43$$), we can approximate that integral cleanly in closed form as a single normal CDF / error function:
+
+$$
+P_{\text{hit}}(s) \approx \Phi\!\left(\frac{s - \mu_M}{\sqrt{1 + \sigma_M^2}}\right) = \frac{1}{2}\left[1 + \operatorname{erf}\!\left(\frac{s - \mu_M}{\sqrt{2(1 + \sigma_M^2)}}\right)\right]
+$$
+
+For $$M = 100$$, this closed-form estimate matches the exact integral to within `0.002` across all $$s \ge 0$$.
+
+Even at $$s = 0$$, the true location still wins by blind luck $$1/M$$ of the time; subtracting that baseline gives the excess lock-on rate used in the main text:
+
+$$
+p(s) = \frac{P_{\text{hit}}(s) - \tfrac{1}{M}}{1 - \tfrac{1}{M}}
+$$
+
+- **High SNR ($$s \gg \sqrt{2\ln M}$$):** $$p(s) \to 1$$ (reliable lock on every frame).
+- **Detection cliff ($$s \sim \sqrt{2\ln M} \approx 3\text{–}4$$ for $$M = 100$$):** $$p(s)$$ drops exponentially as the true peak falls below the typical maximum of $$M - 1$$ random noise patches.
+- **Near zero ($$s \ll 1$$):** Differentiating $$P_{\text{hit}}(s)$$ at $$s = 0$$ gives $$P_{\text{hit}}'(0) = \frac{1}{M}\,\mathbb{E}[\max_{1 \le j \le M} Z_j] \approx \frac{\sqrt{2\ln M}}{M}$$, so $$p(s) \propto s$$ scales linearly with brightness.
+
+Now suppose a single-frame fitter locks onto the true star with excess rate $$p$$ and smears the remaining frames randomly into the background. Only $$p N$$ frames add aligned target signal while *all* $$N$$ frames contribute background noise:
+
+$$
+\text{SNR}_{\text{stack}} \propto \frac{p \cdot N \cdot S_{\text{DSO}}}{\sqrt{N\,\bar{I}}} = p\sqrt{N}\,\text{SNR}_{\text{single}} \implies N_{\text{needed}} = \frac{1}{p^2}\,N_{\text{tracked}}
+$$
+
+Deep below the cliff where $$p \propto \text{SNR}_\star$$, $$1/p^2 \propto 1/\text{SNR}_\star^2$$ multiplies the tracked $$1/\text{SNR}_\star^2$$ scaling to give the fourth-power law $$N_{\text{needed}} \propto 1/\text{SNR}_\star^4$$ (`16×` more frames per halving).
+
+<a id="appendix-a4"></a>
+### A4. Why Detecting Overlap Is At Least Quadratic
 
 For $$N$$ frames $$I_k(x)$$ shifted by $$d_k$$, total flux $$\sum_x \sum_k I_k(x + d_k)$$ is invariant to shifting. The simplest sharpness metric that rewards overlapping peaks is the sum of squared intensities:
 
@@ -462,10 +501,8 @@ $$
 \sum_x \left(\sum_{k=1}^{N} I_k(x + d_k)\right)^2 = \underbrace{\sum_{k=1}^{N} \sum_x I_k(x)^2}_{\text{constant}} + \sum_{j \neq k} \underbrace{\sum_x I_j(x + d_j)\, I_k(x + d_k)}_{\text{pairwise cross-correlation}}
 $$
 
-Similarly, minimizing least-squares difference $$\sum_x (I_1(x) - I_2(x+\delta))^2 = \sum I_1^2 + \sum I_2^2 - 2\sum_x I_1(x) I_2(x+\delta)$$ maximizes the exact same cross-correlation term.
-
-<a id="appendix-a4"></a>
-### A4. Variance of Raw Cross-Correlation Over a $$P$$-Pixel ROI
+<a id="appendix-a5"></a>
+### A5. Variance of Raw Cross-Correlation Over a $$P$$-Pixel ROI
 
 Consider two background-subtracted frames $$I_1(x) = S_x + N_{1,x}$$ and $$I_2(x) = S_x + N_{2,x}$$ over a $$P$$-pixel ROI, where $$S_x$$ is the deterministic expected signal (so $$\text{Var}(S_x^2) = 0$$) and $$N_{1,x}, N_{2,x}$$ are independent zero-mean random noise with skyglow-dominated variance $$\text{Var}(N_{1,x}) = \text{Var}(N_{2,x}) \approx B$$. Expanding the zero-lag cross-correlation $$C = \sum_{x=1}^P I_1(x) I_2(x)$$:
 
@@ -492,14 +529,12 @@ $$
 \text{SNR}_{\text{xcorr}} = \frac{\text{SNR}_\star^2}{\sqrt{2\,\text{SNR}_\star^2 + P}} = \frac{\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\text{SNR}_\star^2}}}
 $$
 
-By contrast, fitting a noiseless Gaussian template $$G$$ eliminates the $$N_{1,x} N_{2,x}$$ term (removing $$P$$), leaving pairwise shift alignment with $$\text{SNR}_{\text{Gauss}} = \text{SNR}_\star / \sqrt{2}$$.
+<a id="appendix-a6"></a>
+### A6. Scaling With Multiple Stars or Extended Structure ($$\alpha$$)
 
-<a id="appendix-a5"></a>
-### A5. Scaling With Multiple Stars or Extended Structure ($$\alpha$$)
+Recall from [Appendix A5](#appendix-a5) that $$E_{\text{tot}} = \sum_{x=1}^P S_x^2$$ is the total squared-signal energy inside the $$P$$-pixel ROI, and for a single guide star that energy is $$E_\star = S_\star^2 / A_{\text{PSF}} = B\,\text{SNR}_\star^2$$.
 
-Recall from [Appendix A4](#appendix-a4) that $$E_{\text{tot}} = \sum_{x=1}^P S_x^2$$ is the total squared-signal energy inside the $$P$$-pixel ROI, and for a single guide star that energy is $$E_\star = S_\star^2 / A_{\text{PSF}} = B\,\text{SNR}_\star^2$$.
-
-When the ROI contains more structured signal than one guide star, write $$E_{\text{tot}} = \alpha\,E_\star = \alpha\,B\,\text{SNR}_\star^2$$, where $$\alpha$$ is a dimensionless structure factor (for $$M$$ identical bright stars, $$\alpha = M$$; for bright extended texture like the Moon or planets, $$\alpha \gg 1$$). Plugging $$E_{\text{tot}} = \alpha\,B\,\text{SNR}_\star^2$$ directly into [Appendix A4](#appendix-a4)'s cross-correlation formula, the $$B$$ factors cancel:
+When the ROI contains more structured signal than one guide star, write $$E_{\text{tot}} = \alpha\,E_\star = \alpha\,B\,\text{SNR}_\star^2$$, where $$\alpha$$ is a dimensionless structure factor (for $$M$$ identical bright stars, $$\alpha = M$$; for bright extended texture like the Moon or planets, $$\alpha \gg 1$$). Plugging $$E_{\text{tot}} = \alpha\,B\,\text{SNR}_\star^2$$ directly into [Appendix A5](#appendix-a5)'s cross-correlation formula, the $$B$$ factors cancel:
 
 $$
 \text{SNR}_{\text{xcorr}} = \frac{\alpha\,B\,\text{SNR}_\star^2}{\sqrt{2\alpha\,B^2\,\text{SNR}_\star^2 + P B^2}} = \frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}
@@ -520,47 +555,6 @@ $$
 - **Bright multi-star fields ($$\text{SNR}_\star \gtrsim 4\text{–}5$$):** Every star is individually detectable ($$p(\text{SNR}_\star) \approx 1$$), so multi-star Gaussian fitting strictly beats raw cross-correlation (no $$+P/(\alpha\,\text{SNR}_\star^2)$$ floor from $$N_1 N_2$$, and it also lets you solve for field rotation).
 - **Dense faint starfields ($$\text{SNR}_\star \lesssim 3\text{–}4$$, large $$\alpha$$):** Individual star detection fails ($$p(\text{SNR}_\star) \to 0$$), causing multi-star Gaussian fitting to collapse onto skyglow noise. Meanwhile, if $$\alpha\,\text{SNR}_\star^2 \gtrsim \text{few}\times\sqrt{P}$$, cross-correlation's pooled peak stays well above the cliff ($$p(\text{SNR}_{\text{xcorr}}) \approx 1$$), so **cross-correlation wins even when no single star is visible in either frame.**
 - **Amorphous extended targets (planets, Moon, solar surface):** There are no Gaussian point peaks to fit, while $$\alpha\,\text{SNR}_\star^2 \gg P$$ makes the $$N_1 N_2$$ penalty negligible, so cross-correlation wins by locking onto the whole textured surface at once.
-
-<a id="appendix-a6"></a>
-### A6. The Lock-On Probability $$p(s)$$, the $$1/p^2$$ Penalty, and the $$1/S^4$$ Asymptote
-
-Consider a search window containing $$M$$ independent star-sized patches (1 true star with detection SNR $$s$$, and $$M - 1$$ pure skyglow patches). Assume each star-sized patch is modeled by a Gaussian PSF with pure Poisson photon statistics[^3]. In the skyglow-dominated regime ($$B \gg 1$$ photons per pixel), summing Poisson counts weighted by the Gaussian PSF across the aperture yields matched-filter scores that are tightly normal by the Central Limit Theorem: $$Z_0 + s$$ at the true star, and independent standard normal scores $$Z_1, \dots, Z_{M-1}$$ at the $$M - 1$$ empty skyglow patches.
-
-The exact probability that the true peak beats every random noise bump is:
-
-$$
-P_{\text{hit}}(s) = \int_{-\infty}^{\infty} \phi(z - s)\,\Phi(z)^{M-1}\,dz
-$$
-
-where $$\phi$$ and $$\Phi$$ are the standard normal PDF and CDF. Because the tallest of $$M - 1$$ independent standard normals concentrates tightly around the extreme-value threshold $$\mu_M \approx \sqrt{2\ln M - \ln(4\pi\ln M)}$$ (with small spread $$\sigma_M \approx \frac{\pi}{\sqrt{6}\sqrt{2\ln M}}$$; for $$M = 100$$, $$\mu_M \approx 2.50$$ and $$\sigma_M \approx 0.43$$), we can approximate that integral cleanly in closed form as a single normal CDF / error function:
-
-$$
-P_{\text{hit}}(s) \approx \Phi\!\left(\frac{s - \mu_M}{\sqrt{1 + \sigma_M^2}}\right) = \frac{1}{2}\left[1 + \operatorname{erf}\!\left(\frac{s - \mu_M}{\sqrt{2(1 + \sigma_M^2)}}\right)\right]
-$$
-
-For $$M = 100$$, this closed-form estimate matches the exact integral to within `0.002` across all $$s \ge 0$$. (And for a quick back-of-the-envelope version without `erf`, the logistic sigmoid $$P_{\text{hit}}(s) \approx \big[1 + (M - 1)\,e^{-s\ln(M-1)/\mu_M}\big]^{-1}$$ hits $$1/M$$ at $$s = 0$$, crosses `50%` at $$s = \mu_M$$, and tracks the same S-curve.)
-
-Even at $$s = 0$$, the true location still wins by blind luck $$1/M$$ of the time; subtracting that baseline gives the excess lock-on rate used in the main text:
-
-$$
-p(s) = \frac{P_{\text{hit}}(s) - \tfrac{1}{M}}{1 - \tfrac{1}{M}}
-$$
-
-- **High SNR ($$s \gg \sqrt{2\ln M}$$):** $$p(s) \to 1$$ (reliable lock on every frame).
-- **Detection cliff ($$s \sim \sqrt{2\ln M} \approx 3\text{–}4$$ for $$M = 100$$):** $$p(s)$$ drops exponentially as the true peak falls below the typical maximum of $$M - 1$$ random noise patches.
-- **Near zero ($$s \ll 1$$):** Differentiating $$P_{\text{hit}}(s)$$ at $$s = 0$$ gives $$P_{\text{hit}}'(0) = \frac{1}{M}\,\mathbb{E}[\max_{1 \le j \le M} Z_j] \approx \frac{\sqrt{2\ln M}}{M}$$, so $$p(s) \approx s / \text{SNR}_c$$ with $$\text{SNR}_c \approx M / \sqrt{2\ln M}$$ (for $$M = 100$$, $$\text{SNR}_c \approx 33$$).
-
-Now suppose a single-frame fitter locks onto the true star with excess rate $$p$$ and smears the remaining frames randomly into the background. Only $$p N$$ frames add aligned target signal while *all* $$N$$ frames contribute background noise:
-
-$$
-\text{SNR}_{\text{stack}} \propto \frac{p \cdot N \cdot S_{\text{DSO}}}{\sqrt{N B}} = p\sqrt{N}\,\text{SNR}_{\text{single}} \implies N_{\text{needed}} = \frac{1}{p^2}\,N_{\text{tracked}}
-$$
-
-Combining the high-SNR limit ($$p \to 1$$) and near-zero limit ($$p \to \text{SNR}_\star / \text{SNR}_c$$) gives the two-term asymptotic trend:
-
-$$
-N_{\text{needed}} \sim N_{\text{tracked}}\left(1 + \frac{\text{SNR}_c^2}{\text{SNR}_\star^2}\right) \propto \frac{1}{\text{SNR}_\star^2} + \frac{\text{SNR}_c^2}{\text{SNR}_\star^4}
-$$
 
 [^1]: Random fluctuations partially cancel out when summed: independent variances add linearly as $$N$$, so the standard deviation (noise amplitude) grows as $$\sqrt{N}$$, the same scaling as [Poisson shot noise](https://en.wikipedia.org/wiki/Shot_noise).
 [^2]: Technically, the template $$G$$ depends on the star's Point Spread Function (PSF, width $$\sigma_{\text{PSF}}$$), which for distant point sources is set by the telescope's optics through [Fraunhofer diffraction](https://en.wikipedia.org/wiki/Fraunhofer_diffraction) plus atmospheric seeing. To first order, modeling it as a symmetric Gaussian introduces negligible error on the center estimate $$\hat{\mu}$$: $$\sigma_{\text{PSF}}$$ can be averaged accurately across many stars or frames, and by symmetry, small width or shape mismatches are orthogonal to position shifts and only enter at second order.
