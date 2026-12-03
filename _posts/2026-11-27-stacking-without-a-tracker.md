@@ -12,8 +12,8 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · UNTRACKED ALIGNMENT & STACKING"
 ---
 
 <figure>
-  <img src="/images/2026-12-01-tracking-hero-ring.png" alt="Three-panel comparison of the same 60-second total integration on a hazy ring nebula plus one bright guide star: untracked 1x60s exposure with fixed 12 px drift (ring and star trailed), untracked 60x1s stack aligned by Gaussian fitting on the guide star (recovers the ring cleanly with slight blur), and tracked 1x60s exposure (crisp double-peaked ring walls)">
-  <figcaption>Same 60 seconds of light on a hazy ring nebula plus one bright guide star: an untracked long exposure trails both ring and star (left), stacking 60 short untracked frames aligned on the guide star recovers the ring cleanly with only slight alignment blur (middle), and tracking gives the razor-sharp baseline (right).</figcaption>
+  <img src="/images/2026-12-01-tracking-hero-ring.png?v=2" alt="Three-panel comparison of the same 60-second total integration on a hazy ring nebula plus one bright guide star: untracked 1x60s exposure with fixed 12 px drift (ring and star trailed), untracked 60x1s stack aligned by Gaussian fitting on the bright guide star (sharp ring nearly matching the tracked baseline), and tracked 1x60s exposure (crisp double-peaked ring walls)">
+  <figcaption>Same 60 seconds of light on a hazy ring nebula plus one bright guide star: an untracked long exposure trails both ring and star (left), stacking 60 short untracked frames aligned on the bright guide star recovers a sharp ring nearly matching the tracked baseline (middle), and tracking gives the crisp linear baseline (right).</figcaption>
 </figure>
 
 **TL;DR:** Good tracking is obviously the gold standard, so the real question is: **what should you do when you don't have a good tracking system?** This post breaks down the physics of aligning noisy short exposures and boils down to two practical rules:
