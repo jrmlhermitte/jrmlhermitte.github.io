@@ -422,7 +422,7 @@ That height is the **"tallest fake star" ceiling** your real star must beat (for
   <figcaption>Visualizing the false-star ceiling for \(M = 100\) search patches (note: scores are centered at \(0\) because the average skyglow \(B\) has been subtracted, so negative values simply mean a patch received slightly fewer photons than the skyglow average). Left: normalized score distributions along the horizontal score axis (higher score = farther right): a dim star (\(2.0\sigma\)) sits behind the tallest-noise wall (\(\mu_M \approx 2.5\sigma\)), while a bright star (\(5.5\sigma\)) clears it cleanly. Right: in one concrete noisy frame, the bright star (\(5.5\sigma\)) rises well above the tallest fake noise spike (\(2.9\sigma\)) and locks cleanly, whereas the dim star (\(2.1\sigma\)) sits below it and gets beaten by noise.</figcaption>
 </figure>
 
-Subtracting the $$1/M$$ blind-luck baseline gives the excess lock-on rate $$p(s) = \frac{P_{\text{hit}}(s) - 1/M}{1 - 1/M}$$:
+**Why we subtract the $$1/M$$ blind-luck baseline:** Even for a zero-photon star ($$s = 0$$), blind guessing still lands on the right spot $$P_{\text{hit}}(0) = 1/M$$ of the time, but uniform random shifts just smear the hazy ring flat with zero contrast. Only the **excess** lock-on rate above blind guessing, $$p(s) = \frac{P_{\text{hit}}(s) - 1/M}{1 - 1/M}$$, builds a sharp aligned peak above that smear (going cleanly to $$0$$ at $$s = 0$$ and $$1$$ at high $$s$$):
 
 - **Above the cliff ($$s \gg \sqrt{2\ln M}$$):** $$p(s) \to 1$$ (reliable lock every frame).
 - **Across the cliff ($$s \sim 3\text{–}4$$ for $$M = 100$$):** $$p(s)$$ drops exponentially as the true star falls below the tallest fake noise star.
