@@ -21,7 +21,7 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · UNTRACKED ALIGNMENT & STACKING"
 1. **Try to keep bright guide stars in view and use star-based (Gaussian) alignment:** When individual stars stand out above skyglow ($$\text{SNR}_\star \gtrsim 5$$ per frame), fitting a Gaussian avoids cross-correlation's quadratic noise floor and gets you close to tracked performance.
 2. **If individual stars are too dim (or there are no stars, like on the Moon or planets), put as many stars or textured features in view as possible and use cross-correlation:** Even when no single star is visible on its own, cross-correlation pools all of them coherently *before* picking the shift.
 
-> NOTE: Drafted with Gemini Neon (medium) · *[Jump straight to the interactive simulator](#astro-tracking-sim)*
+> NOTE: My ideas and analysis, aided by Gemini Neon (medium) for derivations, plots, and simulator code. · *[Jump straight to the interactive simulator](#astro-tracking-sim)*
 
 ---
 
