@@ -308,7 +308,7 @@ Drag the sliders below to test our unified **Hazy Ring + Guide Stars** scene liv
   flex-direction: column;
   gap: 0.55rem;
 }
-#astro-tracking-sim .sim-panel h4 {
+#astro-tracking-sim .sim-panel-title {
   margin: 0;
   font-size: 0.9rem;
   font-weight: 700;
@@ -372,11 +372,11 @@ Drag the sliders below to test our unified **Hazy Ring + Guide Stars** scene liv
   </div>
   <div class="sim-single">
     <div class="sim-panel">
-      <h4 id="sim-short-title">Untracked Aligned Stack (40 × 1.5s, Gaussian Fit)</h4>
+      <div id="sim-short-title" class="sim-panel-title">Untracked Aligned Stack (40 × 1.5s, Gaussian Fit)</div>
       <canvas id="sim-c2d-short" width="305" height="305"></canvas>
     </div>
     <div class="sim-panel">
-      <h4 style="color:#bae6fd;">1D Slice Through Hazy Ring &amp; Metrics</h4>
+      <div class="sim-panel-title" style="color:#bae6fd;">1D Slice Through Hazy Ring &amp; Metrics</div>
       <canvas id="sim-c1d-short" width="320" height="145"></canvas>
       <div id="sim-m-short" class="sim-metrics"></div>
     </div>
