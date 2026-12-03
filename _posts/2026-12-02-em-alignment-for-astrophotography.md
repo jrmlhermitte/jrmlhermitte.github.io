@@ -21,7 +21,7 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · EXPECTATION-MAXIMIZATION ALIGNMENT"
 1. **Correlate against the emerging stack, not a single noisy frame:** Matching each frame against the running consensus average slashes the quadratic $$N_1 N_2$$ noise floor as the stack cleans up.
 2. **Use soft probability weights instead of a brittle hard `argmax`:** Averaging over plausible shifts lets EM pull targets out of pure static and lock directly onto extended galaxies or nebulae when star detectors find zero stars.
 
-> NOTE: My ideas, astrophotography data, and analysis, aided by Gemini Neon (medium) for derivations, code, and plotting.
+> NOTE: My ideas, astrophotography data, and analysis, aided by Gemini Neon (medium) for derivations, code, and plotting. Full C++ and Python implementation available in [jrmlhermitte/astro_stacker](https://github.com/jrmlhermitte/astro_stacker).
 
 ---
 
@@ -44,7 +44,7 @@ $$
 
 2. **M-step (Soft-Weighted Stacking):** Instead of shifting frame $$I_k$$ by one hard guess, shift and accumulate it across its plausible shifts weighted by $$q_k(\delta)$$ to form a cleaner consensus template $$\hat{S}$$ for the next iteration.
 
-When a frame's shift is crystal clear, $$q_k(\delta)$$ collapses to a sharp spike at the true shift (behaving like a crisp matched filter). When a frame is noisy and ambiguous, $$q_k(\delta)$$ hedges its bets smoothly across plausible shifts instead of jumping onto a random skyglow clump. Once the coarse 2D-FFT EM loop converges on the global shift and rotation, a full-resolution sub-pixel refinement (Huber-IRLS Gauss-Newton against $$\hat{S}_{-k}$$) locks in sub-pixel accuracy.
+When a frame's shift is crystal clear, $$q_k(\delta)$$ collapses to a sharp spike at the true shift (behaving like a crisp matched filter). When a frame is noisy and ambiguous, $$q_k(\delta)$$ hedges its bets smoothly across plausible shifts instead of jumping onto a random skyglow clump. Once the coarse 2D-FFT EM loop converges on the global shift and rotation, a full-resolution sub-pixel refinement (Huber-IRLS Gauss-Newton against $$\hat{S}_{-k}$$) locks in sub-pixel accuracy (implemented in [`em_registration.cpp`](https://github.com/jrmlhermitte/astro_stacker/blob/main/cpp_stacker/src/em_registration.cpp)).
 
 ---
 
@@ -59,6 +59,13 @@ Look at what happened in the hero comparison at the top of this post:
 - **Standard Star Registration (`(c)`):** Legacy DeepSkyStacker reported `NrStars = 0`, and our own star detector found only **1 faint star** (`1/90` frames matched, 0 star triangles). Because the drifting galaxy never lined up, temporal Winsorized sigma clipping treated M104 itself as a moving outlier and clipped it nearly out of existence (**`SNR = 11.5`**).
 - **90-Frame EM + Synthetic Flat (`(a)` and `(b)`):** EM didn't need a single guide star. It locked **`90/90` frames** directly onto M104's extended bulge and dust lane (normalized cross-correlation `NCC = 0.727–0.879`, median `0.836`, Kish effective sample size **`89.48 / 90`**). Sky noise (MAD) dropped from `4.14` (at 20 frames) to **`2.00`** (at 90 frames), matching the theoretical $$\sqrt{90/20} = 2.12\times$$ Poisson scaling, and peak SNR jumped to **`264.0`** (**23× higher** than the failed 90-frame star stack!).
 - **Bonus real-world payoff (`(b) → (a)`):** Because M104 sits low in the southern sky ($$\text{Dec} = -11^\circ 37'$$), Earth's atmosphere acts like a prism. Once EM locked the stack sharply, you could literally see ~`9 px` of vertical red-to-blue **atmospheric chromatic dispersion** (`R - G = (+1.4, -4.0) px`, `B - G = (-1.6, +4.8) px`) in panel `(b)`. Aligning R and B onto G with sub-pixel 2D-FFT shifts cut the color residual to **`±0.15 px`**, revealing the crisp dust lane in panel `(a)`.
+
+Zooming out to the full sensor also shows the blind **synthetic flat-fielding** pass (estimating radial vignetting and dust motes directly from the aligned sky background), which flattened corner-to-center brightness from `0.858` to **`0.971`** (removing `13.0%` vignetting and `0.93%` dust-mote RMS) while NVMe streaming kept peak memory at just **`3.54 GB`** instead of `>26 GB` in-RAM:
+
+<figure>
+  <img src="/images/2026-12-02-em-m104-full.jpg" alt="Full-sensor 90-frame EM-aligned stack of M104 (the Sombrero Galaxy) with synthetic flat-fielding and dispersion fix, showing an evenly flattened background across the entire frame">
+  <figcaption>Full-sensor 90-frame EM + synthetic flat-field stack of M104. Even across the full 5208×3476 Canon EOS 700D frame, the background is flat to 97.1% corner-to-center uniformity with zero vignetting rings or dust motes.</figcaption>
+</figure>
 
 ---
 
@@ -80,7 +87,12 @@ Watching the EM iterations unfold shows *how* the consensus emerges: even on Ite
   <figcaption>Soft-EM convergence across iterations on the 200-frame M57 benchmark. As the consensus template sharpens, shift-posterior entropy \(H\) drops from 6.2 to 4.8 and the ring snaps out of pure noise.</figcaption>
 </figure>
 
-We saw the same behavior on **real** Canon EOS 1100D frames of M57 injected with `+1500 ADU` of extra skyglow noise: star registration collapsed to **`0/18` locked** (`19.4 px` error), while EM maintained **`16/18` locked** (`1.53 px` error).
+We saw the same behavior on **real** Canon EOS 1100D frames of M57 injected with `+1500 ADU` of extra skyglow noise: star registration collapsed to **`0/18` locked** (`19.4 px` error), while EM maintained **`16/18` locked** (`1.53 px` error):
+
+<figure>
+  <img src="/images/2026-12-02-em-m57-real-1500.png" alt="Three-panel real-sky M57 Ring Nebula stress test with +1500 ADU synthetic skyglow noise: left panel shows a single noisy frame with 0 stars detected; middle panel shows star registration failing (0/18 locked, 19.4 px error); right panel shows EM registration locking 16/18 frames with 1.53 px error">
+  <figcaption>Real Canon EOS 1100D frames of M57 stressed with +1500 ADU of extra noise. Star registration detects 0 stars and fails completely (0/18 locked, 19.4 px error), while EM still locks 16/18 frames directly on the nebula itself (1.53 px error).</figcaption>
+</figure>
 
 ---
 
@@ -123,6 +135,18 @@ On **star-rich, high-SNR fields** like **M51 (the Whirlpool Galaxy, `4 × 300 s`
 <figure>
   <img src="/images/2026-12-02-em-m51-crop.jpg" alt="Real-sky stack of M51, the Whirlpool Galaxy (4 x 300s, ISO 1600, Canon EOS 1100D at Custer Observatory), showing crisp spiral arms, companion galaxy, and plenty of bright field stars">
   <figcaption>Real-sky M51 (4 × 300 s, Canon EOS 1100D, Custer Observatory). With plenty of crisp field stars, star-triangle registration and EM agree to sub-pixel accuracy and identical SNR (87.0 vs. 86.1), so star registration remains the practical winner here at ~250× the speed.</figcaption>
+</figure>
+
+The same agreement shows up on **M31 (the Andromeda Galaxy, 21 frames)**, where the two methods match to **`0.106 px`** with virtually identical SNR (`114.88` vs. `114.22`), and on bright nebulosity like **M42 (the Orion Nebula, `11 × 29 s + 2 × 59 s`, Custer Observatory)** where EM tracks the glowing Trapezium core cleanly across `100+ px` of drift:
+
+<figure>
+  <img src="/images/2026-12-02-em-m31-comparison.jpg" alt="Three-panel comparison of 21 real frames of M31 (Andromeda Galaxy): Star-Reg + Winsorized (SNR 114.88), Full-Image EM-Reg + EM (SNR 114.22), and the Residual EM minus Star (±8 ADU) showing 0.106 px agreement">
+  <figcaption>Real-sky M31 (21 frames, Canon EOS 1100D): Star-Reg + Winsorized (114.88) vs. Full-Image EM (114.22) and their residual (±8 ADU). On bright star-rich targets, EM and star registration agree to 0.106 px.</figcaption>
+</figure>
+
+<figure>
+  <img src="/images/2026-12-02-em-m42-crop.jpg" alt="Real-sky EM-aligned crop of M42 (the Orion Nebula) captured at Custer Observatory (11 x 29s + 2 x 59s, Canon EOS 1100D), showing the bright Trapezium stars and surrounding gas clouds">
+  <figcaption>Real-sky M42 (Orion Nebula, 11 × 29 s + 2 × 59 s, Canon EOS 1100D, Custer Observatory), aligned cleanly with EM across over 100 px of drift.</figcaption>
 </figure>
 
 Putting both posts together gives a clean, practical decision tree:
