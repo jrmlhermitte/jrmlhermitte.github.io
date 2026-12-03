@@ -422,11 +422,11 @@ That height is the **"tallest fake star" ceiling** your real star must beat (for
   <figcaption>Visualizing the false-star ceiling for \(M = 100\) search patches (note: scores are centered at \(0\) because the average skyglow \(B\) has been subtracted, so negative values simply mean a patch received slightly fewer photons than the skyglow average). Left: normalized score distributions along the horizontal score axis (higher score = farther right): a dim star (\(2.0\sigma\)) sits behind the tallest-noise wall (\(\mu_M \approx 2.5\sigma\)), while a bright star (\(5.5\sigma\)) clears it cleanly. Right: in one concrete noisy frame, the bright star (\(5.5\sigma\)) rises well above the tallest fake noise spike (\(2.9\sigma\)) and locks cleanly, whereas the dim star (\(2.1\sigma\)) sits below it and gets beaten by noise.</figcaption>
 </figure>
 
-**Why we subtract the $$1/M$$ blind-luck baseline:** Even for a zero-photon star ($$s = 0$$), blind guessing still lands on the right spot $$P_{\text{hit}}(0) = 1/M$$ of the time, but uniform random shifts just smear the hazy ring flat with zero contrast. Only the **excess** lock-on rate above blind guessing, $$p(s) = \frac{P_{\text{hit}}(s) - 1/M}{1 - 1/M}$$, builds a sharp aligned peak above that smear (going cleanly to $$0$$ at $$s = 0$$ and $$1$$ at high $$s$$):
+**Putting it all together for $$p(s)$$:** The lock-on probability $$p(s)$$ used in the main text is directly related to the hit rate $$P_{\text{hit}}(s)$$ by $$p(s) = \frac{P_{\text{hit}}(s) - 1/M}{1 - 1/M}$$. We subtract $$1/M$$ to separate genuine alignment from blind luck (even a zero-photon star gets guessed right $$1/M$$ of the time, which just smears the ring flat with zero contrast). Because $$p(s)$$ tracks $$P_{\text{hit}}(s)$$ directly, everything we just worked out about the "tallest fake star" ceiling $$\mu_M \approx \sqrt{2\ln M}$$ immediately tells us how $$p(s)$$ behaves, without needing to evaluate the integral in closed form:
 
-- **Above the cliff ($$s \gg \sqrt{2\ln M}$$):** $$p(s) \to 1$$ (reliable lock every frame).
-- **Across the cliff ($$s \sim 3\text{–}4$$ for $$M = 100$$):** $$p(s)$$ drops exponentially as the true star falls below the tallest fake noise star.
-- **Near zero ($$s \ll 1$$):** Differentiating at $$s = 0$$ gives $$P_{\text{hit}}'(0) \approx \frac{\sqrt{2\ln M}}{M}$$, so $$p(s) \propto s$$ scales linearly with brightness.
+- **Above the tallest fake star ($$s \gg \sqrt{2\ln M}$$):** $$P_{\text{hit}}(s)$$ is close to `1`, so $$p(s) \to 1$$ (reliable lock every frame).
+- **Crossing the ceiling ($$s \sim 3\text{–}4$$ for $$M = 100$$):** Once the real star dips below the tallest fake noise star, $$P_{\text{hit}}(s)$$ and $$p(s)$$ plunge steeply.
+- **Near zero ($$s \ll 1$$):** Any smooth curve near $$s = 0$$ behaves linearly to first order (differentiating the integral gives $$P_{\text{hit}}'(0) \approx \frac{\sqrt{2\ln M}}{M}$$), so $$p(s) \propto s$$ scales linearly with brightness.
 
 Because only the locked-on fraction $$p N$$ of frames adds aligned target signal while *all* $$N$$ frames add background noise:
 
