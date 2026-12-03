@@ -31,7 +31,7 @@ At first glance, "Expectation-Maximization" sounds like an exotic machine-learni
 
 In naive pairwise cross-correlation, you slide noisy Frame $$k$$ over a single noisy Reference Frame $$1$$, compute the overlap $$C(\delta) = \sum_x I_k(x + \delta)\,I_1(x)$$, and commit 100% to the single highest pixel (`argmax`). That has two weaknesses:
 
-- **Noisy template:** Multiplying two single noisy frames creates the quadratic $$N_1 N_2$$ floor across every empty sky pixel.
+- **Noisy template:** Multiplying two single noisy frames creates the quadratic $$N_1 N_2$$ floor across every empty sky pixel (see [our previous post's cross-correlation noise breakdown](/2026/11/27/stacking-without-a-tracker.html#method-2-direct-cross-correlation-and-its-quadratic-noise-tax)).
 - **All-or-nothing misses:** If a random noise bump beats the true peak by even 1%, `argmax` jumps completely onto the wrong shift and smears the target.
 
 EM fixes both weaknesses by repeating a two-step loop:
