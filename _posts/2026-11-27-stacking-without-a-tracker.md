@@ -409,7 +409,13 @@ $$
 P_{\text{hit}}(s) = \int_{-\infty}^{\infty} \underbrace{\phi(z - s)}_{\substack{\text{true star} \\ \text{scores } z}} \cdot \underbrace{\Phi(z)^{M-1}}_{\substack{\text{all } M-1\text{ noise} \\ \text{patches } < z}}\,dz
 $$
 
-**Physical picture behind the threshold $$\sqrt{2\ln M}$$:** Your fitter scans all $$M$$ spots in the search box and picks whichever looks brightest. Across $$M = 100$$ empty sky spots, you expect about **one** spot to land in the top `1/M` (`1%`) tail of a bell curve every frame. Since a normal tail drops as $$e^{-z^2/2}$$, solving $$e^{-\mu_M^2/2} \approx 1/M$$ gives $$\mu_M \approx \sqrt{2\ln M}$$, which is the **"tallest fake star" ceiling** your real star must beat (more precisely, by [extreme value theory](https://en.wikipedia.org/wiki/Extreme_value_theory), $$P_{\text{hit}}(s) \approx \Phi\big((s - \mu_M)/\sqrt{1 + \sigma_M^2}\big)$$ with $$\mu_M \approx 2.50, \sigma_M \approx 0.43$$ for $$M = 100$$).
+**Where does the detection cliff sit?** Your fitter scans all $$M$$ spots in the search box and picks whichever looks brightest. If a single empty sky spot exceeds a height $$\mu_M$$ with tail probability $$1 - \Phi(\mu_M)$$, then across $$M$$ independent spots you expect about **one** fake noise peak to reach $$\mu_M$$ when $$M\,(1 - \Phi(\mu_M)) \approx 1$$, i.e., $$1 - \Phi(\mu_M) \approx 1/M$$ (the top `1%` tail for $$M = 100$$). Because a normal bell curve's tail drops off as $$e^{-z^2/2}$$, solving $$e^{-\mu_M^2/2} \approx 1/M$$ gives:
+
+$$
+\mu_M \approx \sqrt{2\ln M}
+$$
+
+That height is the **"tallest fake star" ceiling** your real star must beat (more precisely, by [extreme value theory](https://en.wikipedia.org/wiki/Extreme_value_theory), $$P_{\text{hit}}(s) \approx \Phi\big((s - \mu_M)/\sqrt{1 + \sigma_M^2}\big)$$ with $$\mu_M \approx 2.50, \sigma_M \approx 0.43$$ for $$M = 100$$).
 
 Subtracting the $$1/M$$ blind-luck baseline gives the excess lock-on rate $$p(s) = \frac{P_{\text{hit}}(s) - 1/M}{1 - 1/M}$$:
 
