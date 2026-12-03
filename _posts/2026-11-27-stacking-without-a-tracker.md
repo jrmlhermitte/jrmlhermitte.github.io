@@ -415,7 +415,7 @@ $$
 \mu_M \approx \sqrt{2\ln M}
 $$
 
-That height is the **"tallest fake star" ceiling** your real star must beat (more precisely, [extreme value theory](https://en.wikipedia.org/wiki/Extreme_value_theory) shows the maximum of $$M - 1$$ standard normals clusters tightly around $$\mu_M \approx 2.50$$ with spread $$\sigma_M \approx 0.43$$ for $$M = 100$$).
+That height is the **"tallest fake star" ceiling** your real star must beat (for $$M = 100$$, $$\sqrt{2\ln 100} \approx 3.0$$; keeping the $$\frac{1}{z\sqrt{2\pi}}$$ prefactor refines the peak to $$\mu_M \approx 2.5$$, as shown below).
 
 <figure>
   <img src="/images/2026-12-02-tracking-a1-false-star.png?v=2" alt="Two-panel visual intuition for Appendix A1: left panel compares normalized score distributions along the horizontal score axis, showing the tallest of 99 empty patches peaked at 2.5 sigma with a dim star at 2.0 sigma behind it and a bright star at 5.5 sigma clearing it cleanly; right panel shows one noisy frame of 100 patches where a bright star at 5.5 sigma rises cleanly above the 2.9 sigma tallest noise spike while a dim star at 2.1 sigma falls below it">
