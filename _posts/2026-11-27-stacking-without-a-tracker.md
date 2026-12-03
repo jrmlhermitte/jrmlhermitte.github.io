@@ -417,6 +417,11 @@ $$
 
 That height is the **"tallest fake star" ceiling** your real star must beat (more precisely, [extreme value theory](https://en.wikipedia.org/wiki/Extreme_value_theory) shows the maximum of $$M - 1$$ standard normals clusters tightly around $$\mu_M \approx 2.50$$ with spread $$\sigma_M \approx 0.43$$ for $$M = 100$$).
 
+<figure>
+  <img src="/images/2026-12-02-tracking-a1-false-star.png" alt="Two-panel visual intuition for Appendix A1: left panel compares the bell curve of 1 empty sky patch against the tall narrow distribution of the maximum of 99 noise patches peaked at 2.5 sigma, showing a dim star at s=2.0 overlapping the ceiling while a bright star at s=5.5 clears it; right panel shows one noisy frame of 100 patches where random noise patch 18 at 2.9 sigma beats the true dim star at patch 68">
+  <figcaption>Visualizing the false-star ceiling for \(M = 100\) search patches. Left: even though any single empty sky patch averages \(0\sigma\), the <em>tallest</em> of 99 empty patches clusters tightly around \(\mu_M \approx 2.5\sigma\), overlapping a dim star (\(s = 2.0\)) while a bright star (\(s = 5.5\)) clears it cleanly. Right: a single noisy frame where random noise spike #18 (\(2.9\sigma\)) beats the real dim star at #68 (\(2.2\sigma\)).</figcaption>
+</figure>
+
 Subtracting the $$1/M$$ blind-luck baseline gives the excess lock-on rate $$p(s) = \frac{P_{\text{hit}}(s) - 1/M}{1 - 1/M}$$:
 
 - **Above the cliff ($$s \gg \sqrt{2\ln M}$$):** $$p(s) \to 1$$ (reliable lock every frame).
@@ -448,6 +453,11 @@ Taking $$\mathbb{E}[C] / \sqrt{\text{Var}(C)}$$ gives $$\text{SNR}_{\text{xcorr}
 $$
 \text{SNR}_{\text{xcorr}} = \frac{\alpha\,B\,\text{SNR}_\star^2}{\sqrt{2\alpha\,B^2\,\text{SNR}_\star^2 + P B^2}} = \frac{\sqrt{\alpha}\,\text{SNR}_\star}{\sqrt{2 + \dfrac{P}{\alpha\,\text{SNR}_\star^2}}}
 $$
+
+<figure>
+  <img src="/images/2026-12-02-tracking-a2-xcorr-budget.png" alt="Two-panel visual intuition for Appendix A2: left panel shows a 40x40 ROI with one central star contributing signal and S*(N1+N2) noise surrounded by 1600 empty sky pixels adding N1*N2 variance; right panel shows stacked variance budget bars where 1 dim star is 97 percent empty-sky N1*N2 noise, 1 bright star drops to 47 percent, and 50 faint stars drops to 39 percent">
+  <figcaption>Visualizing the cross-correlation variance budget \(\text{Var}(C) = 2 B E_{\text{tot}} + P B^2\) inside a 40×40 ROI (\(P = 1{,}600\) pixels). Left: only the star pixels contribute signal, while every pixel in the ROI adds \(N_1 N_2\) noise. Right: for 1 dim star, empty-sky \(N_1 N_2\) noise makes up 97% of the variance; making the star brighter or pooling 50 faint stars shifts the budget back to the signal-times-noise term.</figcaption>
+</figure>
 
 Setting $$\alpha = 1$$ recovers the single-star formula in Method 2. Comparing multi-star Gaussian fitting (which must detect each star individually, governed by $$p(\text{SNR}_\star)$$) against full-ROI cross-correlation (which pools all $$\alpha$$ stars coherently *before* picking the global shift peak, governed by $$p(\text{SNR}_{\text{xcorr}})$$):
 
