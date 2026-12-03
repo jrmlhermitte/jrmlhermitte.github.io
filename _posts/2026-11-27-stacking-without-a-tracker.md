@@ -21,7 +21,7 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · UNTRACKED ALIGNMENT & STACKING"
 1. **Try to keep bright guide stars in view and use star-based (Gaussian) alignment:** When individual stars stand out above skyglow ($$\text{SNR}_\star \gtrsim 5$$ per frame), fitting a Gaussian avoids cross-correlation's quadratic noise floor and gets you close to tracked performance.
 2. **If individual stars are too dim (or there are no stars, like on the Moon or planets), put as many stars or textured features in view as possible and use cross-correlation:** Even when no single star is visible on its own, cross-correlation pools all of them coherently *before* picking the shift.
 
-> NOTE: Drafted with Gemini Neon (medium)
+> NOTE: Drafted with Gemini Neon (medium) · *[Jump straight to the interactive simulator](#astro-tracking-sim)*
 
 ---
 
@@ -151,6 +151,8 @@ Physically, the dimensionless term $$P / \text{SNR}_\star^2$$ measures how many 
 ## 3. Comparing the Two: Crossover and the Low-SNR Cliff
 
 ### Single Star vs. Multiple Stars: When Is There a Crossover?
+
+At its core, the trade-off between the two methods is simple: **cross-correlation pays a higher variance cost per pixel (from multiplying two noisy frames together, creating the $$N_1 N_2$$ floor) in exchange for pooling all structured signal across the entire ROI into one combined shift estimate.**
 
 Now put the two methods side by side. For a **single guide star**, there is **no crossover**: Gaussian fitting correlates against the *exact, noiseless* shape ($$I_1 \cdot G$$), whereas raw cross-correlation multiplies by a *noisy* copy of that same shape ($$I_1 \cdot (G + N_2)$$) plus $$P$$ empty sky pixels. Cross-correlation can catch up at high SNR, but it can never pass Gaussian fitting.
 
@@ -393,6 +395,8 @@ When you don't have a good tracking mount, your choice of alignment method comes
 1. **Bright guide stars in view ($$\text{SNR}_\star \gtrsim 5$$ per frame)? Use star-based Gaussian fitting ($$I \cdot G$$).** Fitting a noiseless Gaussian template eliminates cross-correlation's $$N_1 N_2$$ sky-noise floor and gives sub-pixel accuracy, letting you match tracked performance as long as your guide stars stay above the detection cliff.
 2. **Only faint stars ($$\text{SNR}_\star \lesssim 3\text{–}4$$), or bright extended texture (planets, Moon)? Pack as many stars or features into the frame as you can and use cross-correlation ($$I_1 \cdot I_2$$).** Individual star fitting collapses below the single-star cliff, whereas cross-correlation pools the entire field coherently *before* picking the shift peak, recovering lock even when no individual star is visible.
 3. **Sparse, dim fields (long focal length, narrowband filters)?** When you have neither bright guide stars nor a dense field of faint ones, untracked alignment hits the steep $$1/p^2$$ cliff (where required exposure time jumps from `4×` to `16×` per halving). That is the real physical point where you need a star tracker (or a dedicated *unfiltered* guide camera) to bring Earth's rotation in externally and return to the clean $$\sqrt{N}$$ linear world.
+
+*Coming up next: in a future post, we'll demonstrate these trade-offs on real untracked night-sky exposures and compare them against iterative Expectation-Maximization (EM) alignment.*
 
 ---
 
