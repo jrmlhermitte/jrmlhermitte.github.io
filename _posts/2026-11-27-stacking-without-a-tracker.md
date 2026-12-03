@@ -409,7 +409,7 @@ $$
 P_{\text{hit}}(s) = \int_{-\infty}^{\infty} \underbrace{\phi(z - s)}_{\substack{\text{true star} \\ \text{scores } z}} \cdot \underbrace{\Phi(z)^{M-1}}_{\substack{\text{all } M-1\text{ noise} \\ \text{patches } < z}}\,dz
 $$
 
-**Where does the detection cliff sit?** Your fitter scans all $$M$$ spots in the search box and picks whichever looks brightest. If a single empty sky spot exceeds a height $$\mu_M$$ with tail probability $$1 - \Phi(\mu_M)$$, then across $$M$$ independent spots you expect about **one** fake noise peak to reach $$\mu_M$$ when $$M\,(1 - \Phi(\mu_M)) \approx 1$$, i.e., $$1 - \Phi(\mu_M) \approx 1/M$$ (the top `1%` tail for $$M = 100$$). Because a normal bell curve's tail drops off as $$e^{-z^2/2}$$, solving $$e^{-\mu_M^2/2} \approx 1/M$$ gives:
+**Where does the detection cliff sit?** Your fitter scans all $$M$$ spots in the search box and picks whichever looks brightest. If a single empty sky spot exceeds a height $$\mu_M$$ with tail probability $$1 - \Phi(\mu_M)$$, then across $$M$$ independent spots you expect about **one** fake noise peak to reach $$\mu_M$$ when $$M\,(1 - \Phi(\mu_M)) \approx 1$$, i.e., $$1 - \Phi(\mu_M) \approx 1/M$$ (the top `1%` tail for $$M = 100$$). The CDF tail $$1 - \Phi(z) = \int_z^\infty \phi(t)\,dt$$ is the area under the Gaussian PDF $$\phi(t) = \frac{1}{\sqrt{2\pi}} e^{-t^2/2}$$; for large $$z$$, that tail area is governed by the same exponential, $$1 - \Phi(z) \approx \frac{1}{z\sqrt{2\pi}}\,e^{-z^2/2}$$. Keeping the leading exponential $$e^{-\mu_M^2/2} \approx 1/M$$ gives:
 
 $$
 \mu_M \approx \sqrt{2\ln M}
