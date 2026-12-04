@@ -13,7 +13,7 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · EXPECTATION-MAXIMIZATION ALIGNMENT"
 
 <figure>
   <img src="/images/2026-12-02-em-m104-comparison.jpg" alt="Four-panel apples-to-apples comparison of 90 real 30-second frames of M104 (the Sombrero Galaxy) captured on a Canon EOS 700D: (a) Final 90-frame EM alignment with synthetic flat and dispersion fix shows a sharp dust lane and core; (b) 90-frame EM without dispersion fix shows atmospheric chromatic dispersion; (c) 90-frame star registration with Winsorized clipping fails with only 1 star detected; (d) 90-frame naive unaligned average smears the galaxy diagonally">
-  <figcaption>90 real 30-second exposures (45 minutes total, Canon EOS 700D, ISO 800) of M104, the Sombrero Galaxy, with unguided drift of over 350 pixels and 3.1° of field rotation. Star registration (c) fails completely because only 1 faint field star is visible (SNR = 11.5), whereas Expectation-Maximization (a, b) locks all 90/90 frames directly onto the galaxy itself (SNR = 264.0, a 23× gain) and even reveals real atmospheric chromatic dispersion fixed in (a).</figcaption>
+  <figcaption>90 real 30-second exposures (45 minutes total, Canon EOS 700D, ISO 800; raw frames courtesy of Nick Rahne) of M104, the Sombrero Galaxy, with unguided drift of over 350 pixels and 3.1° of field rotation. Star registration (c) fails completely because only 1 faint field star is visible (SNR = 11.5), whereas Expectation-Maximization (a, b) locks all 90/90 frames directly onto the galaxy itself (SNR = 264.0, a 23× gain) and even reveals real atmospheric chromatic dispersion fixed in (a).</figcaption>
 </figure>
 
 **TL;DR:** In our [previous post](/2026/11/27/stacking-without-a-tracker.html), we saw that star-based Gaussian fitting wins when bright guide stars are in view, while raw cross-correlation pools many faint stars. Yet *pairwise* cross-correlation still pays a heavy $$N_1 N_2$$ noise floor, and hard peak-picking (`argmax`) falls off a cliff when individual frames are star-starved or buried in noise. **Expectation-Maximization (EM)**, borrowed from cryo-EM microscopy, upgrades cross-correlation in two ways:
@@ -52,7 +52,7 @@ When a frame's shift is crystal clear, $$q_k(\delta)$$ collapses to a sharp spik
 
 Theory is nice, but does EM actually rescue real backyard data that breaks standard astrophotography stackers?
 
-Consider a real 45-minute capture of **M104 (the Sombrero Galaxy)** taken with a Canon EOS 700D (`90 × 30 s`, ISO 800, 20 darks, plus 20 bias frames taken mid-session between frames 59 and 60). Because M104 sits at high galactic latitude ($$b \approx +51^\circ$$), the tight prime-focus field of view is nearly devoid of bright stars. Worse, unguided drift across the 90-minute session dragged the galaxy across **`dx = -58.5 → +159.4 px`**, **`dy = +43.7 → -358.9 px`**, and **`3.1°` of field rotation**.
+Consider a real 45-minute capture of **M104 (the Sombrero Galaxy)**, raw exposures courtesy of Nick Rahne, taken with a Canon EOS 700D (`90 × 30 s`, ISO 800, 20 darks, plus 20 bias frames taken mid-session between frames 59 and 60). Because M104 sits at high galactic latitude ($$b \approx +51^\circ$$), the tight prime-focus field of view is nearly devoid of bright stars. Worse, unguided drift across the 90-minute session dragged the galaxy across **`dx = -58.5 → +159.4 px`**, **`dy = +43.7 → -358.9 px`**, and **`3.1°` of field rotation**.
 
 Look at what happened in the hero comparison at the top of this post:
 
