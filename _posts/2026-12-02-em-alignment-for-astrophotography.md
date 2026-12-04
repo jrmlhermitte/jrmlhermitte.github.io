@@ -34,17 +34,21 @@ In naive pairwise cross-correlation, you slide noisy Frame $$k$$ over a single n
 - **Noisy template:** Multiplying two single noisy frames creates the quadratic $$N_1 N_2$$ floor across every empty sky pixel (see [our previous post's cross-correlation noise breakdown](/2026/11/27/stacking-without-a-tracker.html#method-2-direct-cross-correlation-and-its-quadratic-noise-tax)).
 - **All-or-nothing misses:** If a random noise bump beats the true peak by even 1%, `argmax` jumps completely onto the wrong shift and smears the target.
 
-EM fixes both weaknesses by repeating a two-step loop:
+**Why it has to iterate (the chicken-and-egg loop):** At the start, you know *neither* the clean target image $$S$$ *nor* the true frame shifts $$\delta_k$$. EM breaks that deadlock by alternating two steps that feed into each other:
 
-**Step 1 (E-step): Soft Cross-Correlation Against the Running Stack.** Instead of correlating frame $$I_k$$ against one noisy frame, correlate it against the current **leave-one-out consensus stack** $$\hat{S}_{-k}$$ (the average of all *other* frames, excluding frame $$k$$ itself so it can never lock onto its own pixel noise). Then convert the cross-correlation peak $$C_k(\delta)$$ into a **soft probability distribution** over candidate shifts $$\delta$$:
+**Step 1 (E-step: recalculate the shift weights $$q_k(\delta)$$):** Holding the current template $$\hat{S}^{(t)}$$ fixed, correlate each frame $$I_k$$ against the **leave-one-out consensus** $$\hat{S}^{(t)}_{-k}$$ (the average of all *other* frames, excluding frame $$k$$ itself so it can never lock onto its own pixel noise). Convert the cross-correlation peak $$C_k(\delta)$$ into a **soft probability distribution** over candidate shifts $$\delta$$:
 
 $$
-q_k(\delta) \propto \exp\!\left(\frac{C_k(\delta) - C_{\max}}{\sigma_k^2}\right)
+q_k^{(t)}(\delta) \propto \exp\!\left(\frac{C_k(\delta) - C_{\max}}{\sigma_k^2}\right)
 $$
 
-**Step 2 (M-step): Soft-Weighted Stacking.** Instead of shifting frame $$I_k$$ by one hard guess, shift and accumulate it across its plausible shifts weighted by $$q_k(\delta)$$ to form a cleaner consensus template $$\hat{S}$$ for the next iteration.
+**Step 2 (M-step: recalculate the template $$\hat{S}^{(t+1)}$$):** Holding those shift weights $$q_k^{(t)}(\delta)$$ fixed, shift and average every frame across its plausible shifts weighted by $$q_k^{(t)}(\delta)$$ to build a **new, cleaner consensus template** $$\hat{S}^{(t+1)}$$.
 
-When a frame's shift is crystal clear, $$q_k(\delta)$$ collapses to a sharp spike at the true shift (behaving like a crisp matched filter). When a frame is noisy and ambiguous, $$q_k(\delta)$$ hedges its bets smoothly across plausible shifts instead of jumping onto a random skyglow clump. Once the coarse 2D-FFT EM loop converges on the global shift and rotation, a full-resolution sub-pixel refinement (Huber-IRLS Gauss-Newton against $$\hat{S}_{-k}$$) locks in sub-pixel accuracy (implemented in [`em_registration.cpp`](https://github.com/jrmlhermitte/astro_stacker/blob/main/cpp_stacker/src/em_registration.cpp)).
+**Why run the E-step again after the M-step finishes?** On the first pass, $$\hat{S}^{(0)}$$ is still noisy and blurry (just a single reference frame), so the E-step produces broad, uncertain shift weights $$q_k^{(0)}(\delta)$$. Stacking all $$N$$ frames in the M-step cancels out most of the skyglow noise and produces a **much cleaner template** $$\hat{S}^{(1)}$$. Now that the template is cleaner, re-running the E-step against $$\hat{S}^{(1)}$$ yields **sharper, more confident shift weights** $$q_k^{(1)}(\delta)$$, which lets the next M-step build an even sharper $$\hat{S}^{(2)}$$, and so on until both stop changing.
+
+Mathematically, each E-step constructs a simple, solvable **lower-bound hill** (the [ELBO](https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm#Proof_of_correctness)) that sits underneath the true likelihood landscape we cannot evaluate directly because the shifts are hidden. The M-step jumps straight to the peak of that surrogate hill, which is **guaranteed to climb upward** on the true likelihood; the next E-step then builds a new, higher surrogate hill from your improved vantage point. Think of walking toward a dim beacon in thick fog: each step closer makes the beacon clearer, letting you take an even more accurate heading on the next step. *(Important caveat: EM is guaranteed to climb to a **local** maximum, not necessarily the global one, which is exactly why a cramped search window can trap frames in a secondary "ghost" peak, as we'll see in Section 4!)*
+
+Once the coarse 2D-FFT EM loop converges on the global shift and rotation, a full-resolution sub-pixel refinement (Huber-IRLS Gauss-Newton against $$\hat{S}_{-k}$$) locks in sub-pixel accuracy (implemented in [`em_registration.cpp`](https://github.com/jrmlhermitte/astro_stacker/blob/main/cpp_stacker/src/em_registration.cpp)).
 
 ---
 
