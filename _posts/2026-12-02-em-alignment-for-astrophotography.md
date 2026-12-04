@@ -36,13 +36,13 @@ In naive pairwise cross-correlation, you slide noisy Frame $$k$$ over a single n
 
 EM fixes both weaknesses by repeating a two-step loop:
 
-1. **E-step (Soft Cross-Correlation Against the Running Stack):** Instead of correlating frame $$I_k$$ against one noisy frame, correlate it against the current **leave-one-out consensus stack** $$\hat{S}_{-k}$$ (the average of all *other* frames, excluding frame $$k$$ itself so it can never lock onto its own pixel noise). Then convert the cross-correlation peak $$C_k(\delta)$$ into a **soft probability distribution** over candidate shifts $$\delta$$:
+**Step 1 (E-step): Soft Cross-Correlation Against the Running Stack.** Instead of correlating frame $$I_k$$ against one noisy frame, correlate it against the current **leave-one-out consensus stack** $$\hat{S}_{-k}$$ (the average of all *other* frames, excluding frame $$k$$ itself so it can never lock onto its own pixel noise). Then convert the cross-correlation peak $$C_k(\delta)$$ into a **soft probability distribution** over candidate shifts $$\delta$$:
 
 $$
 q_k(\delta) \propto \exp\!\left(\frac{C_k(\delta) - C_{\max}}{\sigma_k^2}\right)
 $$
 
-2. **M-step (Soft-Weighted Stacking):** Instead of shifting frame $$I_k$$ by one hard guess, shift and accumulate it across its plausible shifts weighted by $$q_k(\delta)$$ to form a cleaner consensus template $$\hat{S}$$ for the next iteration.
+**Step 2 (M-step): Soft-Weighted Stacking.** Instead of shifting frame $$I_k$$ by one hard guess, shift and accumulate it across its plausible shifts weighted by $$q_k(\delta)$$ to form a cleaner consensus template $$\hat{S}$$ for the next iteration.
 
 When a frame's shift is crystal clear, $$q_k(\delta)$$ collapses to a sharp spike at the true shift (behaving like a crisp matched filter). When a frame is noisy and ambiguous, $$q_k(\delta)$$ hedges its bets smoothly across plausible shifts instead of jumping onto a random skyglow clump. Once the coarse 2D-FFT EM loop converges on the global shift and rotation, a full-resolution sub-pixel refinement (Huber-IRLS Gauss-Newton against $$\hat{S}_{-k}$$) locks in sub-pixel accuracy (implemented in [`em_registration.cpp`](https://github.com/jrmlhermitte/astro_stacker/blob/main/cpp_stacker/src/em_registration.cpp)).
 
