@@ -60,9 +60,9 @@ EM bridges the gap by changing *what* you align against:
 
 ---
 
-## 3. The Results: Real Sky & Extreme Stress Tests
+## 3. The Results: Real Sky, Synthetic Stress Tests, and Gotchas
 
-### Full-Sensor M104 + Synthetic Flat-Fielding
+### Real Sky: Full-Sensor M104 + Synthetic Flat-Fielding
 
 Zooming out to the full sensor on Nick Rahne's 90-frame M104 capture, EM locks onto the galaxy cleanly across the whole night while blind synthetic flat-fielding removes vignetting and dust motes:
 
@@ -71,34 +71,9 @@ Zooming out to the full sensor on Nick Rahne's 90-frame M104 capture, EM locks o
   <figcaption>Full-sensor 90-frame EM + synthetic flat-field stack of M104 (raw frames courtesy of Nick Rahne), with vignetting and dust motes cleanly removed across the whole frame.</figcaption>
 </figure>
 
-### Pulling the Ring Nebula (M57) Out of Pure Static
+### Real Sky: Star-Rich Sanity Checks (M31, M51, & M42)
 
-Push the noise all the way until a single frame looks like pure TV static. Both star registration and pairwise FFT cross-correlation collapse completely, while **Soft-EM pulls M57 cleanly out of the noise**:
-
-<figure>
-  <img src="/images/2026-12-02-em-m57-n200.png" alt="Six-panel photon-starved M57 Ring Nebula benchmark across 200 frames at peak pixel SNR 0.22: (a) Ground Truth M57; (b) single raw frame looks like pure static; (c) unaligned mean is a featureless blob; (d) star registration fails; (e) pairwise FFT cross-correlation fails; (f) Soft-EM reconstructs the Ring Nebula cleanly">
-  <figcaption>200-frame photon-starved M57 benchmark where a single frame (b) is pure static. Star registration (d) and pairwise FFT (e) both fail; Soft-EM (f) pulls the ring cleanly out of the noise.</figcaption>
-</figure>
-
-The same holds when injecting heavy extra noise into **real** Canon EOS 1100D frames of M57: star registration detects zero stars and fails, while EM still locks directly onto the nebula itself:
-
-<figure>
-  <img src="/images/2026-12-02-em-m57-real-1500.png" alt="Three-panel real-sky M57 Ring Nebula stress test with heavy synthetic skyglow noise: left panel shows a single noisy frame with 0 stars detected; middle panel shows star registration failing; right panel shows EM registration locking directly onto the nebula">
-  <figcaption>Real Canon EOS 1100D frames of M57 stressed with heavy added skyglow noise: star registration detects 0 stars and fails, while EM locks onto the nebula itself.</figcaption>
-</figure>
-
-### When EM Goes Wrong: The Floating Ghost Galaxy
-
-EM is not magic. When my first M104 run capped the coarse shift search too tightly, the final 30 frames (taken after a mid-session break with large drift) couldn't reach the main galaxy. Instead of blurring out, **those 30 frames locked onto each other**, forming a floating ghost galaxy above M104! Widening the search window on the same FFT canvas eliminated the ghost completely:
-
-<figure>
-  <img src="/images/2026-12-02-em-m104-ghost.jpg" alt="Crop of the 90-frame M104 stack when the coarse EM search radius was capped too tightly: a crisp purple ghost image of the Sombrero Galaxy floats above the main galaxy because the final 30 drifted frames locked onto each other in a secondary cluster">
-  <figcaption>Multi-modal EM ghosting under a tight search cap: the final 30 drifted frames locked onto each other in a secondary local maximum, creating a ghost galaxy above M104.</figcaption>
-</figure>
-
-### Sanity Check on Star-Rich Fields (M31, M51, & M42)
-
-When plenty of bright stars *are* in view, EM and star registration produce virtually indistinguishable results, so **star registration still wins on bright starfields** because it is dramatically faster and naturally handles arbitrary `360°` rotations:
+When plenty of bright stars *are* in view on untouched real-sky captures, EM and star registration produce virtually indistinguishable results, so **star registration still wins on bright starfields** because it is dramatically faster and naturally handles arbitrary `360°` rotations:
 
 <figure>
   <img src="/images/2026-12-02-em-m31-comparison.jpg?v=2" alt="Three-panel comparison of 21 real frames of M31 (Andromeda Galaxy): Star-Reg + Winsorized, Full-Image EM-Reg + EM, and their Residual showing sub-pixel agreement">
@@ -113,6 +88,31 @@ When plenty of bright stars *are* in view, EM and star registration produce virt
 <figure>
   <img src="/images/2026-12-02-em-m42-crop.jpg?v=2" alt="Real-sky EM-aligned crop of M42 (the Orion Nebula) captured at Custer Observatory (11 x 29s + 2 x 59s, Canon EOS 1100D), showing the bright Trapezium stars and surrounding gas clouds">
   <figcaption>Real-sky M42 (Orion Nebula, Custer Observatory), aligned cleanly with EM across large drift.</figcaption>
+</figure>
+
+### Synthetic Stress Tests: Pushing M57 Into Pure Static
+
+To see where EM's limit actually sits, I ran two **synthetic noise stress tests** based on M57 (the Ring Nebula). First, injecting heavy synthetic skyglow noise into real Canon EOS 1100D frames of M57 causes star registration to detect zero stars and fail, while EM still locks directly onto the nebula itself:
+
+<figure>
+  <img src="/images/2026-12-02-em-m57-real-1500.png" alt="Three-panel noise-injected M57 Ring Nebula stress test: left panel shows a single real frame with heavy synthetic skyglow noise added and 0 stars detected; middle panel shows star registration failing; right panel shows EM registration locking directly onto the nebula">
+  <figcaption>Synthetic noise stress test on real Canon EOS 1100D frames of M57 (heavy skyglow noise added): star registration detects 0 stars and fails, while EM locks onto the nebula itself.</figcaption>
+</figure>
+
+Second, in a **fully synthetic** 200-frame benchmark where a single frame looks like pure TV static, both star registration and pairwise FFT cross-correlation collapse completely, while **Soft-EM pulls M57 cleanly out of the noise**:
+
+<figure>
+  <img src="/images/2026-12-02-em-m57-n200.png" alt="Six-panel fully synthetic photon-starved M57 Ring Nebula benchmark across 200 frames at peak pixel SNR 0.22: (a) Ground Truth M57; (b) single raw frame looks like pure static; (c) unaligned mean is a featureless blob; (d) star registration fails; (e) pairwise FFT cross-correlation fails; (f) Soft-EM reconstructs the Ring Nebula cleanly">
+  <figcaption>Fully synthetic 200-frame photon-starved M57 benchmark where a single frame (b) is pure static. Star registration (d) and pairwise FFT (e) both fail; Soft-EM (f) pulls the ring cleanly out of the noise.</figcaption>
+</figure>
+
+### Gotcha: The Floating Ghost Galaxy
+
+EM is not magic. When my first M104 run capped the coarse shift search too tightly, the final 30 frames (taken after a mid-session break with large drift) couldn't reach the main galaxy. Instead of blurring out, **those 30 frames locked onto each other**, forming a floating ghost galaxy above M104! Widening the search window on the same FFT canvas eliminated the ghost completely:
+
+<figure>
+  <img src="/images/2026-12-02-em-m104-ghost.jpg" alt="Crop of the 90-frame M104 stack when the coarse EM search radius was capped too tightly: a crisp purple ghost image of the Sombrero Galaxy floats above the main galaxy because the final 30 drifted frames locked onto each other in a secondary cluster">
+  <figcaption>Multi-modal EM ghosting under a tight search cap: the final 30 drifted frames locked onto each other in a secondary local maximum, creating a ghost galaxy above M104.</figcaption>
 </figure>
 
 <a id="results-summary"></a>
