@@ -32,10 +32,14 @@ The full C++ stacker is open-source in [jrmlhermitte/astro_stacker](https://gith
 git clone https://github.com/jrmlhermitte/astro_stacker.git
 cd astro_stacker/cpp_stacker && cmake -B build && cmake --build build -j
 
-# Align & stack star-starved frames with EM + synthetic flat-fielding
-./build/astro_stacker --input /path/to/lights --darks /path/to/darks \
-  --reg-mode em --stack-mode em --flat-mode full-iter \
-  --output m104_em.fits
+# 1. Align & stack star-starved frames into a linear 32-bit TIFF
+./build/astro_stacker --lights /path/to/lights --darks /path/to/darks \
+  --reg-mode em-image --stack-mode em --flat-mode full-iter \
+  --out-tif stack.tif
+
+# 2. Stretch the linear TIFF into a natural-color JPG/PNG (with RGB dispersion fix)
+python3 ../scripts/stretch_natural_color.py --in-tif stack.tif \
+  --out-full stack.jpg --align-rgb
 ```
 
 ---
