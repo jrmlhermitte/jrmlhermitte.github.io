@@ -137,15 +137,15 @@ On **star-rich, high-SNR fields** like **M51 (the Whirlpool Galaxy, `4 × 300 s`
   <figcaption>Real-sky M51 (4 × 300 s, Canon EOS 1100D, Custer Observatory). With plenty of crisp field stars, star-triangle registration and EM agree to sub-pixel accuracy and identical SNR (87.0 vs. 86.1), so star registration remains the practical winner here at ~250× the speed.</figcaption>
 </figure>
 
-The same agreement shows up on **M31 (the Andromeda Galaxy, 21 frames)**, where the two methods match to **`0.106 px`** with virtually identical SNR (`114.88` vs. `114.22`), and on bright nebulosity like **M42 (the Orion Nebula, `11 × 29 s + 2 × 59 s`, Custer Observatory)** where EM tracks the glowing Trapezium core cleanly across `100+ px` of drift:
+The same agreement shows up on **M31 (the Andromeda Galaxy, 21 frames)**, where the two methods match to **`0.106 px`** with virtually identical SNR (`114.88` vs. `113.95`), and on bright nebulosity like **M42 (the Orion Nebula, `11 × 29 s + 2 × 59 s`, Custer Observatory)** where EM tracks the glowing Trapezium core cleanly across `100+ px` of drift:
 
 <figure>
-  <img src="/images/2026-12-02-em-m31-comparison.jpg" alt="Three-panel comparison of 21 real frames of M31 (Andromeda Galaxy): Star-Reg + Winsorized (SNR 114.88), Full-Image EM-Reg + EM (SNR 114.22), and the Residual EM minus Star (±8 ADU) showing 0.106 px agreement">
-  <figcaption>Real-sky M31 (21 frames, Canon EOS 1100D): Star-Reg + Winsorized (114.88) vs. Full-Image EM (114.22) and their residual (±8 ADU). On bright star-rich targets, EM and star registration agree to 0.106 px.</figcaption>
+  <img src="/images/2026-12-02-em-m31-comparison.jpg?v=2" alt="Three-panel comparison of 21 real frames of M31 (Andromeda Galaxy): Star-Reg + Winsorized (SNR 114.88), Full-Image EM-Reg + EM (SNR 113.95), and the Residual EM minus Star (±8 ADU) showing 0.106 px agreement">
+  <figcaption>Real-sky M31 (21 frames, Canon EOS 1100D): Star-Reg + Winsorized (114.88) vs. Full-Image EM (113.95) and their residual (±8 ADU). On bright star-rich targets, EM and star registration agree to 0.106 px.</figcaption>
 </figure>
 
 <figure>
-  <img src="/images/2026-12-02-em-m42-crop.jpg" alt="Real-sky EM-aligned crop of M42 (the Orion Nebula) captured at Custer Observatory (11 x 29s + 2 x 59s, Canon EOS 1100D), showing the bright Trapezium stars and surrounding gas clouds">
+  <img src="/images/2026-12-02-em-m42-crop.jpg?v=2" alt="Real-sky EM-aligned crop of M42 (the Orion Nebula) captured at Custer Observatory (11 x 29s + 2 x 59s, Canon EOS 1100D), showing the bright Trapezium stars and surrounding gas clouds">
   <figcaption>Real-sky M42 (Orion Nebula, 11 × 29 s + 2 × 59 s, Canon EOS 1100D, Custer Observatory), aligned cleanly with EM across over 100 px of drift.</figcaption>
 </figure>
 
