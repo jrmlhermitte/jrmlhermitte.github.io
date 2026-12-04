@@ -21,7 +21,7 @@ astro_telemetry: "OPTICS & SIGNAL NOTE · EXPECTATION-MAXIMIZATION ALIGNMENT"
 1. **Correlate against the emerging stack, not a single noisy frame:** Matching each frame against the running consensus average slashes the quadratic $$N_1 N_2$$ noise floor as the stack cleans up.
 2. **Use soft probability weights instead of a brittle hard `argmax`:** Averaging over plausible shifts lets EM pull targets out of pure static and lock directly onto extended galaxies or nebulae when star detectors find zero stars.
 
-> NOTE: My ideas, astrophotography data, and analysis, aided by Gemini Neon (medium) for derivations, code, and plotting. Full C++ and Python implementation available in [jrmlhermitte/astro_stacker](https://github.com/jrmlhermitte/astro_stacker).
+> NOTE: My ideas, astrophotography data, and analysis, aided by Gemini Neon (medium) for derivations, code, and plotting. Full C++ and Python implementation in [jrmlhermitte/astro_stacker](https://github.com/jrmlhermitte/astro_stacker) · [Download the full 4-page technical paper (PDF)](/pdfs/2026-12-02-streaming-em-m104-paper.pdf).
 
 ---
 
@@ -64,7 +64,7 @@ Look at what happened in the hero comparison at the top of this post:
 - **90-Frame EM + Synthetic Flat (`(a)` and `(b)`):** EM didn't need a single guide star. It locked **`90/90` frames** directly onto M104's extended bulge and dust lane (normalized cross-correlation `NCC = 0.727–0.879`, median `0.836`, Kish effective sample size **`89.48 / 90`**). Sky noise (MAD) dropped from `4.14` (at 20 frames) to **`2.00`** (at 90 frames), matching the theoretical $$\sqrt{90/20} = 2.12\times$$ Poisson scaling, and peak SNR jumped to **`264.0`** (**23× higher** than the failed 90-frame star stack!).
 - **Bonus real-world payoff (`(b) → (a)`):** Because M104 sits low in the southern sky ($$\text{Dec} = -11^\circ 37'$$), Earth's atmosphere acts like a prism. Once EM locked the stack sharply, you could literally see ~`9 px` of vertical red-to-blue **atmospheric chromatic dispersion** (`R - G = (+1.4, -4.0) px`, `B - G = (-1.6, +4.8) px`) in panel `(b)`. Aligning R and B onto G with sub-pixel 2D-FFT shifts cut the color residual to **`±0.15 px`**, revealing the crisp dust lane in panel `(a)`.
 
-Zooming out to the full sensor also shows the blind **synthetic flat-fielding** pass (estimating radial vignetting and dust motes directly from the aligned sky background), which flattened corner-to-center brightness from `0.858` to **`0.971`** (removing `13.0%` vignetting and `0.93%` dust-mote RMS) while NVMe streaming kept peak memory at just **`3.54 GB`** instead of `>26 GB` in-RAM:
+Zooming out to the full sensor also shows the blind **synthetic flat-fielding** pass (estimating radial vignetting and dust motes directly from the aligned sky background), which flattened corner-to-center brightness from `0.858` to **`0.971`** (removing `13.0%` vignetting and `0.93%` dust-mote RMS) while NVMe streaming kept peak memory at just **`3.54 GB`** instead of `>26 GB` in-RAM (full benchmarks and implementation details in the [technical paper PDF](/pdfs/2026-12-02-streaming-em-m104-paper.pdf)):
 
 <figure>
   <img src="/images/2026-12-02-em-m104-full.jpg" alt="Full-sensor 90-frame EM-aligned stack of M104 (the Sombrero Galaxy) with synthetic flat-fielding and dispersion fix, showing an evenly flattened background across the entire frame">
