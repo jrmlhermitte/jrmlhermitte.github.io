@@ -68,7 +68,7 @@ Zooming out to the full sensor also shows the blind **synthetic flat-fielding** 
 
 <figure>
   <img src="/images/2026-12-02-em-m104-full.jpg" alt="Full-sensor 90-frame EM-aligned stack of M104 (the Sombrero Galaxy) with synthetic flat-fielding and dispersion fix, showing an evenly flattened background across the entire frame">
-  <figcaption>Full-sensor 90-frame EM + synthetic flat-field stack of M104. Even across the full 5208×3476 Canon EOS 700D frame, the background is flat to 97.1% corner-to-center uniformity with zero vignetting rings or dust motes.</figcaption>
+  <figcaption>Full-sensor 90-frame EM + synthetic flat-field stack of M104 (raw frames courtesy of Nick Rahne). Even across the full 5208×3476 Canon EOS 700D frame, the background is flat to 97.1% corner-to-center uniformity with zero vignetting rings or dust motes.</figcaption>
 </figure>
 
 ---
