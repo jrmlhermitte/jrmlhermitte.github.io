@@ -36,7 +36,7 @@ In naive pairwise cross-correlation, you slide noisy Frame $$k$$ over a single n
 
 **Why it has to iterate (the chicken-and-egg loop):** At the start, you know *neither* the clean target image $$S$$ *nor* the true frame shifts $$\delta_k$$. EM breaks that deadlock by alternating two steps that feed into each other:
 
-**Step 1 (E-step: recalculate the shift weights $$q_k(\delta)$$):** Holding the current template $$\hat{S}^{(t)}$$ fixed, correlate each frame $$I_k$$ against the **leave-one-out consensus** $$\hat{S}^{(t)}_{-k}$$ (the average of all *other* frames, excluding frame $$k$$ itself so it can never lock onto its own pixel noise). Convert the cross-correlation peak $$C_k(\delta)$$ into a **soft probability distribution** over candidate shifts $$\delta$$:
+**Step 1 (E-step: recalculate the shift weights $$q_k(\delta)$$):** Holding the current template $$\hat{S}^{(t)}$$ fixed, correlate each frame $$I_k$$ against the **leave-one-out consensus** $$\hat{S}^{(t)}_{-k}$$ (the average of all *other* frames, excluding frame $$k$$ itself so it can never lock onto its own pixel noise). Computing this cross-correlation across all candidate shifts at once is done efficiently with a 2D [Fast Fourier Transform (FFT)](https://en.wikipedia.org/wiki/Fast_Fourier_transform). We then convert the cross-correlation peak $$C_k(\delta)$$ into a **soft probability distribution** over candidate shifts $$\delta$$:
 
 $$
 q_k^{(t)}(\delta) \propto \exp\!\left(\frac{C_k(\delta) - C_{\max}}{\sigma_k^2}\right)
@@ -48,7 +48,7 @@ $$
 
 Mathematically, each E-step constructs a simple, solvable **lower-bound hill** (the [ELBO](https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm#Proof_of_correctness)) that sits underneath the true likelihood landscape we cannot evaluate directly because the shifts are hidden. The M-step jumps straight to the peak of that surrogate hill, which is **guaranteed to climb upward** on the true likelihood; the next E-step then builds a new, higher surrogate hill from your improved vantage point. Think of walking toward a dim beacon in thick fog: each step closer makes the beacon clearer, letting you take an even more accurate heading on the next step. *(Important caveat: EM is guaranteed to climb to a **local** maximum, not necessarily the global one, which is exactly why a cramped search window can trap frames in a secondary "ghost" peak, as we'll see in Section 4!)*
 
-Once the coarse 2D-FFT EM loop converges on the global shift and rotation, a full-resolution sub-pixel refinement (Huber-IRLS Gauss-Newton against $$\hat{S}_{-k}$$) locks in sub-pixel accuracy (implemented in [`em_registration.cpp`](https://github.com/jrmlhermitte/astro_stacker/blob/main/cpp_stacker/src/em_registration.cpp)).
+Once the coarse EM cross-correlation loop converges on the global shift and rotation, a full-resolution sub-pixel refinement (Huber-IRLS Gauss-Newton against $$\hat{S}_{-k}$$) locks in sub-pixel accuracy (implemented in [`em_registration.cpp`](https://github.com/jrmlhermitte/astro_stacker/blob/main/cpp_stacker/src/em_registration.cpp)).
 
 ---
 
