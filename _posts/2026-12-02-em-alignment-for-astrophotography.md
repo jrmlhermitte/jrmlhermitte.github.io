@@ -115,8 +115,12 @@ EM is not magic. When my first M104 run capped the coarse shift search too tight
   <figcaption>Multi-modal EM ghosting under a tight search cap: the final 30 drifted frames locked onto each other in a secondary local maximum, creating a ghost galaxy above M104.</figcaption>
 </figure>
 
+How do you catch subtle EM artifacts like ghosting or noise-locking automatically? In [cryo-electron microscopy](https://en.wikipedia.org/wiki/Fourier_shell_correlation), researchers routinely split the dataset into two independent halves (e.g., odd vs. even frames), run EM separately on each half, and verify that both reconstructions agree. The same half-set sanity check works nicely for astrophotography too: real galaxy structure shows up identically in both halves, while trapped noise or drift artifacts immediately stand out.
+
 <a id="results-summary"></a>
 ### Results Summary
+
+To put all of these real-sky captures and synthetic stress tests side by side, the table below compares standard star registration against EM alignment across every target above:
 
 | Target & Dataset | Frames & Drift | Star Registration | EM Alignment | Key Takeaway |
 | :--- | :--- | :--- | :--- | :--- |
