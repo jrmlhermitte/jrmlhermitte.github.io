@@ -149,3 +149,5 @@ $$
 
 - **Fundamental limit:** Even optimal EM still hits the Multi-Reference Alignment sample-complexity wall at very low SNR ($$N \propto 1/\text{SNR}^4$$ for symmetric/known shapes, up to $$1/\text{SNR}^6$$ for arbitrary unknown shapes; [Perry et al., 2019](https://arxiv.org/abs/1707.01282)).
 - **Practical rule of thumb:** Use **star registration** on bright starfields (`~250×` faster), and switch to **EM alignment** when stars disappear (M104, narrowband, or photon-starved data).
+
+In a follow-up post, I will dive into the practical parameters and degrees of freedom behind the stacker: translation vs. field rotation, search-window tradeoffs, noise temperature weighting, blind synthetic flat-fielding, and soft temporal EM stacking.
