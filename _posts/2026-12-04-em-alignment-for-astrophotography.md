@@ -26,9 +26,18 @@ I tried **Expectation-Maximization (EM)**, a technique borrowed from [cryo-elect
 
 ## 1. Try It Yourself
 
-The full C++ stacker is open-source in [jrmlhermitte/astro_stacker](https://github.com/jrmlhermitte/astro_stacker).
+The full C++ stacker is open-source in [jrmlhermitte/astro_stacker](https://github.com/jrmlhermitte/astro_stacker). Install `astro_stacker` using your preferred method:
 
-**Install on Ubuntu (Launchpad PPA — recommended):** prebuilt `.deb` packages are available for Ubuntu 22.04 (`jammy`), 24.04 (`noble`), 26.04 (`resolute`), and 26.10 (`stonking`), installing `astro_stacker`, `astro-stacker`, and `man astro_stacker`:
+<div class="astro-tabs" data-astro-tabs markdown="1">
+<div class="astro-tabs__bar" role="tablist" aria-label="Installation method" markdown="0">
+  <button type="button" class="astro-tabs__tab is-active" id="install-tab-ubuntu" role="tab" aria-selected="true" aria-controls="install-panel-ubuntu" data-tab="ubuntu" tabindex="0">Ubuntu</button>
+  <button type="button" class="astro-tabs__tab" id="install-tab-debian" role="tab" aria-selected="false" aria-controls="install-panel-debian" data-tab="debian" tabindex="-1">Debian</button>
+  <button type="button" class="astro-tabs__tab" id="install-tab-manual" role="tab" aria-selected="false" aria-controls="install-panel-manual" data-tab="manual" tabindex="-1">Manual</button>
+</div>
+
+<div class="astro-tabs__panel is-active" id="install-panel-ubuntu" role="tabpanel" aria-labelledby="install-tab-ubuntu" data-tab-panel="ubuntu" markdown="1">
+
+Prebuilt `.deb` packages via Launchpad PPA for Ubuntu 22.04 (`jammy`), 24.04 (`noble`), 26.04 (`resolute`), and 26.10 (`stonking`):
 
 ```bash
 sudo add-apt-repository ppa:jrmlhermitte/astro-stacker
@@ -36,20 +45,40 @@ sudo apt update
 sudo apt install astro-stacker
 ```
 
-**Install on Debian (build a local `.deb`) or build from source:**
+Installs `astro_stacker`, `astro-stacker`, and `man astro_stacker`.
+
+</div>
+
+<div class="astro-tabs__panel" id="install-panel-debian" role="tabpanel" aria-labelledby="install-tab-debian" data-tab-panel="debian" hidden markdown="1">
+
+Build and install a local `.deb` package directly from the repository:
 
 ```bash
 git clone https://github.com/jrmlhermitte/astro_stacker.git
 cd astro_stacker
-
-# Option A: build and install a Debian package (.deb)
 sudo apt install -y debhelper dpkg-dev devscripts cmake pkg-config libraw-dev
 dpkg-buildpackage -us -uc -b
 sudo apt install ../astro-stacker_*.deb
+```
 
-# Option B: build directly with CMake (binary at ./build/astro_stacker)
+Installs `/usr/bin/astro_stacker`, `/usr/bin/astro-stacker`, and `man astro_stacker`.
+
+</div>
+
+<div class="astro-tabs__panel" id="install-panel-manual" role="tabpanel" aria-labelledby="install-tab-manual" data-tab-panel="manual" hidden markdown="1">
+
+Build from source with CMake (requires a C++20 compiler with OpenMP, `cmake`, `pkg-config`, and `libraw-dev`):
+
+```bash
+git clone https://github.com/jrmlhermitte/astro_stacker.git
+cd astro_stacker
 cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
 ```
+
+Produces `./build/astro_stacker` (or run `sudo make install` to install system-wide to `/usr/local/bin`).
+
+</div>
+</div>
 
 **Run EM alignment & stacking:**
 

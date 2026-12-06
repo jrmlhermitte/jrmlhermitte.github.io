@@ -21,23 +21,63 @@
     var btn = document.getElementById("astro-mode-toggle");
     var icon = document.getElementById("astro-mode-icon");
     var label = document.getElementById("astro-mode-label");
-    if (!btn) return;
+    if (btn) {
+      var applyMode = function (redMode) {
+        document.body.classList.toggle("night-vision", redMode);
+        btn.setAttribute("aria-pressed", redMode ? "true" : "false");
+        icon.textContent = redMode ? "✨" : "🔭";
+        label.textContent = redMode ? "Deep Sky" : "Night Vision";
+      };
 
-    var applyMode = function (redMode) {
-      document.body.classList.toggle("night-vision", redMode);
-      btn.setAttribute("aria-pressed", redMode ? "true" : "false");
-      icon.textContent = redMode ? "✨" : "🔭";
-      label.textContent = redMode ? "Deep Sky" : "Night Vision";
-    };
+      try {
+        if (sessionStorage.getItem("astro-night-vision") === "1") applyMode(true);
+      } catch (e) {}
 
-    try {
-      if (sessionStorage.getItem("astro-night-vision") === "1") applyMode(true);
-    } catch (e) {}
+      btn.addEventListener("click", function () {
+        var next = !document.body.classList.contains("night-vision");
+        applyMode(next);
+        try { sessionStorage.setItem("astro-night-vision", next ? "1" : "0"); } catch (e) {}
+      });
+    }
 
-    btn.addEventListener("click", function () {
-      var next = !document.body.classList.contains("night-vision");
-      applyMode(next);
-      try { sessionStorage.setItem("astro-night-vision", next ? "1" : "0"); } catch (e) {}
+    // Tabbed code / install selectors ([data-astro-tabs])
+    document.querySelectorAll("[data-astro-tabs]").forEach(function (group) {
+      var tabs = Array.prototype.slice.call(group.querySelectorAll('[role="tab"]'));
+      var panels = Array.prototype.slice.call(group.querySelectorAll('[role="tabpanel"]'));
+      if (!tabs.length) return;
+
+      var activate = function (targetTab, focusTab) {
+        var key = targetTab.getAttribute("data-tab");
+        tabs.forEach(function (tab) {
+          var active = tab === targetTab;
+          tab.setAttribute("aria-selected", active ? "true" : "false");
+          tab.setAttribute("tabindex", active ? "0" : "-1");
+          tab.classList.toggle("is-active", active);
+        });
+        panels.forEach(function (panel) {
+          var match = panel.getAttribute("data-tab-panel") === key;
+          panel.hidden = !match;
+          panel.classList.toggle("is-active", match);
+        });
+        if (focusTab) targetTab.focus();
+      };
+
+      tabs.forEach(function (tab, idx) {
+        tab.addEventListener("click", function () {
+          activate(tab, false);
+        });
+        tab.addEventListener("keydown", function (e) {
+          var nextIdx = null;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            activate(tabs[nextIdx], true);
+          }
+        });
+      });
     });
   })();
 </script>
