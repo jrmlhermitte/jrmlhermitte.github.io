@@ -26,19 +26,42 @@ I tried **Expectation-Maximization (EM)**, a technique borrowed from [cryo-elect
 
 ## 1. Try It Yourself
 
-The full C++ stacker is open-source in [jrmlhermitte/astro_stacker](https://github.com/jrmlhermitte/astro_stacker):
+The full C++ stacker is open-source in [jrmlhermitte/astro_stacker](https://github.com/jrmlhermitte/astro_stacker).
+
+**Install on Ubuntu (Launchpad PPA — recommended):** prebuilt `.deb` packages are available for Ubuntu 22.04 (`jammy`), 24.04 (`noble`), 26.04 (`resolute`), and 26.10 (`stonking`), installing `astro_stacker`, `astro-stacker`, and `man astro_stacker`:
+
+```bash
+sudo add-apt-repository ppa:jrmlhermitte/astro-stacker
+sudo apt update
+sudo apt install astro-stacker
+```
+
+**Install on Debian (build a local `.deb`) or build from source:**
 
 ```bash
 git clone https://github.com/jrmlhermitte/astro_stacker.git
-cd astro_stacker/cpp_stacker && cmake -B build && cmake --build build -j
+cd astro_stacker
 
-# 1. Align & stack star-starved frames into a linear 32-bit TIFF
-./build/astro_stacker --lights /path/to/lights --darks /path/to/darks \
+# Option A: build and install a Debian package (.deb)
+sudo apt install -y debhelper dpkg-dev devscripts cmake pkg-config libraw-dev
+dpkg-buildpackage -us -uc -b
+sudo apt install ../astro-stacker_*.deb
+
+# Option B: build directly with CMake (binary at ./build/astro_stacker)
+cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
+```
+
+**Run EM alignment & stacking:**
+
+```bash
+# 1. Align & stack star-starved frames into a linear 32-bit TIFF (plus 16-bit preview)
+astro_stacker --lights /path/to/lights --darks /path/to/darks \
   --reg-mode em-image --stack-mode em --flat-mode full-iter \
-  --out-tif stack.tif
+  --out-tif stack.tif --out-preview-tif stack_preview16.tif
 
-# 2. Stretch the linear TIFF into a natural-color JPG/PNG (with RGB dispersion fix)
-python3 ../scripts/stretch_natural_color.py --in-tif stack.tif \
+# 2. Optional: stretch the linear TIFF into a natural-color JPG/PNG with RGB dispersion fix
+#    (using scripts/stretch_natural_color.py from the cloned repo)
+python3 scripts/stretch_natural_color.py --in-tif stack.tif \
   --out-full stack.jpg --align-rgb
 ```
 
