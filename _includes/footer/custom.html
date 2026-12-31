@@ -1,10 +1,11 @@
 {% if page.classes contains 'theme-observatory' %}
-<button type="button" class="astro-mode-toggle" id="astro-mode-toggle" aria-pressed="false" title="Toggle 660 nm astronomer red-light mode">
-  <span id="astro-mode-icon" aria-hidden="true">🔭</span>
-  <span id="astro-mode-label">Night Vision</span>
+<button type="button" class="astro-mode-toggle" id="astro-mode-toggle" aria-pressed="false" title="Switch between Daedalus Blueprint and Observatory Dark">
+  <span id="astro-mode-icon" aria-hidden="true">🌙</span>
+  <span id="astro-mode-label">Dark Mode</span>
 </button>
 <script>
   (function () {
+    // Scroll progress bar
     var bar = document.getElementById("astro-progress-bar");
     if (bar) {
       var updateBar = function () {
@@ -18,25 +19,50 @@
       updateBar();
     }
 
+    // Blueprint (default) <-> Observatory Dark toggle
     var btn = document.getElementById("astro-mode-toggle");
     var icon = document.getElementById("astro-mode-icon");
     var label = document.getElementById("astro-mode-label");
+
+    var syncGiscus = function (darkMode) {
+      var iframe = document.querySelector("iframe.giscus-frame");
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage(
+          { giscus: { setConfig: { theme: darkMode ? "gruvbox_dark" : "light" } } },
+          "https://giscus.app"
+        );
+      }
+    };
+
     if (btn) {
-      var applyMode = function (redMode) {
-        document.body.classList.toggle("night-vision", redMode);
-        btn.setAttribute("aria-pressed", redMode ? "true" : "false");
-        icon.textContent = redMode ? "✨" : "🔭";
-        label.textContent = redMode ? "Deep Sky" : "Night Vision";
+      var applyMode = function (darkMode, persist) {
+        if (darkMode) {
+          document.documentElement.setAttribute("data-theme", "observatory-dark");
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+        }
+        btn.setAttribute("aria-pressed", darkMode ? "true" : "false");
+        icon.textContent = darkMode ? "☀️" : "🌙";
+        label.textContent = darkMode ? "Blueprint" : "Dark Mode";
+        syncGiscus(darkMode);
+        if (persist) {
+          try {
+            localStorage.setItem("daedalus-theme", darkMode ? "observatory-dark" : "daedalus-blueprint");
+          } catch (e) {}
+        }
       };
 
-      try {
-        if (sessionStorage.getItem("astro-night-vision") === "1") applyMode(true);
-      } catch (e) {}
+      applyMode(document.documentElement.getAttribute("data-theme") === "observatory-dark", false);
 
       btn.addEventListener("click", function () {
-        var next = !document.body.classList.contains("night-vision");
-        applyMode(next);
-        try { sessionStorage.setItem("astro-night-vision", next ? "1" : "0"); } catch (e) {}
+        var next = document.documentElement.getAttribute("data-theme") !== "observatory-dark";
+        applyMode(next, true);
+      });
+
+      window.addEventListener("message", function (e) {
+        if (e.origin === "https://giscus.app" && e.data && e.data.giscus) {
+          syncGiscus(document.documentElement.getAttribute("data-theme") === "observatory-dark");
+        }
       });
     }
 
