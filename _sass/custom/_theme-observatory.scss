@@ -1,36 +1,91 @@
 // _sass/custom/_theme-observatory.scss
-// Deep-Sky Observatory theme for The Daedalus (site-wide via `classes: theme-observatory`)
+// Daedalus Blueprint (default light theme) + Observatory Dark (optional toggle) for The Daedalus
 // Typography: Fraunces (editorial optical serif) + Source Sans 3 (body) + IBM Plex Mono (telemetry)
 
+html {
+  background-color: #f3f7fc;
+  color-scheme: light;
+}
+
+html[data-theme="observatory-dark"] {
+  background-color: #050814;
+  color-scheme: dark;
+}
+
 body.theme-observatory {
-  // --- Deep-Sky M57 / M31 Palette ---
-  --astro-bg: #050814;
-  --astro-bg-elevated: rgba(12, 18, 34, 0.86);
-  --astro-bg-card: rgba(10, 16, 31, 0.90);
-  --astro-bg-code: #070c18;
-  --astro-bg-masthead: rgba(5, 8, 20, 0.84);
-  --astro-text: #dce6f4;
-  --astro-text-strong: #f8fafc;
-  --astro-text-muted: #93a6c2;
-  --astro-heading: #f4f8ff;
-  --astro-heading-sub: #bae6fd;
-  --astro-accent: #38bdf8;         // O[III] Ring Nebula cyan
-  --astro-accent-bright: #67e8f9;
-  --astro-accent-warm: #fbbf24;    // Starlight amber / gold
-  --astro-accent-nebula: #a78bfa;  // Andromeda violet
-  --astro-border: rgba(103, 232, 249, 0.16);
-  --astro-border-strong: rgba(103, 232, 249, 0.34);
-  --astro-glow: rgba(56, 189, 248, 0.18);
-  --astro-table-head: rgba(56, 189, 248, 0.11);
-  --astro-table-stripe: rgba(148, 163, 184, 0.04);
-  --astro-table-hover: rgba(56, 189, 248, 0.08);
-  --astro-code-bg: rgba(56, 189, 248, 0.10);
-  --astro-code-border: rgba(56, 189, 248, 0.24);
-  --astro-code-text: #7dd3fc;
-  --astro-quote-bg: rgba(15, 23, 42, 0.72);
-  --astro-quote-border: #fbbf24;
-  --astro-img-filter: brightness(0.95) contrast(1.02);
-  --astro-img-filter-hover: brightness(1) contrast(1.02);
+  // --- Daedalus Blueprint Default Palette (Bright Cool Slate & Wavefront Accents) ---
+  --astro-bg: #f3f7fc;
+  --astro-bg-elevated: rgba(255, 255, 255, 0.94);
+  --astro-bg-card: #ffffff;
+  --astro-bg-code: #edf3fa;
+  --astro-bg-masthead: rgba(243, 247, 252, 0.88);
+  --astro-bg-menu: #ffffff;
+  --astro-bg-footer: #e7eff8;
+  --astro-bg-disabled: #e9eff7;
+  --astro-copy-bg: #ffffff;
+  --astro-toc-head-bg: linear-gradient(90deg, rgba(2, 132, 199, 0.11), rgba(124, 58, 237, 0.09));
+  --astro-mermaid-bg: #ffffff;
+  --astro-text: #1e293b;
+  --astro-text-strong: #0b172a;
+  --astro-text-muted: #52657d;
+  --astro-text-disabled: #94a3b8;
+  --astro-heading: #0b1f3a;
+  --astro-heading-sub: #0369a1;
+  --astro-title-gradient: linear-gradient(120deg, #0b1f3a 16%, #0284c7 68%, #7c3aed 100%);
+  --astro-accent: #0284c7;         // Blueprint cyan
+  --astro-accent-bright: #0284c7;
+  --astro-accent-warm: #7c3aed;    // Wavefront violet
+  --astro-accent-nebula: #7c3aed;
+  --astro-beacon: #d97706;         // Telemetry amber
+  --astro-beacon-glow: 0 0 0 3px rgba(217, 119, 6, 0.16);
+  --astro-link-underline: rgba(2, 132, 199, 0.32);
+  --astro-link-visited: #5b21b6;
+  --astro-border: rgba(2, 132, 199, 0.16);
+  --astro-border-strong: rgba(2, 132, 199, 0.38);
+  --astro-border-subtle: rgba(15, 23, 42, 0.07);
+  --astro-border-disabled: rgba(15, 23, 42, 0.10);
+  --astro-h2-border: linear-gradient(90deg, #0284c7 0%, #7c3aed 48%, transparent 100%);
+  --astro-hr-bg: linear-gradient(90deg, transparent 0%, rgba(2, 132, 199, 0.32) 25%, #7c3aed 50%, rgba(2, 132, 199, 0.32) 75%, transparent 100%);
+  --astro-hr-symbol: "◇";
+  --astro-hr-glow: none;
+  --astro-glow: rgba(2, 132, 199, 0.14);
+  --astro-table-head: #ebf3fb;
+  --astro-table-stripe: rgba(2, 132, 199, 0.025);
+  --astro-table-hover: rgba(2, 132, 199, 0.065);
+  --astro-code-bg: rgba(2, 132, 199, 0.08);
+  --astro-code-border: rgba(2, 132, 199, 0.22);
+  --astro-code-text: #0369a1;
+  --astro-code-block-text: #0f172a;
+  --astro-code-accent-width: 3px;
+  --astro-quote-bg: #eef4fb;
+  --astro-quote-border: #7c3aed;
+  --astro-img-filter: none;
+  --astro-img-filter-hover: none;
+  --astro-radius-card: 10px;
+  --astro-shadow-card: 0 5px 20px rgba(15, 23, 42, 0.055);
+  --astro-shadow-card-hover: 0 10px 28px rgba(2, 132, 199, 0.11);
+  --astro-shadow-figure: 0 8px 24px rgba(15, 23, 42, 0.07);
+  --astro-shadow-figure-hover: 0 12px 30px rgba(2, 132, 199, 0.12);
+  --astro-shadow-avatar: 0 4px 16px rgba(2, 132, 199, 0.14);
+  --astro-shadow-menu: 0 12px 32px rgba(15, 23, 42, 0.14);
+  --astro-shadow-math: 0 4px 16px rgba(2, 132, 199, 0.06);
+  --astro-progress-shadow: 0 0 8px rgba(2, 132, 199, 0.35);
+  --astro-selection-bg: rgba(2, 132, 199, 0.18);
+  --astro-selection-text: #0b172a;
+
+  // Syntax highlighting tokens (Blueprint Light)
+  --syn-comment: #64748b;
+  --syn-keyword: #0284c7;
+  --syn-string: #0d9488;
+  --syn-number: #7c3aed;
+  --syn-func: #2563eb;
+  --syn-class: #be185d;
+  --syn-builtin: #0369a1;
+  --syn-op: #475569;
+  --syn-text: #0f172a;
+  --syn-attr: #d97706;
+  --syn-err: #dc2626;
+  --syn-err-bg: rgba(239, 68, 68, 0.10);
 
   --astro-font-display: "Fraunces", Georgia, serif;
   --astro-font-body: "Source Sans 3", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -42,38 +97,28 @@ body.theme-observatory {
   position: relative;
   overflow-x: hidden;
 
-  // --- Astronomer's 660nm Red-Light Night Vision Mode ---
-  &.night-vision {
-    --astro-bg: #080203;
-    --astro-bg-elevated: rgba(20, 6, 8, 0.90);
-    --astro-bg-card: rgba(18, 5, 7, 0.94);
-    --astro-bg-code: #100305;
-    --astro-bg-masthead: rgba(10, 2, 4, 0.88);
-    --astro-text: #e2b4b4;
-    --astro-text-strong: #ffd6d6;
-    --astro-text-muted: #a67272;
-    --astro-heading: #ffcccc;
-    --astro-heading-sub: #fca5a5;
-    --astro-accent: #ef4444;
-    --astro-accent-bright: #f87171;
-    --astro-accent-warm: #fb923c;
-    --astro-accent-nebula: #dc2626;
-    --astro-border: rgba(239, 68, 68, 0.22);
-    --astro-border-strong: rgba(248, 113, 113, 0.44);
-    --astro-glow: rgba(239, 68, 68, 0.22);
-    --astro-table-head: rgba(239, 68, 68, 0.14);
-    --astro-table-stripe: rgba(239, 68, 68, 0.04);
-    --astro-table-hover: rgba(239, 68, 68, 0.10);
-    --astro-code-bg: rgba(239, 68, 68, 0.13);
-    --astro-code-border: rgba(239, 68, 68, 0.28);
-    --astro-code-text: #fca5a5;
-    --astro-quote-bg: rgba(28, 7, 10, 0.78);
-    --astro-quote-border: #ef4444;
-    --astro-img-filter: brightness(0.76) sepia(0.35) hue-rotate(-38deg) saturate(1.15);
-    --astro-img-filter-hover: brightness(0.92) sepia(0.15) hue-rotate(-18deg);
+  ::selection {
+    background: var(--astro-selection-bg);
+    color: var(--astro-selection-text);
   }
 
-  // --- Layered Deep-Space Nebula & Pinpoint Starfield ---
+  // Keep base links & primary buttons aligned with the active theme instead of mint-skin fallback
+  a {
+    color: var(--astro-accent-bright);
+  }
+
+  .btn--primary,
+  .btn--primary:visited {
+    background-color: var(--astro-accent);
+    color: #ffffff;
+
+    &:hover {
+      background-color: var(--astro-accent-bright);
+      filter: brightness(0.95);
+    }
+  }
+
+  // --- Layered Background Wash & Architectural Drafting Dot-Grid ---
   &::before,
   &::after {
     content: "";
@@ -85,45 +130,18 @@ body.theme-observatory {
 
   &::before {
     background:
-      radial-gradient(ellipse 55% 42% at 88% 12%, rgba(56, 189, 248, 0.11) 0%, rgba(14, 116, 144, 0.04) 42%, transparent 72%),
-      radial-gradient(ellipse 50% 45% at 10% 78%, rgba(139, 92, 246, 0.09) 0%, rgba(76, 29, 149, 0.03) 45%, transparent 72%),
-      radial-gradient(ellipse 35% 30% at 75% 62%, rgba(251, 191, 36, 0.04) 0%, transparent 65%),
-      linear-gradient(180deg, #040712 0%, #060b1a 48%, #040711 100%);
-  }
-
-  &.night-vision::before {
-    background:
-      radial-gradient(ellipse 55% 42% at 88% 12%, rgba(220, 38, 38, 0.10) 0%, transparent 70%),
-      radial-gradient(ellipse 50% 45% at 10% 78%, rgba(153, 27, 27, 0.09) 0%, transparent 70%),
-      linear-gradient(180deg, #070102 0%, #0b0304 50%, #060102 100%);
+      radial-gradient(ellipse 52% 40% at 88% 10%, rgba(2, 132, 199, 0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 48% 44% at 10% 82%, rgba(124, 58, 237, 0.07) 0%, transparent 70%),
+      linear-gradient(180deg, #f5f9fe 0%, #f1f6fc 100%);
   }
 
   &::after {
-    opacity: 0.55;
-    background-image:
-      radial-gradient(1px 1px at 14% 22%, rgba(248, 250, 252, 0.85), transparent),
-      radial-gradient(1px 1px at 37% 8%, rgba(186, 230, 253, 0.75), transparent),
-      radial-gradient(1.5px 1.5px at 62% 19%, rgba(254, 243, 199, 0.80), transparent),
-      radial-gradient(1px 1px at 84% 11%, rgba(248, 250, 252, 0.70), transparent),
-      radial-gradient(1px 1px at 91% 38%, rgba(165, 243, 252, 0.75), transparent),
-      radial-gradient(1px 1px at 23% 47%, rgba(248, 250, 252, 0.60), transparent),
-      radial-gradient(1.5px 1.5px at 49% 63%, rgba(248, 250, 252, 0.75), transparent),
-      radial-gradient(1px 1px at 73% 54%, rgba(253, 230, 138, 0.65), transparent),
-      radial-gradient(1px 1px at 8% 76%, rgba(186, 230, 253, 0.70), transparent),
-      radial-gradient(1px 1px at 32% 84%, rgba(248, 250, 252, 0.65), transparent),
-      radial-gradient(1.5px 1.5px at 66% 89%, rgba(196, 181, 253, 0.70), transparent),
-      radial-gradient(1px 1px at 88% 79%, rgba(248, 250, 252, 0.80), transparent);
-    background-size: 480px 480px;
-    animation: astro-starlight-pulse 9s ease-in-out infinite alternate;
+    opacity: 0.8;
+    background-image: radial-gradient(circle, rgba(15, 23, 42, 0.11) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    &::after {
-      animation: none;
-    }
-  }
-
-  // Keep page chrome above the starfield
+  // Keep page chrome above background layers
   .masthead,
   .initial-content,
   .page__footer {
@@ -140,7 +158,7 @@ body.theme-observatory {
     width: 0%;
     z-index: 9999;
     background: linear-gradient(90deg, var(--astro-accent), var(--astro-accent-bright), var(--astro-accent-warm));
-    box-shadow: 0 0 12px var(--astro-accent);
+    box-shadow: var(--astro-progress-shadow);
     transition: width 80ms linear;
   }
 
@@ -187,16 +205,16 @@ body.theme-observatory {
     }
 
     .hidden-links {
-      background: #0b1120;
+      background: var(--astro-bg-menu);
       border: 1px solid var(--astro-border-strong);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      box-shadow: var(--astro-shadow-menu);
 
       &::before {
         border-color: var(--astro-border-strong) transparent;
       }
 
       &::after {
-        border-color: #0b1120 transparent;
+        border-color: var(--astro-bg-menu) transparent;
       }
 
       a {
@@ -229,15 +247,15 @@ body.theme-observatory {
     .h-card {
       background: var(--astro-bg-elevated);
       border: 1px solid var(--astro-border);
-      border-radius: 12px;
+      border-radius: var(--astro-radius-card);
       padding: 1.1rem;
       backdrop-filter: blur(8px);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--astro-shadow-card);
     }
 
     .author__avatar img {
       border: 2px solid var(--astro-border-strong);
-      box-shadow: 0 0 18px var(--astro-glow);
+      box-shadow: var(--astro-shadow-avatar);
       padding: 2px;
       background: var(--astro-bg);
     }
@@ -271,7 +289,7 @@ body.theme-observatory {
       background: transparent;
 
       @media (max-width: 63.99em) {
-        background: #0c1324;
+        background: var(--astro-bg-menu);
         border: 1px solid var(--astro-border-strong);
       }
 
@@ -311,16 +329,16 @@ body.theme-observatory {
       .archive__item {
         background: var(--astro-bg-elevated);
         border: 1px solid var(--astro-border);
-        border-radius: 12px;
+        border-radius: var(--astro-radius-card);
         padding: 1.2rem 1.35rem;
         backdrop-filter: blur(8px);
-        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.34);
+        box-shadow: var(--astro-shadow-card);
         transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 
         &:hover {
           border-color: var(--astro-border-strong);
           transform: translateY(-2px);
-          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 20px var(--astro-glow);
+          box-shadow: var(--astro-shadow-card-hover);
         }
       }
 
@@ -354,17 +372,17 @@ body.theme-observatory {
     }
   }
 
-  // --- Right Star Chart (TOC) ---
+  // --- Right Table of Contents ---
   .sidebar__right .toc {
     background: var(--astro-bg-elevated);
     border: 1px solid var(--astro-border);
-    border-radius: 12px;
+    border-radius: var(--astro-radius-card);
     overflow: hidden;
     backdrop-filter: blur(10px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.40);
+    box-shadow: var(--astro-shadow-card);
 
     .nav__title {
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(167, 139, 250, 0.14));
+      background: var(--astro-toc-head-bg);
       color: var(--astro-heading);
       font-family: var(--astro-font-mono);
       font-size: 0.72rem;
@@ -381,7 +399,7 @@ body.theme-observatory {
     .toc__menu {
       a {
         color: var(--astro-text-muted);
-        border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+        border-bottom: 1px solid var(--astro-border-subtle);
         font-size: 0.8rem;
         line-height: 1.4;
         transition: color 0.15s ease, background-color 0.15s ease;
@@ -400,11 +418,7 @@ body.theme-observatory {
     }
   }
 
-  &.night-vision .sidebar__right .toc .nav__title {
-    background: linear-gradient(90deg, rgba(239, 68, 68, 0.24), rgba(153, 27, 27, 0.18));
-  }
-
-  // --- Observatory Telemetry Eyebrow ---
+  // --- Telemetry Eyebrow Pill ---
   .astro-telemetry {
     display: inline-flex;
     align-items: center;
@@ -425,8 +439,8 @@ body.theme-observatory {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--astro-accent-warm);
-      box-shadow: 0 0 8px var(--astro-accent-warm);
+      background: var(--astro-beacon);
+      box-shadow: var(--astro-beacon-glow);
       flex-shrink: 0;
       animation: astro-beacon 2.6s ease-in-out infinite;
     }
@@ -444,7 +458,7 @@ body.theme-observatory {
 
     a {
       color: var(--astro-heading);
-      background: linear-gradient(120deg, #ffffff 12%, var(--astro-accent-bright) 72%, var(--astro-accent-warm) 100%);
+      background: var(--astro-title-gradient);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -454,13 +468,6 @@ body.theme-observatory {
         filter: brightness(1.08);
       }
     }
-  }
-
-  &.night-vision .page__title a {
-    background: linear-gradient(120deg, #ffe4e6 15%, #f87171 75%, #fb923c 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
   }
 
   .page__meta {
@@ -487,7 +494,7 @@ body.theme-observatory {
     a {
       color: var(--astro-accent-bright);
       text-decoration: underline;
-      text-decoration-color: rgba(103, 232, 249, 0.35);
+      text-decoration-color: var(--astro-link-underline);
       text-underline-offset: 3px;
       transition: color 0.15s ease, text-decoration-color 0.15s ease;
 
@@ -497,7 +504,7 @@ body.theme-observatory {
       }
 
       &:visited {
-        color: #93c5fd;
+        color: var(--astro-link-visited);
       }
     }
 
@@ -514,7 +521,7 @@ body.theme-observatory {
       padding-bottom: 0.4em;
       font-weight: 600;
       border-bottom: 1px solid transparent;
-      border-image: linear-gradient(90deg, var(--astro-accent), rgba(103, 232, 249, 0.18) 55%, transparent 100%) 1;
+      border-image: var(--astro-h2-border) 1;
       letter-spacing: -0.015em;
     }
 
@@ -528,17 +535,17 @@ body.theme-observatory {
       color: var(--astro-accent-warm);
     }
 
-    // Starlight Section Dividers
+    // Section Dividers
     hr {
       border: 0;
       height: 1px;
       margin: 2.6em 0;
-      background: linear-gradient(90deg, transparent 0%, var(--astro-border-strong) 25%, var(--astro-accent) 50%, var(--astro-border-strong) 75%, transparent 100%);
+      background: var(--astro-hr-bg);
       position: relative;
       overflow: visible;
 
       &::after {
-        content: "✦";
+        content: var(--astro-hr-symbol);
         position: absolute;
         left: 50%;
         top: 50%;
@@ -547,7 +554,7 @@ body.theme-observatory {
         background: var(--astro-bg);
         color: var(--astro-accent-warm);
         font-size: 0.78rem;
-        text-shadow: 0 0 10px var(--astro-accent-warm);
+        text-shadow: var(--astro-hr-glow);
       }
     }
 
@@ -560,17 +567,17 @@ body.theme-observatory {
       border-top: 1px solid var(--astro-border);
       border-right: 1px solid var(--astro-border);
       border-bottom: 1px solid var(--astro-border);
-      border-radius: 0 10px 10px 0;
+      border-radius: 0 calc(var(--astro-radius-card) - 2px) calc(var(--astro-radius-card) - 2px) 0;
       color: var(--astro-text);
       font-style: italic;
-      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+      box-shadow: var(--astro-shadow-card);
 
       p:last-child {
         margin-bottom: 0;
       }
     }
 
-    // Inline Code Telemetry Badges
+    // Inline Code Badges
     :not(pre) > code {
       font-family: var(--astro-font-mono);
       font-size: 0.82em;
@@ -587,22 +594,22 @@ body.theme-observatory {
       }
     }
 
-    // Code Blocks & Observatory Dark Syntax Highlighting
+    // Code Blocks & Theme-Aware Syntax Highlighting
     pre,
     div.highlighter-rouge,
     figure.highlight {
       background: var(--astro-bg-code);
       border: 1px solid var(--astro-border);
-      border-left: 3px solid var(--astro-accent);
-      border-radius: 10px;
-      color: #e2e8f0;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      border-left: var(--astro-code-accent-width) solid var(--astro-accent);
+      border-radius: calc(var(--astro-radius-card) - 2px);
+      color: var(--astro-code-block-text);
+      box-shadow: var(--astro-shadow-card);
     }
 
     div.highlighter-rouge .highlight,
     figure.highlight .highlight {
       background: transparent;
-      color: #e2e8f0;
+      color: var(--astro-code-block-text);
     }
 
     pre {
@@ -613,26 +620,26 @@ body.theme-observatory {
         font-family: var(--astro-font-mono);
         background: transparent;
         border: 0;
-        color: #e2e8f0;
+        color: var(--astro-code-block-text);
       }
     }
 
     .highlight {
-      .c, .c1, .cm, .cs, .cp { color: #64748b; font-style: italic; }
-      .k, .kd, .kn, .kp, .kr, .kt { color: #7dd3fc; font-weight: 500; }
-      .s, .s1, .s2, .sb, .sc, .sd, .se, .sh, .si, .sr, .ss { color: #fde68a; }
-      .m, .mf, .mh, .mi, .mo, .il { color: #c4b5fd; }
-      .nf, .fm { color: #67e8f9; }
-      .nc, .nn { color: #f9a8d4; }
-      .nb, .bp { color: #93c5fd; }
-      .o, .ow { color: #38bdf8; }
-      .p, .n, .nv, .vi, .vg, .vc { color: #e2e8f0; }
-      .na, .nd { color: #fbbf24; }
-      .err { color: #fca5a5; background: rgba(239, 68, 68, 0.15); }
+      .c, .c1, .cm, .cs, .cp { color: var(--syn-comment); font-style: italic; }
+      .k, .kd, .kn, .kp, .kr, .kt { color: var(--syn-keyword); font-weight: 500; }
+      .s, .s1, .s2, .sb, .sc, .sd, .se, .sh, .si, .sr, .ss { color: var(--syn-string); }
+      .m, .mf, .mh, .mi, .mo, .il { color: var(--syn-number); }
+      .nf, .fm { color: var(--syn-func); }
+      .nc, .nn { color: var(--syn-class); }
+      .nb, .bp { color: var(--syn-builtin); }
+      .o, .ow { color: var(--syn-op); }
+      .p, .n, .nv, .vi, .vg, .vc { color: var(--syn-text); }
+      .na, .nd { color: var(--syn-attr); }
+      .err { color: var(--syn-err); background: var(--syn-err-bg); }
     }
 
     .clipboard-copy-button {
-      background: rgba(15, 23, 42, 0.85);
+      background: var(--astro-copy-bg);
       color: var(--astro-accent-bright);
       border: 1px solid var(--astro-border-strong);
       border-radius: 6px;
@@ -648,9 +655,9 @@ body.theme-observatory {
       margin: 1rem 0 1.4rem;
       background: var(--astro-bg-card);
       border: 1px solid var(--astro-border);
-      border-radius: 12px;
+      border-radius: var(--astro-radius-card);
       overflow: hidden;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+      box-shadow: var(--astro-shadow-card);
 
       .astro-tabs__bar {
         display: flex;
@@ -729,15 +736,23 @@ body.theme-observatory {
       }
     }
 
-    // Mermaid Diagrams
+    // Mermaid Diagrams (supports both inline SVG divs and jekyll-spaceship img.mermaid)
     .mermaid {
-      background: var(--astro-bg-card);
+      background: var(--astro-mermaid-bg);
       border: 1px solid var(--astro-border);
-      border-radius: 12px;
+      border-radius: var(--astro-radius-card);
       padding: 1.25rem;
       margin: 1.8em 0;
       text-align: center;
       overflow-x: auto;
+    }
+
+    img.mermaid {
+      display: block;
+      margin: 1.8em auto;
+      max-width: 100%;
+      height: auto;
+      box-shadow: var(--astro-shadow-card);
     }
 
     // MathJax Equations
@@ -753,23 +768,23 @@ body.theme-observatory {
       padding: 1.1em 1.25em;
       background: var(--astro-bg-elevated);
       border: 1px solid var(--astro-border);
-      border-radius: 10px;
-      box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.05), 0 8px 24px rgba(0, 0, 0, 0.30);
+      border-radius: calc(var(--astro-radius-card) - 2px);
+      box-shadow: var(--astro-shadow-math);
     }
 
-    // --- Observatory Plate Figures ---
+    // --- Plate Figures ---
     figure {
       margin: 2em 0;
       padding: 0.85rem;
       background: var(--astro-bg-card);
       border: 1px solid var(--astro-border);
-      border-radius: 12px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+      border-radius: var(--astro-radius-card);
+      box-shadow: var(--astro-shadow-figure);
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
 
       &:hover {
         border-color: var(--astro-border-strong);
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.56), 0 0 24px var(--astro-glow);
+        box-shadow: var(--astro-shadow-figure-hover);
       }
 
       img {
@@ -804,7 +819,7 @@ body.theme-observatory {
       }
     }
 
-    // --- Observatory Telemetry Tables ---
+    // --- Telemetry Tables ---
     table {
       display: table;
       width: 100%;
@@ -813,10 +828,10 @@ body.theme-observatory {
       border-spacing: 0;
       background: var(--astro-bg-card);
       border: 1px solid var(--astro-border);
-      border-radius: 10px;
+      border-radius: calc(var(--astro-radius-card) - 2px);
       overflow: hidden;
       font-size: 0.88rem;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+      box-shadow: var(--astro-shadow-card);
 
       @media (max-width: 768px) {
         display: block;
@@ -854,7 +869,7 @@ body.theme-observatory {
         td {
           color: var(--astro-text);
           padding: 0.68rem 0.8rem;
-          border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+          border-bottom: 1px solid var(--astro-border-subtle);
           vertical-align: top;
         }
 
@@ -894,6 +909,44 @@ body.theme-observatory {
     }
   }
 
+  .pagination {
+    li a {
+      background: var(--astro-bg-elevated);
+      color: var(--astro-text);
+      border-color: var(--astro-border);
+
+      &:hover {
+        background: var(--astro-table-hover);
+        color: var(--astro-accent-bright);
+      }
+
+      &.current,
+      &.current.disabled {
+        background: var(--astro-accent);
+        color: #ffffff;
+        border-color: var(--astro-accent);
+      }
+
+      &.disabled {
+        background: var(--astro-bg-disabled);
+        color: var(--astro-text-disabled);
+        border-color: var(--astro-border-disabled);
+      }
+    }
+  }
+
+  .page__taxonomy-item {
+    background: var(--astro-bg-elevated);
+    color: var(--astro-text);
+    border: 1px solid var(--astro-border);
+
+    &:hover {
+      background: var(--astro-table-hover);
+      color: var(--astro-accent-bright);
+      border-color: var(--astro-border-strong);
+    }
+  }
+
   .pagination--pager {
     background: var(--astro-bg-elevated);
     color: var(--astro-accent-bright);
@@ -906,9 +959,9 @@ body.theme-observatory {
     }
 
     &.disabled {
-      background: rgba(15, 23, 42, 0.35);
-      color: rgba(148, 163, 184, 0.38);
-      border-color: rgba(148, 163, 184, 0.12);
+      background: var(--astro-bg-disabled);
+      color: var(--astro-text-disabled);
+      border-color: var(--astro-border-disabled);
     }
   }
 
@@ -924,7 +977,7 @@ body.theme-observatory {
     .archive__item {
       background: var(--astro-bg-elevated);
       border: 1px solid var(--astro-border);
-      border-radius: 10px;
+      border-radius: var(--astro-radius-card);
       padding: 0.9rem;
       transition: border-color 0.2s ease, transform 0.2s ease;
 
@@ -954,7 +1007,7 @@ body.theme-observatory {
 
   // --- Site Footer ---
   .page__footer {
-    background-color: #03060f;
+    background-color: var(--astro-bg-footer);
     color: var(--astro-text-muted);
     border-top: 1px solid var(--astro-border);
 
@@ -971,11 +1024,7 @@ body.theme-observatory {
     }
   }
 
-  &.night-vision .page__footer {
-    background-color: #050102;
-  }
-
-  // --- Floating Night-Vision Toggle Button ---
+  // --- Floating Light / Dark Mode Toggle Button ---
   .astro-mode-toggle {
     position: fixed;
     right: 1.25rem;
@@ -995,19 +1044,137 @@ body.theme-observatory {
     letter-spacing: 0.03em;
     cursor: pointer;
     backdrop-filter: blur(10px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 16px var(--astro-glow);
-    transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--astro-shadow-menu);
+    transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.15s ease;
 
     &:hover {
       transform: translateY(-2px);
-      border-color: var(--astro-accent-bright);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 22px var(--astro-glow);
+      border-color: var(--astro-accent);
+      color: var(--astro-accent-bright);
+      box-shadow: var(--astro-shadow-card-hover);
     }
 
     &:focus-visible {
       outline: 2px solid var(--astro-accent-warm);
       outline-offset: 2px;
     }
+  }
+}
+
+// =============================================================================
+// OPTIONAL DARK MODE: OBSERVATORY DARK (toggled via bottom-right button)
+// =============================================================================
+html[data-theme="observatory-dark"] body.theme-observatory {
+  --astro-bg: #050814;
+  --astro-bg-elevated: rgba(12, 18, 34, 0.86);
+  --astro-bg-card: rgba(10, 16, 31, 0.90);
+  --astro-bg-code: #070c18;
+  --astro-bg-masthead: rgba(5, 8, 20, 0.84);
+  --astro-bg-menu: #0b1120;
+  --astro-bg-footer: #03060f;
+  --astro-bg-disabled: rgba(15, 23, 42, 0.35);
+  --astro-copy-bg: rgba(15, 23, 42, 0.85);
+  --astro-toc-head-bg: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(167, 139, 250, 0.14));
+  --astro-mermaid-bg: rgba(10, 16, 31, 0.90);
+  --astro-text: #dce6f4;
+  --astro-text-strong: #f8fafc;
+  --astro-text-muted: #93a6c2;
+  --astro-text-disabled: rgba(148, 163, 184, 0.38);
+  --astro-heading: #f4f8ff;
+  --astro-heading-sub: #bae6fd;
+  --astro-title-gradient: linear-gradient(120deg, #ffffff 12%, #67e8f9 72%, #fbbf24 100%);
+  --astro-accent: #38bdf8;
+  --astro-accent-bright: #67e8f9;
+  --astro-accent-warm: #fbbf24;
+  --astro-accent-nebula: #a78bfa;
+  --astro-beacon: #fbbf24;
+  --astro-beacon-glow: 0 0 8px #fbbf24;
+  --astro-link-underline: rgba(103, 232, 249, 0.35);
+  --astro-link-visited: #93c5fd;
+  --astro-border: rgba(103, 232, 249, 0.16);
+  --astro-border-strong: rgba(103, 232, 249, 0.34);
+  --astro-border-subtle: rgba(148, 163, 184, 0.10);
+  --astro-border-disabled: rgba(148, 163, 184, 0.12);
+  --astro-h2-border: linear-gradient(90deg, var(--astro-accent), rgba(103, 232, 249, 0.18) 55%, transparent 100%);
+  --astro-hr-bg: linear-gradient(90deg, transparent 0%, var(--astro-border-strong) 25%, var(--astro-accent) 50%, var(--astro-border-strong) 75%, transparent 100%);
+  --astro-hr-symbol: "✦";
+  --astro-hr-glow: 0 0 10px var(--astro-accent-warm);
+  --astro-glow: rgba(56, 189, 248, 0.18);
+  --astro-table-head: rgba(56, 189, 248, 0.11);
+  --astro-table-stripe: rgba(148, 163, 184, 0.04);
+  --astro-table-hover: rgba(56, 189, 248, 0.08);
+  --astro-code-bg: rgba(56, 189, 248, 0.10);
+  --astro-code-border: rgba(56, 189, 248, 0.24);
+  --astro-code-text: #7dd3fc;
+  --astro-code-block-text: #e2e8f0;
+  --astro-code-accent-width: 3px;
+  --astro-quote-bg: rgba(15, 23, 42, 0.72);
+  --astro-quote-border: #fbbf24;
+  --astro-img-filter: brightness(0.95) contrast(1.02);
+  --astro-img-filter-hover: brightness(1) contrast(1.02);
+  --astro-radius-card: 12px;
+  --astro-shadow-card: 0 8px 26px rgba(0, 0, 0, 0.34);
+  --astro-shadow-card-hover: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 20px var(--astro-glow);
+  --astro-shadow-figure: 0 14px 36px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  --astro-shadow-figure-hover: 0 16px 40px rgba(0, 0, 0, 0.56), 0 0 24px var(--astro-glow);
+  --astro-shadow-avatar: 0 0 18px var(--astro-glow);
+  --astro-shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.65);
+  --astro-shadow-math: inset 0 0 24px rgba(56, 189, 248, 0.05), 0 8px 24px rgba(0, 0, 0, 0.30);
+  --astro-progress-shadow: 0 0 12px var(--astro-accent);
+  --astro-selection-bg: rgba(56, 189, 248, 0.28);
+  --astro-selection-text: #f8fafc;
+
+  // Syntax highlighting tokens (Observatory Dark)
+  --syn-comment: #64748b;
+  --syn-keyword: #7dd3fc;
+  --syn-string: #fde68a;
+  --syn-number: #c4b5fd;
+  --syn-func: #67e8f9;
+  --syn-class: #f9a8d4;
+  --syn-builtin: #93c5fd;
+  --syn-op: #38bdf8;
+  --syn-text: #e2e8f0;
+  --syn-attr: #fbbf24;
+  --syn-err: #fca5a5;
+  --syn-err-bg: rgba(239, 68, 68, 0.15);
+
+  &::before {
+    background:
+      radial-gradient(ellipse 55% 42% at 88% 12%, rgba(56, 189, 248, 0.11) 0%, rgba(14, 116, 144, 0.04) 42%, transparent 72%),
+      radial-gradient(ellipse 50% 45% at 10% 78%, rgba(139, 92, 246, 0.09) 0%, rgba(76, 29, 149, 0.03) 45%, transparent 72%),
+      radial-gradient(ellipse 35% 30% at 75% 62%, rgba(251, 191, 36, 0.04) 0%, transparent 65%),
+      linear-gradient(180deg, #040712 0%, #060b1a 48%, #040711 100%);
+  }
+
+  &::after {
+    opacity: 0.55;
+    background-image:
+      radial-gradient(1px 1px at 14% 22%, rgba(248, 250, 252, 0.85), transparent),
+      radial-gradient(1px 1px at 37% 8%, rgba(186, 230, 253, 0.75), transparent),
+      radial-gradient(1.5px 1.5px at 62% 19%, rgba(254, 243, 199, 0.80), transparent),
+      radial-gradient(1px 1px at 84% 11%, rgba(248, 250, 252, 0.70), transparent),
+      radial-gradient(1px 1px at 91% 38%, rgba(165, 243, 252, 0.75), transparent),
+      radial-gradient(1px 1px at 23% 47%, rgba(248, 250, 252, 0.60), transparent),
+      radial-gradient(1.5px 1.5px at 49% 63%, rgba(248, 250, 252, 0.75), transparent),
+      radial-gradient(1px 1px at 73% 54%, rgba(253, 230, 138, 0.65), transparent),
+      radial-gradient(1px 1px at 8% 76%, rgba(186, 230, 253, 0.70), transparent),
+      radial-gradient(1px 1px at 32% 84%, rgba(248, 250, 252, 0.65), transparent),
+      radial-gradient(1.5px 1.5px at 66% 89%, rgba(196, 181, 253, 0.70), transparent),
+      radial-gradient(1px 1px at 88% 79%, rgba(248, 250, 252, 0.80), transparent);
+    background-size: 480px 480px;
+    animation: astro-starlight-pulse 9s ease-in-out infinite alternate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+    }
+  }
+
+  .page__content img.mermaid {
+    background: #f4f7fb;
+    padding: 1rem;
   }
 }
 
